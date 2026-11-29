@@ -552,15 +552,19 @@ function addImages(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';
   var zu = zuNext; zuNext = null;
   if (!files.length) return;
-  var p = curP, base = Date.now();
-  Promise.all(files.map(function (f, i) {
+  addImageFiles(curP, files, zu).then(function (n) { if (n < files.length) alert((files.length - n) + ' Bild(er) konnten nicht gespeichert werden.'); });
+}
+/* Bilder in die Akte p legen (verkleinert, wie beim Hochladen); Ergebnis: Anzahl gespeicherter Bilder. Auch für Fotos vom Handy. */
+function addImageFiles(p, files, zu) {
+  var base = Date.now();
+  return Promise.all(files.map(function (f, i) {
     return readImg(f).then(function (b) { if (!b) return null; var id = newId(); return fPut(id, f.name, b).then(function (ok) { return ok ? { id: id, ts: base + i, name: f.name, zu: zu || undefined } : null; }); });
   })).then(function (res) {
     var ok = res.filter(Boolean);
     p.bilder = (p.bilder || []).concat(ok);
     auditFilesAdded(p, ok, 'Bilder');
     persist(); if (curP === p) renderVerlauf();
-    if (ok.length < files.length) alert((files.length - ok.length) + ' Bild(er) konnten nicht gespeichert werden.');
+    return ok.length;
   });
 }
 /* Videos: nur auf diesem Gerät, verschlüsselt in einem eigenen Speicher (ka-videos), höchstens 100 MB je Video.

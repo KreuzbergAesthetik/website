@@ -3333,7 +3333,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-27-c';
+var KA_V = '2026-11-28-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -7517,15 +7517,19 @@ function addImages(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';
   var zu = zuNext; zuNext = null;
   if (!files.length) return;
-  var p = curP, base = Date.now();
-  Promise.all(files.map(function (f, i) {
+  addImageFiles(curP, files, zu).then(function (n) { if (n < files.length) alert((files.length - n) + ' Bild(er) konnten nicht gespeichert werden.'); });
+}
+/* Bilder in die Akte p legen (verkleinert, wie beim Hochladen); Ergebnis: Anzahl gespeicherter Bilder. Auch für Fotos vom Handy. */
+function addImageFiles(p, files, zu) {
+  var base = Date.now();
+  return Promise.all(files.map(function (f, i) {
     return readImg(f).then(function (b) { if (!b) return null; var id = newId(); return fPut(id, f.name, b).then(function (ok) { return ok ? { id: id, ts: base + i, name: f.name, zu: zu || undefined } : null; }); });
   })).then(function (res) {
     var ok = res.filter(Boolean);
     p.bilder = (p.bilder || []).concat(ok);
     auditFilesAdded(p, ok, 'Bilder');
     persist(); if (curP === p) renderVerlauf();
-    if (ok.length < files.length) alert((files.length - ok.length) + ' Bild(er) konnten nicht gespeichert werden.');
+    return ok.length;
   });
 }
 /* Videos: nur auf diesem Gerät, verschlüsselt in einem eigenen Speicher (ka-videos), höchstens 100 MB je Video.
@@ -8625,6 +8629,7 @@ function medAddMenu(ev) {
     items.push(['Foto', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Aufnehmen oder aus der Galerie wählen']);
     items.push(['Video', function () { document.getElementById('a-vid-in').click(); }, 'Nur auf diesem Gerät gespeichert']);
   }
+  items.push(['Fotos vom Handy', function () { kvOpen('foto'); }, 'Am Handy aufnehmen, kommen direkt und verschlüsselt in diese Akte']);
   items.push(['Datei hochladen', function () { zuNext = null; document.getElementById('a-doc-in').click(); }, 'PDF, Brief oder Foto vom Gerät; ausgefüllte Formulare werden erkannt']);
   var tp = templates.filter(function (t) { return !t.neu; });
   if (tp.length) items.push(['Vorlage in die Akte legen …', sub(tp.map(function (t) { return [t.name, function () { addTplsTo(p, [t], null, renderUnterlagen); }, tplDoc(p, t) ? 'schon in der Akte, wird noch einmal mit Datum im Namen angelegt' : '']; })), 'z. B. Honorarvereinbarung zum Ausfüllen und Unterschreiben; auch mehrfach möglich']);
@@ -11259,9 +11264,12 @@ restoreLast();
 function renderVerbindung() {}
 /* Handy-Verbindung: Programmteile werden erst beim Öffnen geladen */
 function kvLoad(src) { return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = function () { rej(new Error(src)); }; document.head.appendChild(sc); }); }
-async function kvOpen() {
+async function kvOpen(mode) {
+  var p = curP;
   try { if (!window.qrcode) await kvLoad('lib-qrcode.js'); if (!window.jsQR) await kvLoad('lib-jsqr.js'); if (!window.KV) await kvLoad('verbindung.js'); }
   catch (e) { alert('Die Verbindungsfunktion konnte nicht geladen werden.'); return; }
+  /* Fotos vom Handy: gehen in die Akte, die beim Öffnen aktiv war, auch wenn man inzwischen woanders hinschaut */
+  if (mode === 'foto') { if (!p) return; KV.openTablet({ mode: 'foto', title: 'Fotos vom Handy · ' + dnP(p), onFile: function (f) { return addImageFiles(p, [f], null).then(function (n) { return n === 1; }); } }); return; }
   KV.openTablet();
 }
 /* Erinnerung an die Datensicherung: Stufe 0 = nichts, 1 = heute noch nicht gesichert (ab 12 Uhr), 2 = noch nie oder seit 2 Tagen nicht.
