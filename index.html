@@ -289,6 +289,8 @@ body.akte-open main { display:none; }
 .a-idc { display:flex; flex-direction:column; align-items:center; min-width:30px; line-height:1.1; padding-top:3px; } .a-pid { font-size:13px; font-weight:500; color:#94a3b8; margin:0; } .a-idc .a-sex { margin:4px 0 0; font-size:16px; }
 .a-nm { min-width:0; line-height:1.15; } .a-nl { display:block; } .a-nf { display:block; } .a-tit { font-size:11px; font-weight:400; color:#64748b; margin-left:6px; white-space:nowrap; }
 .a-tiles { display:grid; grid-template-columns:repeat(3,1fr); }
+/* Bearbeiten-Knöpfe und Felder in Kacheln brechen um, statt die Kachel über den Rand zu schieben */
+.a-tile .foot-bar { flex-wrap:wrap; } .a-tile .foot-bar .btn { min-width:0; } .a-tile input.form-control, .a-tile textarea.form-control { min-width:0; max-width:100%; box-sizing:border-box; }
 .a-tile { position:relative; background:#f2f5fc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 34px 10px 12px; min-height:104px; font-size:14px; min-width:0; }
 .a-tile h4 { font-size:13px; font-weight:800; color:#475569; margin-bottom:4px; }
 .a-tile .a-pen { position:absolute; top:4px; right:4px; }
@@ -727,7 +729,7 @@ html.locked #applock { display:flex; } html.locked body { overflow:hidden; }
   .akte-page .a-side { margin:0; }
   .akte-page .a-side.card:not(.hc):not(.hero) { border:1px solid #b6c2d1; }
   .akte-page > .btn { display:none; }
-  .a-side .a-tiles { display:flex; flex-direction:column; gap:8px; }
+  .a-side .a-tiles { display:flex; flex-direction:column; flex-wrap:nowrap; gap:8px; }
   .a-side .a-tile, .a-side .a-tile.a-half { flex:none; width:auto; }
   .a-side .a-tile.a-warn { order:-1; }
   .a-side .grid-2 { grid-template-columns:1fr; }
@@ -3338,7 +3340,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-29-a';
+var KA_V = '2026-11-29-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
