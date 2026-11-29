@@ -91,6 +91,37 @@ document.addEventListener('click', function (ev) {
   if (!row || t.closest('button, a, input, select, textarea, label')) return;
   row.classList.toggle('ra-open');
 });
+/* Uhrzeitfelder (Termin: Beginn und Ende, Produktbuchung): Eintippen wie 1730, 930, 9 oder 9.30 ergibt 17:30, 09:30, 09:00. Ungültiges springt auf den letzten Wert zurück. */
+function kaTimeNorm(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  var m = /^(\d{1,2})\s*[:.,hH]\s*(\d{1,2})$/.exec(t), h, mi;
+  if (m) { h = +m[1]; mi = +m[2]; }
+  else if (/^\d{1,2}$/.test(t)) { h = +t; mi = 0; }
+  else if ((m = /^(\d{1,2})(\d{2})$/.exec(t))) { h = +m[1]; mi = +m[2]; }
+  else return null;
+  if (h > 23 || mi > 59) return null;
+  return pad(h) + ':' + pad(mi);
+}
+function kaTimeField(el) {
+  if (!el || el.dataset.kaTf) return; el.dataset.kaTf = '1';
+  var v0 = el.value; el.type = 'text'; el.removeAttribute('step'); el.inputMode = 'numeric'; el.maxLength = 5; el.placeholder = 'hh:mm'; el.autocomplete = 'off'; el.value = v0;
+  var wrap = document.createElement('span'); wrap.className = 'ka-tf'; el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+  var nat = document.createElement('input'); nat.type = 'time'; nat.className = 'ka-tf-h'; nat.tabIndex = -1; nat.setAttribute('aria-hidden', 'true');
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ka-tf-b'; btn.title = 'Uhrzeit wählen'; btn.setAttribute('aria-label', 'Uhrzeit wählen'); btn.innerHTML = tvSvg('clock');
+  btn.onclick = function () { nat.value = kaTimeNorm(el.value) || ''; try { nat.showPicker(); } catch (x) { nat.focus(); nat.click(); } };
+  nat.onchange = function () { if (nat.value) { el.value = nat.value; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  wrap.appendChild(btn); wrap.appendChild(nat);
+  var last = el.value;
+  el.addEventListener('focus', function () { last = el.value; });
+  /* Vor den eingebauten Änderungs-Handlern (shiftEnd, updDur …) vereinheitlichen */
+  el.addEventListener('change', function (ev) {
+    var n = kaTimeNorm(el.value);
+    if (n === null) { el.value = last; ev.stopImmediatePropagation(); try { alert('Bitte eine Uhrzeit wie 17:30 oder 1730 eingeben.'); } catch (x) {} return; }
+    el.value = n; last = n;
+  }, true);
+  el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
+}
+['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
 try { srchInit(); } catch (x) {}
 try { EXT.reload(); EXT.ui(); setTimeout(function () { EXT.refresh(); }, 4000); setInterval(function () { if (document.visibilityState === 'visible') EXT.refresh(); }, 900000); } catch (x) {}
 try { KS.init(); } catch (x) {}

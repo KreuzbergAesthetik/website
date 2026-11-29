@@ -606,6 +606,10 @@ header nav #btn-kalender.nav-btn.active { --nc:var(--c-kal); } header nav #btn-p
 .tm-sw { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:#334155; cursor:pointer; flex:none; } .tm-sw input { display:none; }
 .tm-sw i { width:34px; height:20px; border-radius:10px; background:#cbd5e1; position:relative; transition:background .15s; } .tm-sw i::after { content:''; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
 .tm-sw input:checked + i { background:var(--pf-navy); } .tm-sw input:checked + i::after { left:16px; }
+/* Uhrzeitfelder zum Eintippen (z. B. 1730 -> 17:30); das Uhr-Symbol öffnet zusätzlich die Uhrzeitwahl des Geräts */
+.ka-tf { position:relative; display:block; flex:1; min-width:0; } .ka-tf > .form-control { width:100%; box-sizing:border-box; padding-right:36px; }
+.ka-tf-b { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:30px; height:30px; padding:0; border:0; background:none; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px; } .ka-tf-b:hover { background:#e9eef9; } .ka-tf-b svg { width:17px; height:17px; }
+.ka-tf-h { position:absolute; right:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; }
 .tm-times { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; color:#64748b; } .tm-times .form-control { flex:1; min-width:0; }
 .tm-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .tm-chips:empty { display:none; }
 .tm-dot { width:26px; height:26px; padding:0; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #cbd5e1; cursor:pointer; background:none; flex:none; -webkit-appearance:none; appearance:none; overflow:hidden; } .tm-dot::-webkit-color-swatch-wrapper { padding:0; } .tm-dot::-webkit-color-swatch { border:none; border-radius:50%; } .tm-dot::-moz-color-swatch { border:none; border-radius:50%; }
@@ -3340,7 +3344,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-29-b';
+var KA_V = '2026-11-29-c';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -11630,6 +11634,37 @@ document.addEventListener('click', function (ev) {
   if (!row || t.closest('button, a, input, select, textarea, label')) return;
   row.classList.toggle('ra-open');
 });
+/* Uhrzeitfelder (Termin: Beginn und Ende, Produktbuchung): Eintippen wie 1730, 930, 9 oder 9.30 ergibt 17:30, 09:30, 09:00. Ungültiges springt auf den letzten Wert zurück. */
+function kaTimeNorm(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  var m = /^(\d{1,2})\s*[:.,hH]\s*(\d{1,2})$/.exec(t), h, mi;
+  if (m) { h = +m[1]; mi = +m[2]; }
+  else if (/^\d{1,2}$/.test(t)) { h = +t; mi = 0; }
+  else if ((m = /^(\d{1,2})(\d{2})$/.exec(t))) { h = +m[1]; mi = +m[2]; }
+  else return null;
+  if (h > 23 || mi > 59) return null;
+  return pad(h) + ':' + pad(mi);
+}
+function kaTimeField(el) {
+  if (!el || el.dataset.kaTf) return; el.dataset.kaTf = '1';
+  var v0 = el.value; el.type = 'text'; el.removeAttribute('step'); el.inputMode = 'numeric'; el.maxLength = 5; el.placeholder = 'hh:mm'; el.autocomplete = 'off'; el.value = v0;
+  var wrap = document.createElement('span'); wrap.className = 'ka-tf'; el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+  var nat = document.createElement('input'); nat.type = 'time'; nat.className = 'ka-tf-h'; nat.tabIndex = -1; nat.setAttribute('aria-hidden', 'true');
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ka-tf-b'; btn.title = 'Uhrzeit wählen'; btn.setAttribute('aria-label', 'Uhrzeit wählen'); btn.innerHTML = tvSvg('clock');
+  btn.onclick = function () { nat.value = kaTimeNorm(el.value) || ''; try { nat.showPicker(); } catch (x) { nat.focus(); nat.click(); } };
+  nat.onchange = function () { if (nat.value) { el.value = nat.value; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  wrap.appendChild(btn); wrap.appendChild(nat);
+  var last = el.value;
+  el.addEventListener('focus', function () { last = el.value; });
+  /* Vor den eingebauten Änderungs-Handlern (shiftEnd, updDur …) vereinheitlichen */
+  el.addEventListener('change', function (ev) {
+    var n = kaTimeNorm(el.value);
+    if (n === null) { el.value = last; ev.stopImmediatePropagation(); try { alert('Bitte eine Uhrzeit wie 17:30 oder 1730 eingeben.'); } catch (x) {} return; }
+    el.value = n; last = n;
+  }, true);
+  el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
+}
+['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
 try { srchInit(); } catch (x) {}
 try { EXT.reload(); EXT.ui(); setTimeout(function () { EXT.refresh(); }, 4000); setInterval(function () { if (document.visibilityState === 'visible') EXT.refresh(); }, 900000); } catch (x) {}
 try { KS.init(); } catch (x) {}
