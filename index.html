@@ -289,6 +289,8 @@ body.akte-open main { display:none; }
 .a-idc { display:flex; flex-direction:column; align-items:center; min-width:30px; line-height:1.1; padding-top:3px; } .a-pid { font-size:13px; font-weight:500; color:#94a3b8; margin:0; } .a-idc .a-sex { margin:4px 0 0; font-size:16px; }
 .a-nm { min-width:0; line-height:1.15; } .a-nl { display:block; } .a-nf { display:block; } .a-tit { font-size:11px; font-weight:400; color:#64748b; margin-left:6px; white-space:nowrap; }
 .a-tiles { display:grid; grid-template-columns:repeat(3,1fr); }
+/* Bearbeiten-Knöpfe und Felder in Kacheln brechen um, statt die Kachel über den Rand zu schieben */
+.a-tile .foot-bar { flex-wrap:wrap; } .a-tile .foot-bar .btn { min-width:0; } .a-tile input.form-control, .a-tile textarea.form-control { min-width:0; max-width:100%; box-sizing:border-box; }
 .a-tile { position:relative; background:#f2f5fc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 34px 10px 12px; min-height:104px; font-size:14px; min-width:0; }
 .a-tile h4 { font-size:13px; font-weight:800; color:#475569; margin-bottom:4px; }
 .a-tile .a-pen { position:absolute; top:4px; right:4px; }
@@ -604,6 +606,10 @@ header nav #btn-kalender.nav-btn.active { --nc:var(--c-kal); } header nav #btn-p
 .tm-sw { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:#334155; cursor:pointer; flex:none; } .tm-sw input { display:none; }
 .tm-sw i { width:34px; height:20px; border-radius:10px; background:#cbd5e1; position:relative; transition:background .15s; } .tm-sw i::after { content:''; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
 .tm-sw input:checked + i { background:var(--pf-navy); } .tm-sw input:checked + i::after { left:16px; }
+/* Uhrzeitfelder zum Eintippen (z. B. 1730 -> 17:30); das Uhr-Symbol öffnet zusätzlich die Uhrzeitwahl des Geräts */
+.ka-tf { position:relative; display:block; flex:1; min-width:0; } .ka-tf > .form-control { width:100%; box-sizing:border-box; padding-right:36px; }
+.ka-tf-b { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:30px; height:30px; padding:0; border:0; background:none; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px; } .ka-tf-b:hover { background:#e9eef9; } .ka-tf-b svg { width:17px; height:17px; }
+.ka-tf-h { position:absolute; right:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; }
 .tm-times { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; color:#64748b; } .tm-times .form-control { flex:1; min-width:0; }
 .tm-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .tm-chips:empty { display:none; }
 .tm-dot { width:26px; height:26px; padding:0; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #cbd5e1; cursor:pointer; background:none; flex:none; -webkit-appearance:none; appearance:none; overflow:hidden; } .tm-dot::-webkit-color-swatch-wrapper { padding:0; } .tm-dot::-webkit-color-swatch { border:none; border-radius:50%; } .tm-dot::-moz-color-swatch { border:none; border-radius:50%; }
@@ -727,7 +733,7 @@ html.locked #applock { display:flex; } html.locked body { overflow:hidden; }
   .akte-page .a-side { margin:0; }
   .akte-page .a-side.card:not(.hc):not(.hero) { border:1px solid #b6c2d1; }
   .akte-page > .btn { display:none; }
-  .a-side .a-tiles { display:flex; flex-direction:column; gap:8px; }
+  .a-side .a-tiles { display:flex; flex-direction:column; flex-wrap:nowrap; gap:8px; }
   .a-side .a-tile, .a-side .a-tile.a-half { flex:none; width:auto; }
   .a-side .a-tile.a-warn { order:-1; }
   .a-side .grid-2 { grid-template-columns:1fr; }
@@ -1663,6 +1669,11 @@ body.pe-open { overflow:hidden; }
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }
 .tl-dh-t { padding:9px 0 3px; white-space:nowrap; }
 .tl-dh-s { border-left:3px solid var(--tlc,#6abf69); margin-top:-2px; }
+.tl-dh { cursor:pointer; -webkit-tap-highlight-color:transparent; } .tl-dh:focus-visible { outline:2px solid #3b82f6; outline-offset:-2px; }
+.tl-dh-s { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 2px 0 10px; min-height:100%; }
+.tl-dh-n { display:none; flex:1; font-size:12px; font-weight:500; color:#64748b; letter-spacing:0; }
+.tl-dh-chev { display:inline-flex; color:#94a3b8; transition:transform .15s; } .tl-dh-chev svg { width:16px; height:16px; }
+.tl-dg.tl-zu > .tl-item { display:none; } .tl-dg.tl-zu .tl-dh-n { display:block; } .tl-dg.tl-zu .tl-dh-chev { transform:rotate(-90deg); } .tl-dg.tl-zu > .tl-dh .tl-dh-t { padding-bottom:9px; }
 .tl-dg:first-child > .tl-dh { border-top:0; } .tl-dg:first-child > .tl-dh .tl-dh-t { padding-top:10px; } .tl-dg:first-child > .tl-dh .tl-dh-s { margin-top:0; }
 /* feine Trennlinien zwischen Einträgen eines Tages (mit Abstand zum Rand, hinter dem Strich); an Terminen und Dokumentationen mit Rahmen keine Linie, dafür etwas Luft */
 .tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku)::before { content:''; position:absolute; z-index:1; left:6px; right:6px; top:0; height:1px; background:#d3dcee; pointer-events:none; }
@@ -3333,7 +3344,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-27-c';
+var KA_V = '2026-11-29-c';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -7473,7 +7484,13 @@ function renderVerlauf() {
     var d = new Date(it.k), key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(), neuerTag = key !== day; day = key;
     var row = tlRow(it);
     if (neuerTag) { dayN++; grp = mk('div', 'tl-dg' + (dayN % 2 ? ' tl-dg2' : '')); card.appendChild(grp); }
-    if (neuerTag) { var dhz = mk('div', 'tl-dh'); dhz.appendChild(mk('div', 'tl-dh-t', WD[(d.getDay() + 6) % 7].toUpperCase() + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2))); dhz.appendChild(mk('div', 'tl-dh-s')); grp.appendChild(dhz); }
+    if (neuerTag) {
+      var dhz = mk('div', 'tl-dh'), dhs = mk('div', 'tl-dh-s');
+      dhz.appendChild(mk('div', 'tl-dh-t', WD[(d.getDay() + 6) % 7].toUpperCase() + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2)));
+      dhs.appendChild(mk('span', 'tl-dh-n')); dhs.appendChild(Object.assign(mk('span', 'tl-dh-chev'), { innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' }));
+      dhz.appendChild(dhs); grp.appendChild(dhz);
+      tlDayToggle(grp, dhz, curP.id + '|' + key);
+    }
     tlIcon(row, it.t);
     var bd = row.querySelector('.tl-body'), kids = bd ? [].slice.call(bd.children) : [];
     var first = kids.filter(function (c) { return !c.classList.contains('tl-label') && !c.classList.contains('x-btn'); })[0];
@@ -7490,6 +7507,16 @@ function renderVerlauf() {
   });
   /* Der Datumszeile die Farbe des ersten Eintrags geben, damit der Strich durchgehend bleibt */
   [].forEach.call(card.querySelectorAll('.tl-dh'), function (dh) { var nx = dh.nextElementSibling; if (nx) dh.style.setProperty('--tlc', getComputedStyle(nx).getPropertyValue('--tlc')); });
+  /* Anzahl der Einträge je Tag (sichtbar, wenn der Tag eingeklappt ist) */
+  [].forEach.call(card.querySelectorAll('.tl-dg'), function (g) { var n = g.querySelectorAll(':scope > .tl-item').length, z = g.querySelector('.tl-dh-n'); if (z) z.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge'); });
+}
+/* Zeitleiste: Tag ein- und ausklappen über die Datumszeile; der Zustand gilt bis zum Neuladen der App (je Akte und Tag) */
+var tlZu = {};
+function tlDayToggle(grp, dh, k) {
+  var set = function () { grp.classList.toggle('tl-zu', !!tlZu[k]); dh.setAttribute('aria-expanded', tlZu[k] ? 'false' : 'true'); dh.title = tlZu[k] ? 'Tag aufklappen' : 'Tag einklappen'; };
+  dh.setAttribute('role', 'button'); dh.tabIndex = 0; set();
+  dh.onclick = function () { tlZu[k] = !tlZu[k]; set(); };
+  dh.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dh.onclick(); } };
 }
 
 /* Bilder und Dokumente hinzufügen */
@@ -7517,15 +7544,19 @@ function addImages(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';
   var zu = zuNext; zuNext = null;
   if (!files.length) return;
-  var p = curP, base = Date.now();
-  Promise.all(files.map(function (f, i) {
+  addImageFiles(curP, files, zu).then(function (n) { if (n < files.length) alert((files.length - n) + ' Bild(er) konnten nicht gespeichert werden.'); });
+}
+/* Bilder in die Akte p legen (verkleinert, wie beim Hochladen); Ergebnis: Anzahl gespeicherter Bilder. Auch für Fotos vom Handy. */
+function addImageFiles(p, files, zu) {
+  var base = Date.now();
+  return Promise.all(files.map(function (f, i) {
     return readImg(f).then(function (b) { if (!b) return null; var id = newId(); return fPut(id, f.name, b).then(function (ok) { return ok ? { id: id, ts: base + i, name: f.name, zu: zu || undefined } : null; }); });
   })).then(function (res) {
     var ok = res.filter(Boolean);
     p.bilder = (p.bilder || []).concat(ok);
     auditFilesAdded(p, ok, 'Bilder');
     persist(); if (curP === p) renderVerlauf();
-    if (ok.length < files.length) alert((files.length - ok.length) + ' Bild(er) konnten nicht gespeichert werden.');
+    return ok.length;
   });
 }
 /* Videos: nur auf diesem Gerät, verschlüsselt in einem eigenen Speicher (ka-videos), höchstens 100 MB je Video.
@@ -8625,6 +8656,7 @@ function medAddMenu(ev) {
     items.push(['Foto', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Aufnehmen oder aus der Galerie wählen']);
     items.push(['Video', function () { document.getElementById('a-vid-in').click(); }, 'Nur auf diesem Gerät gespeichert']);
   }
+  items.push(['Fotos vom Handy', function () { kvOpen('foto'); }, 'Am Handy aufnehmen, kommen direkt und verschlüsselt in diese Akte']);
   items.push(['Datei hochladen', function () { zuNext = null; document.getElementById('a-doc-in').click(); }, 'PDF, Brief oder Foto vom Gerät; ausgefüllte Formulare werden erkannt']);
   var tp = templates.filter(function (t) { return !t.neu; });
   if (tp.length) items.push(['Vorlage in die Akte legen …', sub(tp.map(function (t) { return [t.name, function () { addTplsTo(p, [t], null, renderUnterlagen); }, tplDoc(p, t) ? 'schon in der Akte, wird noch einmal mit Datum im Namen angelegt' : '']; })), 'z. B. Honorarvereinbarung zum Ausfüllen und Unterschreiben; auch mehrfach möglich']);
@@ -11259,9 +11291,12 @@ restoreLast();
 function renderVerbindung() {}
 /* Handy-Verbindung: Programmteile werden erst beim Öffnen geladen */
 function kvLoad(src) { return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = function () { rej(new Error(src)); }; document.head.appendChild(sc); }); }
-async function kvOpen() {
+async function kvOpen(mode) {
+  var p = curP;
   try { if (!window.qrcode) await kvLoad('lib-qrcode.js'); if (!window.jsQR) await kvLoad('lib-jsqr.js'); if (!window.KV) await kvLoad('verbindung.js'); }
   catch (e) { alert('Die Verbindungsfunktion konnte nicht geladen werden.'); return; }
+  /* Fotos vom Handy: gehen in die Akte, die beim Öffnen aktiv war, auch wenn man inzwischen woanders hinschaut */
+  if (mode === 'foto') { if (!p) return; KV.openTablet({ mode: 'foto', title: 'Fotos vom Handy · ' + dnP(p), onFile: function (f) { return addImageFiles(p, [f], null).then(function (n) { return n === 1; }); } }); return; }
   KV.openTablet();
 }
 /* Erinnerung an die Datensicherung: Stufe 0 = nichts, 1 = heute noch nicht gesichert (ab 12 Uhr), 2 = noch nie oder seit 2 Tagen nicht.
@@ -11599,6 +11634,37 @@ document.addEventListener('click', function (ev) {
   if (!row || t.closest('button, a, input, select, textarea, label')) return;
   row.classList.toggle('ra-open');
 });
+/* Uhrzeitfelder (Termin: Beginn und Ende, Produktbuchung): Eintippen wie 1730, 930, 9 oder 9.30 ergibt 17:30, 09:30, 09:00. Ungültiges springt auf den letzten Wert zurück. */
+function kaTimeNorm(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  var m = /^(\d{1,2})\s*[:.,hH]\s*(\d{1,2})$/.exec(t), h, mi;
+  if (m) { h = +m[1]; mi = +m[2]; }
+  else if (/^\d{1,2}$/.test(t)) { h = +t; mi = 0; }
+  else if ((m = /^(\d{1,2})(\d{2})$/.exec(t))) { h = +m[1]; mi = +m[2]; }
+  else return null;
+  if (h > 23 || mi > 59) return null;
+  return pad(h) + ':' + pad(mi);
+}
+function kaTimeField(el) {
+  if (!el || el.dataset.kaTf) return; el.dataset.kaTf = '1';
+  var v0 = el.value; el.type = 'text'; el.removeAttribute('step'); el.inputMode = 'numeric'; el.maxLength = 5; el.placeholder = 'hh:mm'; el.autocomplete = 'off'; el.value = v0;
+  var wrap = document.createElement('span'); wrap.className = 'ka-tf'; el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+  var nat = document.createElement('input'); nat.type = 'time'; nat.className = 'ka-tf-h'; nat.tabIndex = -1; nat.setAttribute('aria-hidden', 'true');
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ka-tf-b'; btn.title = 'Uhrzeit wählen'; btn.setAttribute('aria-label', 'Uhrzeit wählen'); btn.innerHTML = tvSvg('clock');
+  btn.onclick = function () { nat.value = kaTimeNorm(el.value) || ''; try { nat.showPicker(); } catch (x) { nat.focus(); nat.click(); } };
+  nat.onchange = function () { if (nat.value) { el.value = nat.value; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  wrap.appendChild(btn); wrap.appendChild(nat);
+  var last = el.value;
+  el.addEventListener('focus', function () { last = el.value; });
+  /* Vor den eingebauten Änderungs-Handlern (shiftEnd, updDur …) vereinheitlichen */
+  el.addEventListener('change', function (ev) {
+    var n = kaTimeNorm(el.value);
+    if (n === null) { el.value = last; ev.stopImmediatePropagation(); try { alert('Bitte eine Uhrzeit wie 17:30 oder 1730 eingeben.'); } catch (x) {} return; }
+    el.value = n; last = n;
+  }, true);
+  el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
+}
+['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
 try { srchInit(); } catch (x) {}
 try { EXT.reload(); EXT.ui(); setTimeout(function () { EXT.refresh(); }, 4000); setInterval(function () { if (document.visibilityState === 'visible') EXT.refresh(); }, 900000); } catch (x) {}
 try { KS.init(); } catch (x) {}

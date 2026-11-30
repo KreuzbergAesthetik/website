@@ -1,27 +1,7 @@
-/* Masken: weißer Kopf mit Streifen, Schließen-Symbol, ruhige Fußzeile */
-.modal-box { border:none; border-radius:18px; box-shadow:0 18px 50px rgba(15,23,42,.35); }
-.modal-header { background:#fff; border-bottom:1px solid var(--soft); border-radius:18px 18px 0 0; padding:15px 18px 15px 28px; position:relative; }
-.modal-header::before { content:''; position:absolute; left:14px; top:50%; width:5px; height:24px; margin-top:-12px; border-radius:3px; background:var(--navy); }
-.modal-header strong { font-size:18px; font-weight:800; color:#0f172a; }
-.close-btn { background:#f1f5f9; color:#334155; border-radius:10px; min-width:36px; min-height:36px; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:22px; line-height:1; padding:0; }
-.close-btn:hover { background:#e2e8f0; }
-.form-control:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(30,58,138,.18); }
-.foot-bar { border-top:1px solid var(--soft); }
-.btn { border-radius:10px; }
-.tm-box { padding:0 !important; overflow:hidden; max-width:440px; }
-.tm-head { display:flex; align-items:center; gap:10px; padding:7px 10px 7px 26px; border-bottom:1px solid #eef2f6; position:relative; }
-.tm-head::before { content:''; position:absolute; left:12px; top:9px; bottom:9px; width:5px; border-radius:3px; background:var(--tmc,#94a3b8); }
-.tm-title { font-size:17px; font-weight:800; color:#0f172a; line-height:1.15; } .tm-sub { font-size:12.5px; color:#64748b; margin-top:2px; min-height:16px; overflow-wrap:anywhere; }
-.tm-body { padding:10px 14px 14px; max-height:calc(90vh - 70px); overflow-y:auto; }
-.tm-tile { background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px; padding:8px 10px 10px; margin-bottom:8px; }
-.pat-dd { position:absolute; left:10px; right:10px; top:100%; margin-top:-8px; z-index:30; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 8px 22px rgba(15,23,42,.22); max-height:240px; overflow-y:auto; } .pat-dd button { display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid #f1f5f9; padding:10px 12px; font-size:15px; color:#0f172a; cursor:pointer; } .pat-dd button:last-child { border-bottom:none; } .pat-dd button.pd-new { color:#15803d; font-weight:600; }
-#modal-patient { z-index:60; }
-.tm-tile .form-control { min-height:38px; padding:7px 10px; background:#fff; }
-.tm-lbl { display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; margin:0 0 5px; } .tm-lbl em { font-style:normal; text-transform:none; letter-spacing:0; font-weight:600; }
-.tm-dr { display:flex; gap:8px; align-items:center; } .tm-dr .form-control { flex:1; min-width:0; }
-.tm-sw { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:#334155; cursor:pointer; flex:none; } .tm-sw input { display:none; }
-.tm-sw i { width:34px; height:20px; border-radius:10px; background:#cbd5e1; position:relative; transition:background .15s; } .tm-sw i::after { content:''; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
-.tm-sw input:checked + i { background:var(--pf-navy); } .tm-sw input:checked + i::after { left:16px; }
+/* Uhrzeitfelder zum Eintippen (z. B. 1730 -> 17:30); das Uhr-Symbol öffnet zusätzlich die Uhrzeitwahl des Geräts */
+.ka-tf { position:relative; display:block; flex:1; min-width:0; } .ka-tf > .form-control { width:100%; box-sizing:border-box; padding-right:36px; }
+.ka-tf-b { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:30px; height:30px; padding:0; border:0; background:none; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px; } .ka-tf-b:hover { background:#e9eef9; } .ka-tf-b svg { width:17px; height:17px; }
+.ka-tf-h { position:absolute; right:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; }
 .tm-times { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; color:#64748b; } .tm-times .form-control { flex:1; min-width:0; }
 .tm-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .tm-chips:empty { display:none; }
 .tm-dot { width:26px; height:26px; padding:0; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #cbd5e1; cursor:pointer; background:none; flex:none; -webkit-appearance:none; appearance:none; overflow:hidden; } .tm-dot::-webkit-color-swatch-wrapper { padding:0; } .tm-dot::-webkit-color-swatch { border:none; border-radius:50%; } .tm-dot::-moz-color-swatch { border:none; border-radius:50%; }

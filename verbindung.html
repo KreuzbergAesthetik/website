@@ -15,6 +15,12 @@
   #st { font-size:15px; font-weight:600; margin:12px 0; }
   .ok { color:#15803d; } .bad { color:#b91c1c; }
   small { color:#64748b; }
+  .fbtn { display:block; width:100%; box-sizing:border-box; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:700; margin:8px 0; cursor:pointer; }
+  .fbtn.pri { background:#16a34a; color:#fff; } .fbtn.sec { background:#e2e8f0; color:#0f172a; }
+  #fl { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+  .fi { position:relative; width:72px; height:72px; } .fi img { width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid #dbe3f0; }
+  .fi b { position:absolute; right:-4px; bottom:-4px; width:22px; height:22px; border-radius:50%; background:#94a3b8; color:#fff; font-size:13px; line-height:22px; box-shadow:0 0 0 2px #fff; }
+  .fi.ok b { background:#16a34a; } .fi.bad b { background:#dc2626; }
 </style>
 </head>
 <body>
@@ -23,7 +29,14 @@
   <div id="st">Wird vorbereitet …</div>
   <div id="qr"></div>
   <div id="res" style="text-align:left; line-height:1.6;"></div>
-  <p><small>Es werden nur Prüfdaten übertragen, keine Patientendaten.</small></p>
+  <div id="foto" style="display:none;">
+    <button type="button" class="fbtn pri" id="f-cam">Foto aufnehmen</button>
+    <button type="button" class="fbtn sec" id="f-gal">Aus der Galerie wählen</button>
+    <input type="file" id="f-cam-in" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="f-gal-in" accept="image/*" multiple style="display:none">
+    <div id="fl"></div>
+  </div>
+  <p><small id="note">Es werden nur Prüfdaten übertragen, keine Patientendaten.</small></p>
 </div></div>
 <script src="lib-qrcode.js"></script>
 <script src="verbindung.js"></script>
@@ -31,7 +44,8 @@
 (async function () {
   var st = document.getElementById('st'), qr = document.getElementById('qr'), res = document.getElementById('res');
   function say(t, cls) { st.textContent = t; st.className = cls || ''; }
-  var m = /[#&]o=([A-Za-z0-9_-]+)/.exec(location.hash);
+  var m = /[#&]o=([A-Za-z0-9_-]+)/.exec(location.hash), foto = /[#&]m=f(&|$)/.test(location.hash);
+  if (foto) { document.title = 'Fotos ans Tablet'; document.getElementById('note').textContent = 'Die Fotos gehen direkt und verschlüsselt ans Tablet, ohne Server. Diese Seite speichert auf dem Handy nichts.'; }
   if (!m) { say('Bitte den Code am Tablet mit der Handy-Kamera scannen.', 'bad'); return; }
   if (!window.RTCPeerConnection) { say('Dieser Browser unterstützt die direkte Verbindung nicht.', 'bad'); return; }
   await KV.unmask();
@@ -43,7 +57,9 @@
   var fertig = false;
   h.onchannel = function (dc) {
     var go = function () {
-      if (fertig) return; fertig = true; qr.innerHTML = ''; say('Verbunden. Test läuft …', 'ok');
+      if (fertig) return; fertig = true; qr.innerHTML = '';
+      if (foto) { startFoto(h); return; }
+      say('Verbunden. Test läuft …', 'ok');
       KV.testGuest(h, function (t, r) {
         if (t) say(t, 'ok');
         if (r) { say(r.ok ? 'Verbindung funktioniert' : 'Daten kamen fehlerhaft an', r.ok ? 'ok' : 'bad'); res.innerHTML = 'Laufzeit: ' + r.rtt + ' ms<br>Geschwindigkeit: ' + r.mbps + ' MBit/s'; }
@@ -51,7 +67,32 @@
     };
     if (dc.readyState === 'open') go(); else dc.onopen = go;
   };
-  h.pc.onconnectionstatechange = function () { if (h.pc.connectionState === 'failed' && !fertig) say('Keine Verbindung möglich. Sind beide Geräte im selben WLAN (kein Gäste-WLAN)?', 'bad'); };
+  h.pc.onconnectionstatechange = function () {
+    if (h.pc.connectionState === 'failed' && !fertig) say('Keine Verbindung möglich. Sind beide Geräte im selben WLAN (kein Gäste-WLAN)?', 'bad');
+    else if (fertig && foto && /failed|disconnected|closed/.test(h.pc.connectionState)) { say('Verbindung beendet. Für weitere Fotos am Tablet neu starten.', 'bad'); document.getElementById('foto').style.display = 'none'; }
+  };
+  /* Fotos senden: jedes Foto als kleines Vorschaubild mit Status (grau = unterwegs, grün = in der Akte, rot = nicht angekommen) */
+  function startFoto(h) {
+    var box = document.getElementById('foto'), fl = document.getElementById('fl'), nr = 0, items = {}, ok = 0;
+    box.style.display = 'block'; say('Verbunden mit dem Tablet.', 'ok');
+    var send = KV.fotoGuest(h, function (a) {
+      var it = items[a.id]; if (!it) return;
+      it.className = 'fi ' + (a.ok ? 'ok' : 'bad'); it.querySelector('b').textContent = a.ok ? '✓' : '!';
+      if (a.ok) { ok++; say(ok + (ok === 1 ? ' Foto' : ' Fotos') + ' in der Akte.', 'ok'); } else say('Ein Foto kam nicht an (' + (a.why || 'Fehler') + '). Bitte noch einmal.', 'bad');
+    });
+    function take(inp) {
+      [].slice.call(inp.files || []).forEach(function (f) {
+        var id = 'f' + (++nr), d = document.createElement('div'), im = document.createElement('img'), b = document.createElement('b');
+        d.className = 'fi'; b.textContent = '…'; im.alt = ''; im.src = URL.createObjectURL(f); im.onload = function () { URL.revokeObjectURL(im.src); };
+        d.appendChild(im); d.appendChild(b); fl.appendChild(d); items[id] = d; send(f, id);
+      });
+      inp.value = '';
+    }
+    var ci = document.getElementById('f-cam-in'), gi = document.getElementById('f-gal-in');
+    document.getElementById('f-cam').onclick = function () { ci.click(); };
+    document.getElementById('f-gal').onclick = function () { gi.click(); };
+    ci.onchange = function () { take(ci); }; gi.onchange = function () { take(gi); };
+  }
 })();
 </script>
 </body>

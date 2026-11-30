@@ -1,7 +1,8 @@
-/* Handy-Verbindung (Test): Handy und Tablet verbinden sich direkt im WLAN (WebRTC), ohne Server.
+/* Handy-Verbindung: Handy und Tablet verbinden sich direkt im WLAN (WebRTC), ohne Server.
    Der Verbindungsaufbau läuft über zwei QR-Codes (Angebot Tablet -> Handy, Antwort Handy -> Tablet).
-   Es werden keine Patientendaten übertragen; der Test sendet nur zufällige Prüfdaten.
-   Es sind keine STUN-/TURN-Server eingetragen: Die Daten bleiben im lokalen Netz. */
+   Zwei Arten: Test (nur zufällige Prüfdaten) und Fotos vom Handy (Fotos gehen direkt in die am Tablet geöffnete Akte).
+   Der Datenkanal ist durch WebRTC verschlüsselt (DTLS). Es sind keine STUN-/TURN-Server eingetragen: Die Daten bleiben im lokalen Netz.
+   Das Handy erfährt keinen Patientennamen und speichert nichts. */
 (function () {
   'use strict';
   var KV = window.KV = {};
@@ -149,15 +150,97 @@
     };
   };
 
+  /* ---------- Fotos vom Handy ---------- */
+  /* Ablauf je Foto: Handy sendet {t:'file', id, name, type, size, sum (SHA-256)}, danach die Bytes in Stücken.
+     Das Tablet prüft Größe und Prüfsumme, übergibt die Datei an onFile (speichert in der Akte) und bestätigt mit {t:'ack', id, ok, why}. */
+  var FMAX = 40 * 1048576, FPX = 2000;
+  async function sha(buf) { var d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf)); return Array.prototype.map.call(d, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
+  /* Handy: Foto vorab auf höchstens 2000 px als JPEG verkleinern (wie beim Hochladen am Tablet; macht auch HEIC lesbar). Klappt das nicht, geht das Original. */
+  KV.toJpeg = function (file) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var sc = Math.min(1, FPX / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res(b ? new File([b], String(file.name || 'Foto').replace(/\.[A-Za-z0-9]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.9);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      im.src = url;
+    });
+  };
+  /* Tablet: Fotos empfangen. onFile(File) -> Promise<true|false>; cb(Text, Fehler, Blob) meldet Fortschritt und zeigt das Foto. */
+  KV.fotoHost = function (h, onFile, cb) {
+    var dc = h.dc, cur = null, n = 0;
+    function ack(id, ok, why) { try { dc.send(JSON.stringify({ t: 'ack', id: id, ok: ok, why: why || '' })); } catch (e) {} }
+    async function done(c) {
+      var ok = false, why = '', blob = null;
+      try {
+        if (c.got !== c.size) why = 'unvollständig';
+        else {
+          blob = new Blob(c.parts, { type: c.m.type });
+          if ((await sha(await blob.arrayBuffer())) !== c.m.sum) why = 'Prüfsumme falsch';
+          else if (!(await onFile(new File([blob], String(c.m.name || 'Foto.jpg').slice(0, 120), { type: c.m.type })))) why = 'Speichern fehlgeschlagen';
+          else ok = true;
+        }
+      } catch (e) { why = e && e.message || 'Fehler'; }
+      if (ok) n++;
+      ack(c.m.id, ok, why);
+      cb(ok ? n + (n === 1 ? ' Foto' : ' Fotos') + ' übernommen' : 'Ein Foto kam nicht an (' + why + ').', !ok, ok ? blob : null);
+    }
+    dc.onmessage = function (ev) {
+      if (typeof ev.data === 'string') {
+        var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.t !== 'file') return;
+        var bad = !(m.size > 0 && m.size <= FMAX) ? 'zu groß' : !/^image\//.test(m.type || '') ? 'kein Foto' : '';
+        cur = { m: m, size: +m.size || 0, got: 0, parts: [], skip: bad };
+        if (bad) { ack(m.id, false, bad); cb('Ein Foto wurde abgelehnt (' + bad + ').', true); if (!cur.size) cur = null; }
+        else cb('Foto wird empfangen …');
+        return;
+      }
+      if (!cur) return;
+      var b = new Uint8Array(ev.data); cur.got += b.length; if (!cur.skip) cur.parts.push(b);
+      if (cur.got < cur.size) return;
+      var c = cur; cur = null; if (!c.skip) done(c);
+    };
+  };
+  /* Handy: Fotos der Reihe nach senden. onAck({id, ok, why}) meldet das Ergebnis vom Tablet. Rückgabe: send(File, id). */
+  KV.fotoGuest = function (h, onAck) {
+    var dc = h.dc, q = [], busy = false;
+    dc.bufferedAmountLowThreshold = CHUNK * 8;
+    dc.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && m.t === 'ack') onAck(m); };
+    function next() {
+      if (busy || !q.length) return; busy = true; var it = q.shift();
+      KV.toJpeg(it.file).then(function (f) { return f.arrayBuffer().then(function (buf) { return sha(buf).then(function (sum) {
+        if (buf.byteLength > FMAX) throw new Error('zu groß');
+        dc.send(JSON.stringify({ t: 'file', id: it.id, name: f.name || 'Foto.jpg', type: f.type || 'image/jpeg', size: buf.byteLength, sum: sum }));
+        var bytes = new Uint8Array(buf), off = 0;
+        return new Promise(function (res) {
+          (function pump() {
+            while (off < bytes.length) {
+              if (dc.bufferedAmount > CHUNK * 16) { dc.onbufferedamountlow = function () { dc.onbufferedamountlow = null; pump(); }; return; }
+              var e = Math.min(off + CHUNK, bytes.length); dc.send(bytes.slice(off, e)); off = e;
+            }
+            res();
+          })();
+        });
+      }); }); }).catch(function (e) { onAck({ id: it.id, ok: false, why: e && e.message || 'Fehler' }); }).then(function () { busy = false; next(); });
+    }
+    return function (file, id) { q.push({ file: file, id: id }); next(); };
+  };
+
   /* ---------- Fenster am Tablet ---------- */
-  KV.openTablet = async function () {
+  KV.openTablet = async function (opts) {
+    opts = opts || {}; var foto = opts.mode === 'foto';
     var o = document.createElement('div'); o.id = 'kv-ov'; o.style.cssText = 'position:fixed; inset:0; z-index:300; background:rgba(15,23,42,.6); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:16px;';
     var box = document.createElement('div'); box.style.cssText = 'background:#fff; border-radius:14px; max-width:520px; width:100%; padding:18px; box-shadow:0 12px 40px rgba(0,0,0,.35);';
-    box.innerHTML = '<div style="font-size:17px; font-weight:800; color:#012265; margin-bottom:4px;">Handy-Verbindung testen</div>' +
-      '<div id="kv-hint" style="font-size:13px; color:#475569; margin-bottom:12px;">Beide Geräte müssen im selben WLAN sein. Es werden nur Prüfdaten gesendet, keine Patientendaten.</div>' +
+    box.innerHTML = '<div id="kv-title" style="font-size:17px; font-weight:800; color:#012265; margin-bottom:4px;"></div>' +
+      '<div id="kv-hint" style="font-size:13px; color:#475569; margin-bottom:12px;"></div>' +
       '<div id="kv-main" style="text-align:center;"></div><div id="kv-status" style="margin:12px 0; font-size:14px; font-weight:600; color:#0f172a;"></div>' +
       '<details style="margin-bottom:12px; font-size:13px;"><summary style="cursor:pointer; color:#475569;">Antwort-Code einfügen statt scannen</summary><textarea id="kv-paste" rows="3" style="width:100%; margin-top:6px;" class="form-control"></textarea><button type="button" id="kv-pastego" class="btn btn-secondary btn-sm" style="margin-top:6px;">Übernehmen</button></details>' +
       '<div style="display:flex; justify-content:flex-end;"><button type="button" id="kv-close" class="btn btn-cancel">Schließen</button></div>';
+    box.querySelector('#kv-title').textContent = foto ? (opts.title || 'Fotos vom Handy') : 'Handy-Verbindung testen';
+    box.querySelector('#kv-hint').textContent = foto ? 'Beide Geräte müssen im selben WLAN sein. Die Fotos gehen direkt und verschlüsselt vom Handy in diese Akte, ohne Server. Das Handy erfährt keinen Namen und speichert nichts.' : 'Beide Geräte müssen im selben WLAN sein. Es werden nur Prüfdaten gesendet, keine Patientendaten.';
     o.appendChild(box); document.body.appendChild(o);
     var main = box.querySelector('#kv-main'), status = box.querySelector('#kv-status'), h = null, stopScan = null, closed = false;
     function setS(t, bad) { status.textContent = t; status.style.color = bad ? '#b91c1c' : '#0f172a'; }
@@ -168,7 +251,7 @@
     try { h = await KV.host(); } catch (e) { setS('WebRTC wird von diesem Browser nicht unterstützt.', true); return; }
     if (closed) return;
     KV.last = h;
-    var url = new URL('verbindung.html', location.href).href + '#o=' + h.code;
+    var url = new URL('verbindung.html', location.href).href + '#o=' + h.code + (foto ? '&m=f' : '');
     main.innerHTML = '<div style="font-size:14px; margin-bottom:8px;"><b>1.</b> Handy-Kamera auf diesen Code richten und den Link öffnen.</div>';
     main.appendChild(KV.qr(url, 300));
     var vid = document.createElement('video'); vid.style.cssText = 'display:none; width:100%; max-width:320px; border-radius:10px; margin-top:10px;';
@@ -189,7 +272,19 @@
     };
     box.querySelector('#kv-pastego').onclick = function () { answer(box.querySelector('#kv-paste').value.replace(/^.*#?a=/, '')); };
     h.dc.onopen = async function () {
-      if (connected) return; connected = true; if (stopScan) stopScan(); main.innerHTML = ''; setS('Verbunden. Test läuft …');
+      if (connected) return; connected = true; if (stopScan) stopScan(); main.innerHTML = '';
+      if (foto) {
+        var grid = document.createElement('div'); grid.id = 'kv-fotos'; grid.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; justify-content:center;'; main.appendChild(grid);
+        box.querySelector('#kv-close').textContent = 'Fertig'; box.querySelector('details').style.display = 'none';
+        setS('Verbunden. Jetzt am Handy Fotos aufnehmen oder auswählen.');
+        KV.fotoHost(h, opts.onFile, function (t, bad, blob) {
+          setS(t, bad);
+          if (blob) { var im = document.createElement('img'); im.src = URL.createObjectURL(blob); im.alt = ''; im.style.cssText = 'width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid #dbe3f0;'; im.onload = function () { URL.revokeObjectURL(im.src); }; grid.appendChild(im); }
+        });
+        h.pc.addEventListener('connectionstatechange', function () { if (!closed && /failed|disconnected|closed/.test(h.pc.connectionState)) setS('Verbindung zum Handy beendet.', true); });
+        return;
+      }
+      setS('Verbunden. Test läuft …');
       try {
         var r = await KV.testHost(h, function (t) { setS(t); }), pair = await KV.pairInfo(h.pc);
         main.innerHTML = '<div style="font-size:15px; text-align:left; line-height:1.6;"><b style="color:' + (r.ok ? '#15803d' : '#b91c1c') + ';">' + (r.ok ? 'Verbindung funktioniert' : 'Daten kamen fehlerhaft an') + '</b><br>Laufzeit: ' + Math.round(r.rtt) + ' ms<br>Geschwindigkeit: ' + (Math.round(r.mbps * 10) / 10) + ' MBit/s (' + (Math.round(r.bytes / 104857.6) / 10) + ' MB in ' + (Math.round(r.sek * 10) / 10) + ' s)<br>Weg: ' + (pair || 'unbekannt') + '<br><span style="font-size:12px; color:#64748b;">„host / host“ heißt: direkt im lokalen Netz, ohne Internet.</span></div>';

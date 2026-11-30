@@ -508,7 +508,13 @@ function renderVerlauf() {
     var d = new Date(it.k), key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(), neuerTag = key !== day; day = key;
     var row = tlRow(it);
     if (neuerTag) { dayN++; grp = mk('div', 'tl-dg' + (dayN % 2 ? ' tl-dg2' : '')); card.appendChild(grp); }
-    if (neuerTag) { var dhz = mk('div', 'tl-dh'); dhz.appendChild(mk('div', 'tl-dh-t', WD[(d.getDay() + 6) % 7].toUpperCase() + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2))); dhz.appendChild(mk('div', 'tl-dh-s')); grp.appendChild(dhz); }
+    if (neuerTag) {
+      var dhz = mk('div', 'tl-dh'), dhs = mk('div', 'tl-dh-s');
+      dhz.appendChild(mk('div', 'tl-dh-t', WD[(d.getDay() + 6) % 7].toUpperCase() + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2)));
+      dhs.appendChild(mk('span', 'tl-dh-n')); dhs.appendChild(Object.assign(mk('span', 'tl-dh-chev'), { innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' }));
+      dhz.appendChild(dhs); grp.appendChild(dhz);
+      tlDayToggle(grp, dhz, curP.id + '|' + key);
+    }
     tlIcon(row, it.t);
     var bd = row.querySelector('.tl-body'), kids = bd ? [].slice.call(bd.children) : [];
     var first = kids.filter(function (c) { return !c.classList.contains('tl-label') && !c.classList.contains('x-btn'); })[0];
@@ -525,6 +531,16 @@ function renderVerlauf() {
   });
   /* Der Datumszeile die Farbe des ersten Eintrags geben, damit der Strich durchgehend bleibt */
   [].forEach.call(card.querySelectorAll('.tl-dh'), function (dh) { var nx = dh.nextElementSibling; if (nx) dh.style.setProperty('--tlc', getComputedStyle(nx).getPropertyValue('--tlc')); });
+  /* Anzahl der Einträge je Tag (sichtbar, wenn der Tag eingeklappt ist) */
+  [].forEach.call(card.querySelectorAll('.tl-dg'), function (g) { var n = g.querySelectorAll(':scope > .tl-item').length, z = g.querySelector('.tl-dh-n'); if (z) z.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge'); });
+}
+/* Zeitleiste: Tag ein- und ausklappen über die Datumszeile; der Zustand gilt bis zum Neuladen der App (je Akte und Tag) */
+var tlZu = {};
+function tlDayToggle(grp, dh, k) {
+  var set = function () { grp.classList.toggle('tl-zu', !!tlZu[k]); dh.setAttribute('aria-expanded', tlZu[k] ? 'false' : 'true'); dh.title = tlZu[k] ? 'Tag aufklappen' : 'Tag einklappen'; };
+  dh.setAttribute('role', 'button'); dh.tabIndex = 0; set();
+  dh.onclick = function () { tlZu[k] = !tlZu[k]; set(); };
+  dh.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dh.onclick(); } };
 }
 
 /* Bilder und Dokumente hinzufügen */
@@ -552,15 +568,19 @@ function addImages(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';
   var zu = zuNext; zuNext = null;
   if (!files.length) return;
-  var p = curP, base = Date.now();
-  Promise.all(files.map(function (f, i) {
+  addImageFiles(curP, files, zu).then(function (n) { if (n < files.length) alert((files.length - n) + ' Bild(er) konnten nicht gespeichert werden.'); });
+}
+/* Bilder in die Akte p legen (verkleinert, wie beim Hochladen); Ergebnis: Anzahl gespeicherter Bilder. Auch für Fotos vom Handy. */
+function addImageFiles(p, files, zu) {
+  var base = Date.now();
+  return Promise.all(files.map(function (f, i) {
     return readImg(f).then(function (b) { if (!b) return null; var id = newId(); return fPut(id, f.name, b).then(function (ok) { return ok ? { id: id, ts: base + i, name: f.name, zu: zu || undefined } : null; }); });
   })).then(function (res) {
     var ok = res.filter(Boolean);
     p.bilder = (p.bilder || []).concat(ok);
     auditFilesAdded(p, ok, 'Bilder');
     persist(); if (curP === p) renderVerlauf();
-    if (ok.length < files.length) alert((files.length - ok.length) + ' Bild(er) konnten nicht gespeichert werden.');
+    return ok.length;
   });
 }
 /* Videos: nur auf diesem Gerät, verschlüsselt in einem eigenen Speicher (ka-videos), höchstens 100 MB je Video.

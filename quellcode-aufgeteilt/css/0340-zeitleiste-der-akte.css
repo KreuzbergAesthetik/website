@@ -9,6 +9,11 @@
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }
 .tl-dh-t { padding:9px 0 3px; white-space:nowrap; }
 .tl-dh-s { border-left:3px solid var(--tlc,#6abf69); margin-top:-2px; }
+.tl-dh { cursor:pointer; -webkit-tap-highlight-color:transparent; } .tl-dh:focus-visible { outline:2px solid #3b82f6; outline-offset:-2px; }
+.tl-dh-s { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 2px 0 10px; min-height:100%; }
+.tl-dh-n { display:none; flex:1; font-size:12px; font-weight:500; color:#64748b; letter-spacing:0; }
+.tl-dh-chev { display:inline-flex; color:#94a3b8; transition:transform .15s; } .tl-dh-chev svg { width:16px; height:16px; }
+.tl-dg.tl-zu > .tl-item { display:none; } .tl-dg.tl-zu .tl-dh-n { display:block; } .tl-dg.tl-zu .tl-dh-chev { transform:rotate(-90deg); } .tl-dg.tl-zu > .tl-dh .tl-dh-t { padding-bottom:9px; }
 .tl-dg:first-child > .tl-dh { border-top:0; } .tl-dg:first-child > .tl-dh .tl-dh-t { padding-top:10px; } .tl-dg:first-child > .tl-dh .tl-dh-s { margin-top:0; }
 /* feine Trennlinien zwischen Einträgen eines Tages (mit Abstand zum Rand, hinter dem Strich); an Terminen und Dokumentationen mit Rahmen keine Linie, dafür etwas Luft */
 .tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku)::before { content:''; position:absolute; z-index:1; left:6px; right:6px; top:0; height:1px; background:#d3dcee; pointer-events:none; }

@@ -40,7 +40,7 @@ try {
     const koepfe = [...document.querySelectorAll('#a-verlauf .tl-dh')];
     out.tagStart = koepfe.length === tageKeys.size && tageKeys.size >= 4 && rows.every(x => !x.classList.contains('tl-dstart'));
     out.datumEigeneZeile = koepfe.every(k => k.nextElementSibling && k.nextElementSibling.classList.contains('tl-item')) && rows.every(x => getComputedStyle(x.querySelector('.tl-date b')).display === 'none');
-    out.datumTextOk = koepfe.every(k => /^[A-ZÄÖÜ]{2}, \d\d\.\d\d\.\d\d$/.test(k.textContent.trim()));
+    out.datumTextOk = koepfe.every(k => /^[A-ZÄÖÜ]{2}, \d\d\.\d\d\.\d\d$/.test((k.querySelector('.tl-dh-t') || k).textContent.trim()));
     out.uhrzeitImmer = rows.every(x => /^\d{2}:\d{2}$/.test(x.querySelector('.tl-date span').textContent.trim()));
     out.datumRechtsbuendig = getComputedStyle(rows[0].querySelector('.tl-date')).textAlign === 'right';
     out.sortiertNeuZuerst = koepfe.length >= 4 && koepfe[0].textContent !== koepfe[koepfe.length - 1].textContent;

@@ -2,9 +2,12 @@
 function renderVerbindung() {}
 /* Handy-Verbindung: Programmteile werden erst beim Öffnen geladen */
 function kvLoad(src) { return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = function () { rej(new Error(src)); }; document.head.appendChild(sc); }); }
-async function kvOpen() {
+async function kvOpen(mode) {
+  var p = curP;
   try { if (!window.qrcode) await kvLoad('lib-qrcode.js'); if (!window.jsQR) await kvLoad('lib-jsqr.js'); if (!window.KV) await kvLoad('verbindung.js'); }
   catch (e) { alert('Die Verbindungsfunktion konnte nicht geladen werden.'); return; }
+  /* Fotos vom Handy: gehen in die Akte, die beim Öffnen aktiv war, auch wenn man inzwischen woanders hinschaut */
+  if (mode === 'foto') { if (!p) return; KV.openTablet({ mode: 'foto', title: 'Fotos vom Handy · ' + dnP(p), onFile: function (f) { return addImageFiles(p, [f], null).then(function (n) { return n === 1; }); } }); return; }
   KV.openTablet();
 }
 /* Erinnerung an die Datensicherung: Stufe 0 = nichts, 1 = heute noch nicht gesichert (ab 12 Uhr), 2 = noch nie oder seit 2 Tagen nicht.
