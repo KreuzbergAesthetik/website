@@ -72,6 +72,8 @@
 #bk-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:88; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; } #bk-bar span { flex:1; } #bk-bar.bk-warn { border-left:5px solid #f97316; } #bk-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
 @media (max-width:699px) and (orientation:portrait) { #bk-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
 .bk-dot { position:relative; } .bk-dot::after { content:''; position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:#eab308; box-shadow:0 0 0 2px #fff; } .bk-dot2::after { background:#ef4444; }
+.nav-menu .nav-items > button.bk-dot::after { top:50%; right:14px; transform:translateY(-50%); box-shadow:0 0 0 2px #fff; }
+.nav-menu summary.nav-group.bk-dotg { position:relative; } .nav-menu summary.nav-group.bk-dotg::before { content:''; position:absolute; top:50%; right:42px; width:9px; height:9px; border-radius:50%; background:#eab308; transform:translateY(-50%); } .nav-menu summary.nav-group.bk-dotg2::before { background:#ef4444; }
 #upd-bar .btn-cancel, #ks-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6); }
 /* Zeitleiste: Mit Maus oder Stift zeigt das Überfahren die Symbole samt "…"; der Pfeil rechts würde dasselbe Menü öffnen und entfällt dort. Am reinen Touchgerät bleibt er. */
 @media (any-hover:hover) { .tl-item .tl-plus { display:none !important; } }

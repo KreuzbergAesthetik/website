@@ -1559,6 +1559,8 @@ body.pe-open { overflow:hidden; }
 #bk-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:88; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; } #bk-bar span { flex:1; } #bk-bar.bk-warn { border-left:5px solid #f97316; } #bk-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
 @media (max-width:699px) and (orientation:portrait) { #bk-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
 .bk-dot { position:relative; } .bk-dot::after { content:''; position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:#eab308; box-shadow:0 0 0 2px #fff; } .bk-dot2::after { background:#ef4444; }
+.nav-menu .nav-items > button.bk-dot::after { top:50%; right:14px; transform:translateY(-50%); box-shadow:0 0 0 2px #fff; }
+.nav-menu summary.nav-group.bk-dotg { position:relative; } .nav-menu summary.nav-group.bk-dotg::before { content:''; position:absolute; top:50%; right:42px; width:9px; height:9px; border-radius:50%; background:#eab308; transform:translateY(-50%); } .nav-menu summary.nav-group.bk-dotg2::before { background:#ef4444; }
 #upd-bar .btn-cancel, #ks-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6); }
 /* Zeitleiste: Mit Maus oder Stift zeigt das Überfahren die Symbole samt "…"; der Pfeil rechts würde dasselbe Menü öffnen und entfällt dort. Am reinen Touchgerät bleibt er. */
 @media (any-hover:hover) { .tl-item .tl-plus { display:none !important; } }
@@ -3367,7 +3369,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-01-e';
+var KA_V = '2026-12-01-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3436,6 +3438,7 @@ function fillNavMenu() {
       group = document.createElement('details'); group.className = 'nav-section';
       group.dataset.ni = box.querySelectorAll('.nav-section').length;
       var h = document.createElement('summary'); h.className = 'nav-group'; h.textContent = x[1]; group.appendChild(h);
+      if (x[1] === 'Daten & Technik') bkMark(h, true);   /* Punkt der Sicherungs-Erinnerung auch hier, solange die Gruppe zugeklappt ist */
       var title = x[1]; group.open = !!navGroupOpen[title];
       group.addEventListener('toggle', function () { navGroupOpen[title] = groupForTitle(title).open; });
       var items = document.createElement('div'); items.className = 'nav-items'; group.appendChild(items); group._items = items;
@@ -3444,6 +3447,7 @@ function fillNavMenu() {
     var vb = x[0] && document.getElementById('btn-' + x[0]); if (vb && vb.classList.contains('nav-x') && vb.style.display !== 'none') return;
     var b = document.createElement('button'); b.type = 'button';
     b.innerHTML = navIcon(x[0]) + '<span></span>'; var lab = b.lastChild;
+    if (x[0] === 'sicherung') bkMark(b);
     if (x[0]) { lab.textContent = x[1]; b.onclick = function () { navGo(x[0]); }; if (x[0] === active) { b.setAttribute('aria-current','page'); if (group) group.open = true; } }
     else { b.disabled = true; lab.textContent = x[1] + ' (geplant)'; }
     (group ? group._items : box).appendChild(b);
@@ -11357,6 +11361,8 @@ function bkStatus() {
   if (lb === null || days >= 2) level = 2; else if (days >= 1 && h >= 12) level = 1;
   return { lb: lb, days: days, level: level, h: h };
 }
+/* Punkt der Sicherungs-Erinnerung an ein Element setzen (gelb: heute noch nicht gesichert, rot: dringend) */
+function bkMark(el, gruppe) { var st = bkStatus(), k = gruppe ? 'bk-dotg' : 'bk-dot'; el.classList.toggle(k, st.level > 0); el.classList.toggle(k + '2', st.level > 1); }
 function bkText(st) { return st.lb === null ? 'Noch keine Datensicherung auf diesem Gerät.' : st.days === 1 ? 'Heute noch nicht gesichert.' : 'Letzte Datensicherung vor ' + st.days + ' Tagen.'; }
 function bkNudge(force) {
   try {

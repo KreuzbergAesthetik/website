@@ -1,6 +1,6 @@
 
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-01-e';
+var KA_V = '2026-12-01-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -69,6 +69,7 @@ function fillNavMenu() {
       group = document.createElement('details'); group.className = 'nav-section';
       group.dataset.ni = box.querySelectorAll('.nav-section').length;
       var h = document.createElement('summary'); h.className = 'nav-group'; h.textContent = x[1]; group.appendChild(h);
+      if (x[1] === 'Daten & Technik') bkMark(h, true);   /* Punkt der Sicherungs-Erinnerung auch hier, solange die Gruppe zugeklappt ist */
       var title = x[1]; group.open = !!navGroupOpen[title];
       group.addEventListener('toggle', function () { navGroupOpen[title] = groupForTitle(title).open; });
       var items = document.createElement('div'); items.className = 'nav-items'; group.appendChild(items); group._items = items;
@@ -77,6 +78,7 @@ function fillNavMenu() {
     var vb = x[0] && document.getElementById('btn-' + x[0]); if (vb && vb.classList.contains('nav-x') && vb.style.display !== 'none') return;
     var b = document.createElement('button'); b.type = 'button';
     b.innerHTML = navIcon(x[0]) + '<span></span>'; var lab = b.lastChild;
+    if (x[0] === 'sicherung') bkMark(b);
     if (x[0]) { lab.textContent = x[1]; b.onclick = function () { navGo(x[0]); }; if (x[0] === active) { b.setAttribute('aria-current','page'); if (group) group.open = true; } }
     else { b.disabled = true; lab.textContent = x[1] + ' (geplant)'; }
     (group ? group._items : box).appendChild(b);

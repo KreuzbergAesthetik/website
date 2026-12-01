@@ -20,6 +20,8 @@ function bkStatus() {
   if (lb === null || days >= 2) level = 2; else if (days >= 1 && h >= 12) level = 1;
   return { lb: lb, days: days, level: level, h: h };
 }
+/* Punkt der Sicherungs-Erinnerung an ein Element setzen (gelb: heute noch nicht gesichert, rot: dringend) */
+function bkMark(el, gruppe) { var st = bkStatus(), k = gruppe ? 'bk-dotg' : 'bk-dot'; el.classList.toggle(k, st.level > 0); el.classList.toggle(k + '2', st.level > 1); }
 function bkText(st) { return st.lb === null ? 'Noch keine Datensicherung auf diesem Gerät.' : st.days === 1 ? 'Heute noch nicht gesichert.' : 'Letzte Datensicherung vor ' + st.days + ' Tagen.'; }
 function bkNudge(force) {
   try {
