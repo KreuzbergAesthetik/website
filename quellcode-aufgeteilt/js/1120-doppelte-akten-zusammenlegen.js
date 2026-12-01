@@ -466,7 +466,8 @@ function tlRow(it) {
 var tlAuditPatient = null, tlAuditVisible = false;
 /* Kleines Symbol vor der Art des Eintrags */
 var tlFilter = [];   /* Mehrfachauswahl: Liste der gewählten Eintragsarten */
-var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte und Medikamente'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
   var k = TL_ICON[t], dt = row.querySelector('.tl-date'), lab = row.querySelector('.tl-label'); if (!k || !dt || !TV_I[k] || (lab && lab.querySelector('svg'))) return;
@@ -492,8 +493,9 @@ function renderVerlauf() {
   items = items.filter(function (it) { var r = it.e || it.d || it.l || it.inv || it.v || it.dd; return !r || recordVisible(r); });
   if (curP.erstellt) items.push({ k: curP.erstellt, t: 'angelegt' });
   var tlHas = {}; items.forEach(function (it) { tlHas[it.t] = 1; });
+  if (tlHas.med) tlHas.rezept = 1;   /* Medikamente gehören zum Rezept-Filter */
   tlFilter = tlFilter.filter(function (x) { return tlHas[x]; });
-  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0; });
+  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0 || (it.t === 'med' && tlFilter.indexOf('rezept') >= 0); });
   var dkey = function (k) { var d = new Date(k); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
   items.sort(function (a, b) { return dkey(b.k) - dkey(a.k) || b.k - a.k; });
   box.innerHTML = '';
@@ -510,7 +512,7 @@ function renderVerlauf() {
   var chipsOn = TL_CHIPS.filter(function (c) { return tlHas[c[0]]; });
   if (chipsOn.length > 1) chipsOn.forEach(function (c) {
     var fon = tlFilter.indexOf(c[0]) >= 0, fb = mk('button', 'tl-fbtn' + (fon ? ' on' : '')); fb.type = 'button'; fb.title = (fon ? c[1] + ' wieder ausblenden' : 'Nur ' + c[1] + ' (mehrere möglich)'); fb.setAttribute('aria-label', 'Nur ' + c[1]); fb.setAttribute('aria-pressed', fon ? 'true' : 'false');
-    fb.innerHTML = tvSvg(TL_ICON[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
+    fb.innerHTML = tvSvg(TL_ICON[c[0]]); if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
   });
   auditSlot.appendChild(auditFilter);
   /* Eine Karte für die ganze Zeitleiste: durchgehender Strich; je Tag eine eigene Datumszeile, darunter links Uhrzeit mit Symbol, rechts das Ereignis */

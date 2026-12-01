@@ -1615,13 +1615,14 @@ body.pe-open { overflow:hidden; }
 @media (any-hover:none) { .med-rx { display:none; } }
 .med-rxall { position:absolute; top:3px; right:30px; display:inline-flex; gap:4px; align-items:center; border:1px solid var(--pf-navy); background:#fff; color:var(--pf-navy); border-radius:999px; padding:2px 10px 2px 8px; font-size:12px; font-weight:600; cursor:pointer; } .med-rxall svg { width:14px; height:14px; }
 /* Zeitleiste: Dokument-Einträge bündig mit den anderen, eigene Strichfarbe; gleicher Abstand der grauen Tageslinie zu den Kästen darüber und darunter */
-.tl-day .tl-item.tl-dokument .tl-body { padding-left:8px; border-left-color:#64748b; } .tl-item.tl-dokument .tl-label { color:#475569; font-weight:600; } .tl-item.tl-dokument .tl-date .tl-ico { color:#64748b; }
+.tl-day .tl-item.tl-dokument .tl-body { padding-left:8px; border-left-color:#1e3a8a; } .tl-item.tl-dokument .tl-label { color:#1e3a8a; font-weight:600; } .tl-item.tl-dokument .tl-date .tl-ico { color:#1e3a8a; }
 /* Zeitleiste: Inhalt bis an den Rand (der Pfeil rechts ist weg, der Platz dafür entfällt) */
 .tl-day .tl-item { padding-right:10px; }
 .md-l2 { flex-wrap:wrap; row-gap:4px; }
 /* Zeitleiste: Filter als kleine Symbole in der Kopfzeile; Plus unten rechts klein und ohne Kreis */
 .tl-fbtn { width:26px; height:26px; padding:0; border-radius:50%; border:1px solid #cbd5e1; background:#fff; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; } .tl-fbtn svg { width:14px; height:14px; }
-.tl-fbtn.on { background:var(--pf-navy); border-color:var(--pf-navy); color:#fff; }
+.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); }
+.tl-fbtn.on { background:var(--fc,var(--pf-navy)); border-color:var(--fc,var(--pf-navy)); color:#fff; }
 .a-addtile { width:26px; height:26px; border:0 !important; background:none !important; color:#94a3b8; } .a-addtile svg { width:15px; height:15px; } .a-addtile:hover { color:#475569; }
 /* Schlanker: weniger Abstände und kleinere Vorschaubilder */
 .tl-day.tl-all { padding-top:0; padding-bottom:0; }
@@ -1668,7 +1669,7 @@ body.pe-open { overflow:hidden; }
 .tl-day.tl-all .tl-item { --tlc:#6abf69; isolation:isolate; }
 .tl-day.tl-all .tl-item.tl-termin { --tlc:#22c55e; } .tl-day.tl-all .tl-item.tl-doku { --tlc:#3b82f6; } .tl-day.tl-all .tl-item.tl-notiz { --tlc:#eab308; } .tl-day.tl-all .tl-item.tl-med { --tlc:#8b5cf6; }
 .tl-day.tl-all .tl-item.tl-rezept { --tlc:#ec4899; } .tl-day.tl-all .tl-item.tl-mail { --tlc:#14b8a6; } .tl-day.tl-all .tl-item.tl-rechnung { --tlc:#f97316; } .tl-day.tl-all .tl-item.tl-verbrauch { --tlc:#06b6d4; }
-.tl-day.tl-all .tl-item.tl-angelegt, .tl-day.tl-all .tl-item.tl-dokument { --tlc:#64748b; }
+.tl-day.tl-all .tl-item.tl-angelegt { --tlc:#64748b; } .tl-day.tl-all .tl-item.tl-dokument { --tlc:#1e3a8a; }
 .tl-day.tl-all .tl-date b { display:none; }
 .tl-dg { margin:0 -12px; padding:0 12px; } .tl-dg2 { background:#e4ebfa; }
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }
@@ -1709,6 +1710,22 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
   .fab-col { top:calc((var(--hdh,46px) - 36px) / 2); height:36px; }
   .fab-col .gs-bar { height:36px; padding:2px; }
   .fab-col > .fab.fab-plus, .fab-col .fab { width:36px; height:36px; border-radius:10px; font-size:26px; padding:0 0 2px; }
+}
+/* Handy hochkant: Allergien ganz oben, Anschrift neben den Kontaktdaten */
+@media (max-width:640px) {
+  .a-tiles { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  .a-tile.a-allergy { order:-2; } .a-tile.a-kt, .a-tile.a-adr { order:-1; }
+}
+/* Stifte (Bearbeiten) in der Namensleiste und an den Kacheln bleiben unsichtbar, bis man die Kachel bzw. Namensleiste antippt (Touch) oder überfährt (Maus) */
+.a-top #a-edit.a-pen, .a-tile .a-pen { opacity:0; pointer-events:none; transition:opacity .15s; }
+.a-top.pen-on #a-edit.a-pen, .a-tile.pen-on .a-pen { opacity:.9; pointer-events:auto; }
+@media (any-hover:hover) { .a-top:hover #a-edit.a-pen, .a-top #a-edit.a-pen:focus-visible, .a-tile:hover .a-pen, .a-tile .a-pen:focus-visible { opacity:.9; pointer-events:auto; } }
+/* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
+.a-info-tog { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  .a-info-tog { display:flex; align-items:center; justify-content:space-between; width:100%; margin:0; padding:6px 8px 8px; border:0; background:none; color:#475569; font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+  .a-info-tog svg { transition:transform .15s; } .a-side.zu .a-info-tog svg { transform:rotate(-90deg); } .a-side.zu .a-info-tog { padding-bottom:6px; }
+  .a-side.zu #a-head { display:none; }
 }
 </style>
 <script src="dialoge.js"></script>
@@ -2622,6 +2639,7 @@ function kaStart() {
     <input type="file" id="a-doc-in" multiple style="position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0;" onchange="addDocsOrForm(this)">
     <input type="file" id="a-vid-in" accept="video/*" multiple style="position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0;" onchange="addVideos(this)">
     <input type="file" id="a-tpl-in" multiple style="position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0;" onchange="addDocs(this,'templates')">
+    <button type="button" id="a-info-tog" class="a-info-tog" aria-expanded="true" onclick="aInfoToggle()"><span>Informationen</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div id="a-head"></div>
   </div>
   </div>
@@ -3369,7 +3387,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-01-f';
+var KA_V = '2026-12-02-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -6796,6 +6814,7 @@ try { if (window.ResizeObserver) new ResizeObserver(function () { akteNameFit();
 
 function renderHead() {
   var p = curP, box = document.getElementById('a-head'), ttl = document.getElementById('a-title'); box.innerHTML = ''; ttl.innerHTML = '';
+  if (stammEdit || tileEdit) aInfoApply(false);   /* beim Bearbeiten klappt die Info-Karte auf */
   var pidn = mk('span', 'a-pid', '#' + patNr(p)); pidn.title = 'Nummer ändern'; pidn.style.cursor = 'pointer'; pidn.onclick = function () { changePatNr(p); };
   var sx = { Frau: ['♀', 'weiblich'], Herr: ['♂', 'männlich'], Divers: ['⚧', 'divers'] }[p.anrede];
   var topBar = document.querySelector('.a-top'); if (topBar) { topBar.classList.remove('sx-w', 'sx-m', 'sx-d'); var sxc = { Frau: 'sx-w', Herr: 'sx-m', Divers: 'sx-d' }[p.anrede]; if (sxc) topBar.classList.add(sxc); }
@@ -6834,7 +6853,7 @@ function renderHead() {
     return;
   }
   var tiles = mk('div', 'a-tiles'), age = ageOf(p.dob);
-  var kt = mk('div', 'a-tile a-kt'); kt.appendChild(mk('h4', '', 'Kontakt')); kt.appendChild(tilePen(function () { toggleStamm(); }));
+  var kt = mk('div', 'a-tile a-kt a-half'); kt.appendChild(mk('h4', '', 'Kontakt')); kt.appendChild(tilePen(function () { toggleStamm(); }));
   kt.appendChild(mk('div', p.dob ? '' : 'a-none', p.dob ? p.dob + (age !== '' ? ' (' + age + ' Jahre)' : '') : 'Geburtsdatum fehlt'));
   if (p.phone) { var l1 = mk('div', 'tl-ln'); l1.innerHTML = ICON_PHONE; var a1 = mk('a', '', p.phone); a1.href = 'tel:' + p.phone.replace(/\s/g, ''); l1.appendChild(a1); kt.appendChild(l1); }
   if (p.email) { var l2 = mk('div', 'tl-ln'); l2.innerHTML = ICON_MAIL; var a2 = mk('a', '', p.email); a2.href = 'mailto:' + p.email; l2.appendChild(a2); kt.appendChild(l2); }
@@ -6875,13 +6894,13 @@ function renderHead() {
       var ok = mk('button', 'btn btn-save', 'Fertig'); ok.type = 'button'; ok.onclick = function () { tileEdit = ''; renderHead(); }; fb.appendChild(ok); t.appendChild(fb);
     }
   }));
-  var tAl = txtTile('allergien', 'Allergien', (hasWarn(p) ? 'a-warn ' : '') + 'a-half', 'Keine Angabe'), tAd = txtTile('adresse', 'Anschrift', 'a-half', 'Keine Anschrift');
+  var tAl = txtTile('allergien', 'Allergien', (hasWarn(p) ? 'a-warn ' : '') + 'a-allergy', 'Keine Angabe'), tAd = txtTile('adresse', 'Anschrift', 'a-half a-adr', 'Keine Anschrift');
   tiles.appendChild(tAl); tiles.appendChild(tAd);
   tiles.appendChild(txtTile('diagnosen', 'Erkrankungen / Diagnosen', '', 'Keine Angabe'));
   /* Leere Kacheln werden ausgeblendet; über das „+“ unten rechts lassen sie sich wieder anlegen */
   var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()]], fehlend = [];
   KT.forEach(function (k) { var el = tiles.children[k[0]]; if (k[3] && tileEdit !== k[1] && el) { el.style.display = 'none'; fehlend.push(k); } });
-  if ([tAl, tAd].filter(function (x) { return x.style.display !== 'none'; }).length === 1) { tAl.classList.remove('a-half'); tAd.classList.remove('a-half'); }
+  if (tAd.style.display === 'none') { kt.classList.remove('a-half'); }   /* ohne Anschrift steht Kontakt in voller Breite */
   tiles.setAttribute('data-n', [].filter.call(tiles.children, function (c) { return c.style.display !== 'none'; }).length);
   box.appendChild(tiles);
   if (fehlend.length) {
@@ -7482,7 +7501,8 @@ function tlRow(it) {
 var tlAuditPatient = null, tlAuditVisible = false;
 /* Kleines Symbol vor der Art des Eintrags */
 var tlFilter = [];   /* Mehrfachauswahl: Liste der gewählten Eintragsarten */
-var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte und Medikamente'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
   var k = TL_ICON[t], dt = row.querySelector('.tl-date'), lab = row.querySelector('.tl-label'); if (!k || !dt || !TV_I[k] || (lab && lab.querySelector('svg'))) return;
@@ -7508,8 +7528,9 @@ function renderVerlauf() {
   items = items.filter(function (it) { var r = it.e || it.d || it.l || it.inv || it.v || it.dd; return !r || recordVisible(r); });
   if (curP.erstellt) items.push({ k: curP.erstellt, t: 'angelegt' });
   var tlHas = {}; items.forEach(function (it) { tlHas[it.t] = 1; });
+  if (tlHas.med) tlHas.rezept = 1;   /* Medikamente gehören zum Rezept-Filter */
   tlFilter = tlFilter.filter(function (x) { return tlHas[x]; });
-  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0; });
+  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0 || (it.t === 'med' && tlFilter.indexOf('rezept') >= 0); });
   var dkey = function (k) { var d = new Date(k); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
   items.sort(function (a, b) { return dkey(b.k) - dkey(a.k) || b.k - a.k; });
   box.innerHTML = '';
@@ -7526,7 +7547,7 @@ function renderVerlauf() {
   var chipsOn = TL_CHIPS.filter(function (c) { return tlHas[c[0]]; });
   if (chipsOn.length > 1) chipsOn.forEach(function (c) {
     var fon = tlFilter.indexOf(c[0]) >= 0, fb = mk('button', 'tl-fbtn' + (fon ? ' on' : '')); fb.type = 'button'; fb.title = (fon ? c[1] + ' wieder ausblenden' : 'Nur ' + c[1] + ' (mehrere möglich)'); fb.setAttribute('aria-label', 'Nur ' + c[1]); fb.setAttribute('aria-pressed', fon ? 'true' : 'false');
-    fb.innerHTML = tvSvg(TL_ICON[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
+    fb.innerHTML = tvSvg(TL_ICON[c[0]]); if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
   });
   auditSlot.appendChild(auditFilter);
   /* Eine Karte für die ganze Zeitleiste: durchgehender Strich; je Tag eine eigene Datumszeile, darunter links Uhrzeit mit Symbol, rechts das Ereignis */
@@ -11719,6 +11740,18 @@ function kaTimeField(el) {
   el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
 }
 ['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
+/* Info-Karte ein- und ausklappen (Handy hochkant); die Wahl bleibt auf diesem Gerät gemerkt, beim Bearbeiten einer Kachel klappt sie von selbst auf */
+function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); }
+function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
+try { aInfoApply(kaGet('ka_infozu') === '1'); } catch (x) {}
+/* Stifte erscheinen beim Antippen der Kachel bzw. der Namensleiste (Touch); mit der Maus genügt das Überfahren */
+document.addEventListener('click', function (ev) {
+  var t = ev.target; if (!t || !t.closest) return;
+  var host = t.closest('.a-tile, .a-top');
+  [].forEach.call(document.querySelectorAll('.a-tile.pen-on, .a-top.pen-on'), function (x) { if (x !== host) x.classList.remove('pen-on'); });
+  if (!host || t.closest('a, button, input, textarea, select, label') || window.matchMedia('(any-hover:hover)').matches) return;
+  host.classList.toggle('pen-on');
+});
 try { srchInit(); } catch (x) {}
 try { EXT.reload(); EXT.ui(); setTimeout(function () { EXT.refresh(); }, 4000); setInterval(function () { if (document.visibilityState === 'visible') EXT.refresh(); }, 900000); } catch (x) {}
 try { KS.init(); } catch (x) {}

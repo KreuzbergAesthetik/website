@@ -3,7 +3,7 @@
 .tl-day.tl-all .tl-item { --tlc:#6abf69; isolation:isolate; }
 .tl-day.tl-all .tl-item.tl-termin { --tlc:#22c55e; } .tl-day.tl-all .tl-item.tl-doku { --tlc:#3b82f6; } .tl-day.tl-all .tl-item.tl-notiz { --tlc:#eab308; } .tl-day.tl-all .tl-item.tl-med { --tlc:#8b5cf6; }
 .tl-day.tl-all .tl-item.tl-rezept { --tlc:#ec4899; } .tl-day.tl-all .tl-item.tl-mail { --tlc:#14b8a6; } .tl-day.tl-all .tl-item.tl-rechnung { --tlc:#f97316; } .tl-day.tl-all .tl-item.tl-verbrauch { --tlc:#06b6d4; }
-.tl-day.tl-all .tl-item.tl-angelegt, .tl-day.tl-all .tl-item.tl-dokument { --tlc:#64748b; }
+.tl-day.tl-all .tl-item.tl-angelegt { --tlc:#64748b; } .tl-day.tl-all .tl-item.tl-dokument { --tlc:#1e3a8a; }
 .tl-day.tl-all .tl-date b { display:none; }
 .tl-dg { margin:0 -12px; padding:0 12px; } .tl-dg2 { background:#e4ebfa; }
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }

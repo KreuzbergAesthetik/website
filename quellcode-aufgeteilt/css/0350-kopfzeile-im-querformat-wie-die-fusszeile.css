@@ -15,3 +15,19 @@
   .fab-col .gs-bar { height:36px; padding:2px; }
   .fab-col > .fab.fab-plus, .fab-col .fab { width:36px; height:36px; border-radius:10px; font-size:26px; padding:0 0 2px; }
 }
+/* Handy hochkant: Allergien ganz oben, Anschrift neben den Kontaktdaten */
+@media (max-width:640px) {
+  .a-tiles { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  .a-tile.a-allergy { order:-2; } .a-tile.a-kt, .a-tile.a-adr { order:-1; }
+}
+/* Stifte (Bearbeiten) in der Namensleiste und an den Kacheln bleiben unsichtbar, bis man die Kachel bzw. Namensleiste antippt (Touch) oder überfährt (Maus) */
+.a-top #a-edit.a-pen, .a-tile .a-pen { opacity:0; pointer-events:none; transition:opacity .15s; }
+.a-top.pen-on #a-edit.a-pen, .a-tile.pen-on .a-pen { opacity:.9; pointer-events:auto; }
+@media (any-hover:hover) { .a-top:hover #a-edit.a-pen, .a-top #a-edit.a-pen:focus-visible, .a-tile:hover .a-pen, .a-tile .a-pen:focus-visible { opacity:.9; pointer-events:auto; } }
+/* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
+.a-info-tog { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  .a-info-tog { display:flex; align-items:center; justify-content:space-between; width:100%; margin:0; padding:6px 8px 8px; border:0; background:none; color:#475569; font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+  .a-info-tog svg { transition:transform .15s; } .a-side.zu .a-info-tog svg { transform:rotate(-90deg); } .a-side.zu .a-info-tog { padding-bottom:6px; }
+  .a-side.zu #a-head { display:none; }
+}
