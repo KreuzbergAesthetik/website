@@ -467,6 +467,15 @@ var tlAuditPatient = null, tlAuditVisible = false;
 /* Kleines Symbol vor der Art des Eintrags */
 var tlFilter = [];   /* Mehrfachauswahl: Liste der gewählten Eintragsarten */
 var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte und Medikamente'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+/* Beschriftung der Filter-Symbole: nur im Querformat und nur, wenn alles in die Zeile passt */
+function tlChipFit() {
+  var sl = document.getElementById('a-audit-filter'); if (!sl) return;
+  sl.classList.remove('lbl');
+  if (!window.matchMedia('(min-width:700px) and (orientation:landscape)').matches || !sl.querySelector('.tl-fbtn')) return;
+  sl.classList.add('lbl'); if (sl.scrollWidth > sl.clientWidth + 1) sl.classList.remove('lbl');
+}
+window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
+try { new ResizeObserver(function () { tlChipFit(); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
 var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
@@ -508,13 +517,14 @@ function renderVerlauf() {
   auditCheck.onchange = function () { tlAuditVisible = auditCheck.checked; renderVerlauf(); };
   auditFilter.appendChild(auditCheck);
   var auditSlot = document.getElementById('a-audit-filter');
-  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
+  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:flex; align-items:center; gap:6px; flex:1; min-width:0; margin-left:14px; justify-content:space-between;';   /* Filter-Symbole über die ganze Zeile verteilt */
   var chipsOn = TL_CHIPS.filter(function (c) { return tlHas[c[0]]; });
   if (chipsOn.length > 1) chipsOn.forEach(function (c) {
     var fon = tlFilter.indexOf(c[0]) >= 0, fb = mk('button', 'tl-fbtn' + (fon ? ' on' : '')); fb.type = 'button'; fb.title = (fon ? c[1] + ' wieder ausblenden' : 'Nur ' + c[1] + ' (mehrere möglich)'); fb.setAttribute('aria-label', 'Nur ' + c[1]); fb.setAttribute('aria-pressed', fon ? 'true' : 'false');
-    fb.innerHTML = tvSvg(TL_ICON[c[0]]); if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
+    fb.innerHTML = tvSvg(TL_ICON[c[0]]) + '<span class="tl-fl">' + (c[0] === 'rezept' ? 'Rezepte' : c[1]) + '</span>'; if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
   });
   auditSlot.appendChild(auditFilter);
+  tlChipFit();
   /* Eine Karte für die ganze Zeitleiste: durchgehender Strich; je Tag eine eigene Datumszeile, darunter links Uhrzeit mit Symbol, rechts das Ereignis */
   var day = null, dayN = -1, grp = null, card = mk('div', 'tl-day tl-all'); box.appendChild(card);
   items.forEach(function (it) {

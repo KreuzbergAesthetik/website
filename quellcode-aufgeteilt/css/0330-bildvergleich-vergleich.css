@@ -134,7 +134,8 @@
 .md-l2 { flex-wrap:wrap; row-gap:4px; }
 /* Zeitleiste: Filter als kleine Symbole in der Kopfzeile; Plus unten rechts klein und ohne Kreis */
 .tl-fbtn { width:26px; height:26px; padding:0; border-radius:50%; border:1px solid #cbd5e1; background:#fff; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; } .tl-fbtn svg { width:14px; height:14px; }
-.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); }
+.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); flex:none; } .tl-fbtn .tl-fl { display:none; }
+#a-audit-filter.lbl .tl-fbtn { width:auto; padding:0 11px 0 8px; gap:6px; border-radius:14px; height:28px; font:600 12.5px/1 inherit; white-space:nowrap; } #a-audit-filter.lbl .tl-fl { display:inline; }
 .tl-fbtn.on { background:var(--fc,var(--pf-navy)); border-color:var(--fc,var(--pf-navy)); color:#fff; }
 .a-addtile { width:26px; height:26px; border:0 !important; background:none !important; color:#94a3b8; } .a-addtile svg { width:15px; height:15px; } .a-addtile:hover { color:#475569; }
 /* Schlanker: weniger Abstände und kleinere Vorschaubilder */

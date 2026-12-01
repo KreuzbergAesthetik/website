@@ -13,6 +13,8 @@
     ['datum', 'Datum (heute oder Termin)'], ['heute', 'Datum heute'], ['termin', 'Datum nächster Termin'], ['anamnese', 'Datum letzte Anamnese'], ['honorar', 'Datum Honorarvereinbarung'], ['ort', 'Ort (Praxis)'], ['ortdatum', 'Ort und Datum (z. B. Berlin, 22.11.2026)'],
     ['behandlung', 'Behandlung (des Termins)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['allergien', 'Allergien'], ['adresse', 'Anschrift (eine Zeile)'], ['plzort', 'PLZ und Ort (Patient)'], ['arzt', 'Arzt (Praxisinhaber)'], ['fest', 'Fester Text'], ['frei', 'Freies Textfeld (in der Akte ausfüllen)'], ['kasten', 'Kästchen (in der Akte antippen = Haken)']];
   var PE = null, TF = null;
+  /* Grundlinie der Feldtexte: Anteil der Schriftgröße unterhalb der Oberkante des Feldes. Gilt gleich im Feld-Editor und beim Eintragen ins PDF (fillStampPdf), damit der Text dort steht, wo man das Feld eingerichtet hat. */
+  window.FELD_GRUNDLINIE = 0.95;
 
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function btn(cls, html, title, fn) { var b = h('button', cls); b.type = 'button'; b.innerHTML = html; if (title) { b.title = title; b.setAttribute('aria-label', title); } b.onclick = fn; return b; }
@@ -320,7 +322,7 @@
       var w = f.k === 'frei' ? (f.w || 0.3) * Wp : c.measureText(label).width + 6, x = f.x * Wp, y = f.y * Hp, sel = TF.sel === f;
       c.fillStyle = f.k === 'frei' ? 'rgba(1,34,101,.06)' : 'rgba(21,128,61,.10)'; c.fillRect(x - 2, y, w, fs * 1.3);
       c.setLineDash(f.k === 'frei' ? [6, 4] : []); c.strokeStyle = sel ? '#c0262d' : (f.k === 'frei' ? 'rgba(1,34,101,.6)' : 'rgba(21,128,61,.8)'); c.lineWidth = sel ? 2.5 : 1.5; c.strokeRect(x - 2, y, w, fs * 1.3); c.setLineDash([]);
-      c.fillStyle = '#0b1f5c'; c.fillText(label, x + 1, y + fs * 0.95);
+      c.fillStyle = '#0b1f5c'; c.fillText(label, x + 1, y + fs * window.FELD_GRUNDLINIE);
     });
   }
   function tfRedraw() { TF.pages.forEach(tfDraw); tfProps(); }

@@ -1621,7 +1621,8 @@ body.pe-open { overflow:hidden; }
 .md-l2 { flex-wrap:wrap; row-gap:4px; }
 /* Zeitleiste: Filter als kleine Symbole in der Kopfzeile; Plus unten rechts klein und ohne Kreis */
 .tl-fbtn { width:26px; height:26px; padding:0; border-radius:50%; border:1px solid #cbd5e1; background:#fff; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; } .tl-fbtn svg { width:14px; height:14px; }
-.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); }
+.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); flex:none; } .tl-fbtn .tl-fl { display:none; }
+#a-audit-filter.lbl .tl-fbtn { width:auto; padding:0 11px 0 8px; gap:6px; border-radius:14px; height:28px; font:600 12.5px/1 inherit; white-space:nowrap; } #a-audit-filter.lbl .tl-fl { display:inline; }
 .tl-fbtn.on { background:var(--fc,var(--pf-navy)); border-color:var(--fc,var(--pf-navy)); color:#fff; }
 .a-addtile { width:26px; height:26px; border:0 !important; background:none !important; color:#94a3b8; } .a-addtile svg { width:15px; height:15px; } .a-addtile:hover { color:#475569; }
 /* Schlanker: weniger Abstände und kleinere Vorschaubilder */
@@ -3387,7 +3388,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-02-b';
+var KA_V = '2026-12-02-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -7502,6 +7503,15 @@ var tlAuditPatient = null, tlAuditVisible = false;
 /* Kleines Symbol vor der Art des Eintrags */
 var tlFilter = [];   /* Mehrfachauswahl: Liste der gewählten Eintragsarten */
 var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte und Medikamente'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+/* Beschriftung der Filter-Symbole: nur im Querformat und nur, wenn alles in die Zeile passt */
+function tlChipFit() {
+  var sl = document.getElementById('a-audit-filter'); if (!sl) return;
+  sl.classList.remove('lbl');
+  if (!window.matchMedia('(min-width:700px) and (orientation:landscape)').matches || !sl.querySelector('.tl-fbtn')) return;
+  sl.classList.add('lbl'); if (sl.scrollWidth > sl.clientWidth + 1) sl.classList.remove('lbl');
+}
+window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
+try { new ResizeObserver(function () { tlChipFit(); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
 var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
@@ -7543,13 +7553,14 @@ function renderVerlauf() {
   auditCheck.onchange = function () { tlAuditVisible = auditCheck.checked; renderVerlauf(); };
   auditFilter.appendChild(auditCheck);
   var auditSlot = document.getElementById('a-audit-filter');
-  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
+  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:flex; align-items:center; gap:6px; flex:1; min-width:0; margin-left:14px; justify-content:space-between;';   /* Filter-Symbole über die ganze Zeile verteilt */
   var chipsOn = TL_CHIPS.filter(function (c) { return tlHas[c[0]]; });
   if (chipsOn.length > 1) chipsOn.forEach(function (c) {
     var fon = tlFilter.indexOf(c[0]) >= 0, fb = mk('button', 'tl-fbtn' + (fon ? ' on' : '')); fb.type = 'button'; fb.title = (fon ? c[1] + ' wieder ausblenden' : 'Nur ' + c[1] + ' (mehrere möglich)'); fb.setAttribute('aria-label', 'Nur ' + c[1]); fb.setAttribute('aria-pressed', fon ? 'true' : 'false');
-    fb.innerHTML = tvSvg(TL_ICON[c[0]]); if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
+    fb.innerHTML = tvSvg(TL_ICON[c[0]]) + '<span class="tl-fl">' + (c[0] === 'rezept' ? 'Rezepte' : c[1]) + '</span>'; if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
   });
   auditSlot.appendChild(auditFilter);
+  tlChipFit();
   /* Eine Karte für die ganze Zeitleiste: durchgehender Strich; je Tag eine eigene Datumszeile, darunter links Uhrzeit mit Symbol, rechts das Ereignis */
   var day = null, dayN = -1, grp = null, card = mk('div', 'tl-day tl-all'); box.appendChild(card);
   items.forEach(function (it) {
@@ -8923,7 +8934,7 @@ function fillStampPdf(srcBlob, d, fields) {
               var pg = pages[f.p]; if (!pg) return;
               if (f.k === 'kasten') { if (f.r) { var ks = f.s || 12, szk = pg.getSize(); pg.drawRectangle({ x: szk.width * f.x, y: szk.height * (1 - f.y) - ks, width: ks, height: ks, borderColor: L.rgb(0.1, 0.1, 0.1), borderWidth: 0.9 }); } return; }
               var v = fieldVal(f, d); if (!v) return; var sz = pg.getSize(), fs = f.s || 11;
-              pg.drawText(pdfText(v), { x: sz.width * f.x, y: sz.height * (1 - f.y) - fs * 0.8, size: fs, font: font, color: L.rgb(0.1, 0.1, 0.1) });
+              pg.drawText(pdfText(v), { x: sz.width * f.x, y: sz.height * (1 - f.y) - fs * (window.FELD_GRUNDLINIE || 0.95), size: fs, font: font, color: L.rgb(0.1, 0.1, 0.1) });
             });
             return doc.save();
           }
