@@ -83,7 +83,7 @@
         c.stroke();
       } else if (it.t === 'text') {
         var fs = it.s * Wp; c.font = fs + 'px Helvetica, Arial, sans-serif'; c.textBaseline = 'alphabetic';
-        String(it.txt).split('\n').forEach(function (ln, k) { c.fillText(ln, it.x * Wp, it.y * Hp + fs * 0.8 + k * fs * 1.2); });
+        peWrap(it.txt, it.bw ? it.bw * pg.W : 0, it.s * pg.W).forEach(function (ln, k) { c.fillText(ln, it.x * Wp, it.y * Hp + fs * 0.8 + k * fs * 1.2); });
       } else if (it.t === 'sig') {
         var im = sigImg(it, pg); if (im && im.width) { var wpx = it.w * Wp, hpx = wpx * im.height / im.width; c.drawImage(im, it.x * Wp - wpx / 2, it.y * Hp - hpx / 2, wpx, hpx); c.setLineDash([5, 4]); c.strokeStyle = PE.selSig === it ? 'rgba(192,38,45,.9)' : 'rgba(21,128,61,.6)'; c.lineWidth = PE.selSig === it ? 2 : 1; c.strokeRect(it.x * Wp - wpx / 2, it.y * Hp - hpx / 2, wpx, hpx); }
       } else if (it.t === 'mark') {
@@ -102,7 +102,34 @@
   }
   function peRedraw() { (PE.pages || []).forEach(peDraw); }
   function peSnap() { PE.undo.push(JSON.stringify(PE.items)); if (PE.undo.length > 60) PE.undo.shift(); PE.dirty = true; }
-  function textBox(it, pg) { var lines = String(it.txt).split('\n'), fs = it.s; var w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * fs * 0.55; return { x0: it.x, y0: it.y, x1: it.x + w, y1: it.y + lines.length * fs * 1.2 * pg.W / pg.H }; }
+  /* Textumbruch: it.bw = Breite des Textes als Anteil der Seitenbreite; ohne bw (ältere Einträge) kein Umbruch. Vorschau und PDF messen mit derselben Schrift (Helvetica aus pdf-lib), damit die Zeilen gleich fallen. */
+  function peMeasure(s, fsPt) { try { return PE.mf.widthOfTextAtSize(txt(s), fsPt); } catch (e) { return String(s).length * fsPt * 0.55; } }
+  function peWrap(str, maxPt, fsPt) {
+    var out = [];
+    String(str).split('\n').forEach(function (para) {
+      if (!maxPt) { out.push(para); return; }
+      var line = ''; para.split(' ').forEach(function (w) { var t = line ? line + ' ' + w : w; if (line && peMeasure(t, fsPt) > maxPt) { out.push(line); line = w; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  }
+  /* Mehrzeiliges Textfenster mit Auswahl „Textbaustein einfügen“; Rückgabe: Text oder null (Abbrechen). Strg/Cmd + Enter übernimmt. */
+  function peTextDlg(title, def, okLabel) {
+    return new Promise(function (res) {
+      var ov = h('div', 'ka-dlg'), box = h('div', 'ka-dlg-box'), msg = h('div', 'ka-dlg-msg', title), ta = h('textarea', 'form-control'), foot = h('div', 'ka-dlg-foot');
+      box.style.maxWidth = '560px'; ta.rows = 5; ta.value = def || ''; ta.style.cssText = 'width:100%; box-sizing:border-box; min-height:110px; max-height:46vh; font-size:16px; line-height:1.4; resize:vertical; margin-bottom:8px;';
+      ta.setAttribute('aria-label', title); box.setAttribute('role', 'dialog'); box.appendChild(msg); box.appendChild(ta);
+      var pick = typeof tbPicker === 'function' ? tbPicker(ta) : null; if (pick) { pick.style.marginTop = '0'; pick.style.marginBottom = '14px'; box.appendChild(pick); }
+      var key = function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done(null); } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); ev.stopPropagation(); done(ta.value); } };
+      var done = function (v) { document.removeEventListener('keydown', key, true); if (ov.parentNode) ov.parentNode.removeChild(ov); res(v); };
+      var no = h('button', 'btn btn-cancel', 'Abbrechen'); no.type = 'button'; no.onclick = function () { done(null); };
+      var ok = h('button', 'btn btn-save', okLabel || 'Einfügen'); ok.type = 'button'; ok.onclick = function () { done(ta.value); };
+      foot.appendChild(no); foot.appendChild(ok); box.appendChild(foot); ov.appendChild(box); document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', function (ev) { if (ev.target === ov) done(null); });
+      document.body.appendChild(ov); setTimeout(function () { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+    });
+  }
+  function textBox(it, pg) { var fs = it.s, lines = peWrap(it.txt, it.bw ? it.bw * pg.W : 0, fs * pg.W); var w = it.bw || Math.max.apply(null, lines.map(function (l) { return l.length; })) * fs * 0.55; return { x0: it.x, y0: it.y, x1: it.x + w, y1: it.y + lines.length * fs * 1.2 * pg.W / pg.H }; }
   function hitItem(pg, f, tol) {
     for (var k = PE.items.length - 1; k >= 0; k--) {
       var it = PE.items[k]; if (it.p !== pg.i) continue;
@@ -179,12 +206,12 @@
       if (tool === 'text') {
         var hk = hitItem(pg, f, tol);
         if (hk >= 0 && PE.items[hk].t === 'text') {
-          var old = PE.items[hk], nv = await kaPrompt('Text ändern (leer = löschen):', old.txt, { ok: 'Übernehmen' });
-          if (nv == null) return; peSnap(); if (String(nv).trim()) old.txt = String(nv); else PE.items.splice(hk, 1); peDraw(pg); return;
+          var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
+          if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
         }
-        var fd = hitFree(pg, f), v = await kaPrompt(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', { ok: 'Einfügen' });
+        var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
         if (v == null || !String(v).trim()) return;
-        peSnap(); PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: (fd.s || 11) / pg.W, txt: String(v), c: PE.color, fid: fd.id } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color });
+        peSnap(); PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: (fd.s || 11) / pg.W, txt: String(v), c: PE.color, fid: fd.id, bw: Math.max(0.1, (fd.w || 0.3) - 4 / pg.W) } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
         peDraw(pg);
       }
     });
@@ -216,7 +243,7 @@
         pg.drawSvgPath(d, { x: 0, y: H, borderColor: col, borderWidth: it.w * W, borderOpacity: it.a || 1, borderLineCap: L.LineCapStyle.Round });
       } else if (it.t === 'text') {
         var fs = it.s * W;
-        String(it.txt).split('\n').forEach(function (ln, k) { pg.drawText(txt(ln), { x: it.x * W, y: H - it.y * H - fs * 0.8 - k * fs * 1.2, size: fs, font: font, color: col }); });
+        peWrap(it.txt, it.bw ? it.bw * W : 0, fs).forEach(function (ln, k) { pg.drawText(txt(ln), { x: it.x * W, y: H - it.y * H - fs * 0.8 - k * fs * 1.2, size: fs, font: font, color: col }); });
       } else if (it.t === 'sig') {
         var img = sigEmbeds[it.url]; if (!img) return;
         var wp = it.w * W, hp = wp * img.height / img.width, nm = it.who === 'arzt' ? (settings.inhaber || 'Arzt') : nameKey(PE.p);
@@ -276,6 +303,7 @@
     PE = { p: p, rec: rec, base: base, hadBase: cont, items: cont ? JSON.parse(JSON.stringify(rec.anno)) : [], undo: [], tool: 'hand', color: COLORS[0][0], width: 2, size: 11, dirty: false,
       free: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'frei'; }) : [],
       boxes: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'kasten'; }) : [] };
+    try { var Lm = await loadPdfLib(), md = await Lm.PDFDocument.create(); PE.mf = await md.embedFont(Lm.StandardFonts.Helvetica); } catch (e) {}   /* Messschrift für den Textumbruch */
     var ui = shell(rec.name || 'Dokument'); PE.ui = ui;
     var tools = ui.tools; ui.hint = h('div', 'pe-hintbar'); ui.hint.style.display = 'none'; ui.bar.appendChild(ui.hint);
     [['hand', 'Blättern (Finger scrollt, Stift schreibt)'], ['pen', 'Stift'], ['marker', 'Textmarker'], ['text', 'Text (antippen; vorhandenen Text antippen zum Ändern)'], ['check', 'Haken'], ['cross', 'Kreuz'], ['erase', 'Radierer']].forEach(function (x) {

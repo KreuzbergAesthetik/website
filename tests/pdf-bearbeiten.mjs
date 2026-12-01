@@ -45,23 +45,37 @@ try {
     zug([[0.5, 0.5], [0.6, 0.55], [0.7, 0.5]]);
     out.strich = E.items.length === 1 && E.items[0].t === 'ink' && E.items[0].pts.length === 3;
     [...document.querySelectorAll('.pe-tools [data-tool]')].find(b => b.dataset.tool === 'text').click();
-    antworten = ['Botulinumtoxin 20 E']; const f0 = t.fields.find(f => f.k === 'frei');
-    ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r0.left + r0.width * (f0.x + 0.02), clientY: r0.top + r0.height * (f0.y + 0.005), pointerId: 3, bubbles: true, pointerType: 'mouse' })); await wait(150);
+    const tippeText = async (v) => { await wait(100); const ta = document.querySelector('.ka-dlg textarea'); if (!ta) return false; ta.value = v; ta.dispatchEvent(new Event('input')); [...document.querySelectorAll('.ka-dlg .btn-save')][0].click(); await wait(100); return true; };
+    const f0 = t.fields.find(f => f.k === 'frei');
+    ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r0.left + r0.width * (f0.x + 0.02), clientY: r0.top + r0.height * (f0.y + 0.005), pointerId: 3, bubbles: true, pointerType: 'mouse' })); out.textFensterMehrzeilig = await tippeText('Botulinumtoxin 20 E'); await wait(50);
     out.freiesFeld = E.items.length === 2 && E.items[1].fid === f0.id && E.items[1].txt === 'Botulinumtoxin 20 E';
     // Rückgängig und wieder
     [...document.querySelectorAll('.pe-tools button')].find(b => b.title === 'Rückgängig').click(); out.rueckgaengig = E.items.length === 1;
-    antworten = ['Botulinumtoxin 20 E'];
-    ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r0.left + r0.width * (f0.x + 0.02), clientY: r0.top + r0.height * (f0.y + 0.005), pointerId: 4, bubbles: true, pointerType: 'mouse' })); await wait(150);
+    ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r0.left + r0.width * (f0.x + 0.02), clientY: r0.top + r0.height * (f0.y + 0.005), pointerId: 4, bubbles: true, pointerType: 'mouse' })); await tippeText('Botulinumtoxin 20 E'); await wait(50);
+    // Mehrzeilig, Textbaustein und Umbruch: freie Stelle antippen, Zeilenumbruch eingeben, Baustein wählen
+    settings.textbausteine = [{ id: 'tbx', name: 'Probe-Baustein', text: 'Rötung, Schwellung, blaue Flecken, Blutung, Allergie, Entzündung, Infektion, Narbe, Revision mit OP, Verlust der Wirkung und weitere Nebenwirkungen die ebenfalls auftreten können' }];
+    ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r0.left + r0.width * 0.2, clientY: r0.top + r0.height * 0.7, pointerId: 5, bubbles: true, pointerType: 'mouse' })); await wait(150);
+    const ta = document.querySelector('.ka-dlg textarea'), sel = document.querySelector('.ka-dlg select');
+    out.dialogMitBaustein = !!ta && ta.tagName === 'TEXTAREA' && !!sel && [...sel.options].some(o => o.textContent === 'Probe-Baustein');
+    ta.value = 'Erste Zeile'; sel.value = 'tbx'; sel.dispatchEvent(new Event('change')); await wait(50);
+    out.bausteinEingefuegt = ta.value.startsWith('Erste Zeile\nRötung, Schwellung') && ta.value.split('\n').length === 2;
+    [...document.querySelectorAll('.ka-dlg .btn-save')][0].click(); await wait(150);
+    const mz = E.items[E.items.length - 1];
+    out.mehrzeilig = mz.t === 'text' && /\n/.test(mz.txt) && mz.bw > 0.1 && mz.bw < 0.95;
     [...document.querySelectorAll('.pe-tools button')].find(b => b.textContent === 'Speichern').click(); await wait(1500);
     const t2 = await texte(await fileBlob(d));
     out.imPdf = /Botulinumtoxin 20 E/.test(t2) && /Erika Probefrau/.test(t2);
+    { const lib = await loadPdfJs(), pdf = await lib.getDocument({ data: new Uint8Array(await (await fileBlob(d)).arrayBuffer()) }).promise, pg1 = await pdf.getPage(1), tc = await pg1.getTextContent(), vw = pg1.getViewport({ scale: 1 }).width;
+      const it = tc.items.filter(i => /Erste Zeile|Rötung|Schwellung|Revision|Nebenwirkungen|auftreten/.test(i.str));
+      out.umbruchImPdf = new Set(it.map(i => Math.round(i.transform[5]))).size >= 3;   // Erste Zeile plus mindestens zwei umbrochene Zeilen des Bausteins
+      out.nichtUeberDenRand = it.length > 0 && Math.max(...it.map(i => i.transform[4] + i.width)) <= vw - 8; }
     const ver = p.dokumente.find(x => x.vonDok === d.id);
     out.vorigeFassung = !!ver && ver.hiddenFromView === true && d.annoBase === ver.id && !/Botulinumtoxin/.test(await texte(await fileBlob(ver)));
     out.protokoll = JSON.stringify(p.audit || []).includes('Bearbeitet: Arbeitsbogen') && JSON.stringify(p.audit || []).includes('Botulinumtoxin 20 E');
     // wieder öffnen: Einträge bearbeitbar, Basis ist die Fassung ohne Einträge
     await pdfEdit(p, d); await wait(800);
     const E2 = pdfEditState();
-    out.wiederBearbeitbar = E2.items.length === 2 && E2.hadBase === true;
+    out.wiederBearbeitbar = E2.items.length === 3 && E2.hadBase === true;
     [...document.querySelectorAll('.pe-tools button')].find(b => b.textContent === 'Abbrechen').click(); await wait(100);
     // nach einer Unterschrift beginnt eine neue Runde auf der unterschriebenen Fassung
     d.sig = { ts: Date.now(), name: 'Probefrau, Erika' };
