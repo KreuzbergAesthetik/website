@@ -72,6 +72,8 @@
 #bk-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:88; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; } #bk-bar span { flex:1; } #bk-bar.bk-warn { border-left:5px solid #f97316; } #bk-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
 @media (max-width:699px) and (orientation:portrait) { #bk-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
 .bk-dot { position:relative; } .bk-dot::after { content:''; position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:#eab308; box-shadow:0 0 0 2px #fff; } .bk-dot2::after { background:#ef4444; }
+.nav-menu .nav-items > button.bk-dot::after { top:50%; right:14px; transform:translateY(-50%); box-shadow:0 0 0 2px #fff; }
+.nav-menu summary.nav-group.bk-dotg { position:relative; } .nav-menu summary.nav-group.bk-dotg::before { content:''; position:absolute; top:50%; right:42px; width:9px; height:9px; border-radius:50%; background:#eab308; transform:translateY(-50%); } .nav-menu summary.nav-group.bk-dotg2::before { background:#ef4444; }
 #upd-bar .btn-cancel, #ks-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6); }
 /* Zeitleiste: Mit Maus oder Stift zeigt das Überfahren die Symbole samt "…"; der Pfeil rechts würde dasselbe Menü öffnen und entfällt dort. Am reinen Touchgerät bleibt er. */
 @media (any-hover:hover) { .tl-item .tl-plus { display:none !important; } }
@@ -126,13 +128,15 @@
 @media (any-hover:none) { .med-rx { display:none; } }
 .med-rxall { position:absolute; top:3px; right:30px; display:inline-flex; gap:4px; align-items:center; border:1px solid var(--pf-navy); background:#fff; color:var(--pf-navy); border-radius:999px; padding:2px 10px 2px 8px; font-size:12px; font-weight:600; cursor:pointer; } .med-rxall svg { width:14px; height:14px; }
 /* Zeitleiste: Dokument-Einträge bündig mit den anderen, eigene Strichfarbe; gleicher Abstand der grauen Tageslinie zu den Kästen darüber und darunter */
-.tl-day .tl-item.tl-dokument .tl-body { padding-left:8px; border-left-color:#64748b; } .tl-item.tl-dokument .tl-label { color:#475569; font-weight:600; } .tl-item.tl-dokument .tl-date .tl-ico { color:#64748b; }
+.tl-day .tl-item.tl-dokument .tl-body { padding-left:8px; border-left-color:#1e3a8a; } .tl-item.tl-dokument .tl-label { color:#1e3a8a; font-weight:600; } .tl-item.tl-dokument .tl-date .tl-ico { color:#1e3a8a; }
 /* Zeitleiste: Inhalt bis an den Rand (der Pfeil rechts ist weg, der Platz dafür entfällt) */
 .tl-day .tl-item { padding-right:10px; }
 .md-l2 { flex-wrap:wrap; row-gap:4px; }
 /* Zeitleiste: Filter als kleine Symbole in der Kopfzeile; Plus unten rechts klein und ohne Kreis */
 .tl-fbtn { width:26px; height:26px; padding:0; border-radius:50%; border:1px solid #cbd5e1; background:#fff; color:#64748b; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; } .tl-fbtn svg { width:14px; height:14px; }
-.tl-fbtn.on { background:var(--pf-navy); border-color:var(--pf-navy); color:#fff; }
+.tl-fbtn { color:var(--fc,#64748b); border-color:var(--fc,#cbd5e1); flex:none; } .tl-fbtn .tl-fl { display:none; }
+#a-audit-filter.lbl .tl-fbtn { width:auto; padding:0 11px 0 8px; gap:6px; border-radius:14px; height:28px; font:600 12.5px/1 inherit; white-space:nowrap; } #a-audit-filter.lbl .tl-fl { display:inline; }
+.tl-fbtn.on { background:var(--fc,var(--pf-navy)); border-color:var(--fc,var(--pf-navy)); color:#fff; }
 .a-addtile { width:26px; height:26px; border:0 !important; background:none !important; color:#94a3b8; } .a-addtile svg { width:15px; height:15px; } .a-addtile:hover { color:#475569; }
 /* Schlanker: weniger Abstände und kleinere Vorschaubilder */
 .tl-day.tl-all { padding-top:0; padding-bottom:0; }

@@ -13,6 +13,8 @@
     ['datum', 'Datum (heute oder Termin)'], ['heute', 'Datum heute'], ['termin', 'Datum nächster Termin'], ['anamnese', 'Datum letzte Anamnese'], ['honorar', 'Datum Honorarvereinbarung'], ['ort', 'Ort (Praxis)'], ['ortdatum', 'Ort und Datum (z. B. Berlin, 22.11.2026)'],
     ['behandlung', 'Behandlung (des Termins)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['allergien', 'Allergien'], ['adresse', 'Anschrift (eine Zeile)'], ['plzort', 'PLZ und Ort (Patient)'], ['arzt', 'Arzt (Praxisinhaber)'], ['fest', 'Fester Text'], ['frei', 'Freies Textfeld (in der Akte ausfüllen)'], ['kasten', 'Kästchen (in der Akte antippen = Haken)']];
   var PE = null, TF = null;
+  /* Grundlinie der Feldtexte: Anteil der Schriftgröße unterhalb der Oberkante des Feldes. Gilt gleich im Feld-Editor und beim Eintragen ins PDF (fillStampPdf), damit der Text dort steht, wo man das Feld eingerichtet hat. */
+  window.FELD_GRUNDLINIE = 0.95;
 
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function btn(cls, html, title, fn) { var b = h('button', cls); b.type = 'button'; b.innerHTML = html; if (title) { b.title = title; b.setAttribute('aria-label', title); } b.onclick = fn; return b; }
@@ -64,7 +66,7 @@
     (PE.free || []).forEach(function (f) {
       if (f.p !== pg.i || PE.items.some(function (it) { return it.fid === f.id; })) return;
       var fs = (f.s || 11) / pg.W * Wp, w = (f.w || 0.3) * Wp;
-      c.save(); c.setLineDash([6, 4]); c.strokeStyle = 'rgba(1,34,101,.55)'; c.lineWidth = 1.5; c.strokeRect(f.x * Wp, f.y * Hp, w, fs * 1.35);
+      c.save(); c.setLineDash([6, 4]); c.strokeStyle = 'rgba(1,34,101,.55)'; c.lineWidth = 1.5; c.strokeRect(f.x * Wp, f.y * Hp, w, freeH(f, pg) * Hp);
       c.fillStyle = 'rgba(1,34,101,.55)'; c.font = Math.round(fs * 0.8) + 'px sans-serif'; c.fillText(f.txt || 'Freies Feld', f.x * Wp + 4, f.y * Hp + fs); c.restore();
     });
     (PE.boxes || []).forEach(function (f) {
@@ -81,7 +83,7 @@
         c.stroke();
       } else if (it.t === 'text') {
         var fs = it.s * Wp; c.font = fs + 'px Helvetica, Arial, sans-serif'; c.textBaseline = 'alphabetic';
-        String(it.txt).split('\n').forEach(function (ln, k) { c.fillText(ln, it.x * Wp, it.y * Hp + fs * 0.8 + k * fs * 1.2); });
+        itemLayout(it, pg.W, pg.H).lines.forEach(function (ln, k) { c.fillText(ln, it.x * Wp, it.y * Hp + fs * 0.8 + k * fs * 1.2); });
       } else if (it.t === 'sig') {
         var im = sigImg(it, pg); if (im && im.width) { var wpx = it.w * Wp, hpx = wpx * im.height / im.width; c.drawImage(im, it.x * Wp - wpx / 2, it.y * Hp - hpx / 2, wpx, hpx); c.setLineDash([5, 4]); c.strokeStyle = PE.selSig === it ? 'rgba(192,38,45,.9)' : 'rgba(21,128,61,.6)'; c.lineWidth = PE.selSig === it ? 2 : 1; c.strokeRect(it.x * Wp - wpx / 2, it.y * Hp - hpx / 2, wpx, hpx); }
       } else if (it.t === 'mark') {
@@ -100,7 +102,53 @@
   }
   function peRedraw() { (PE.pages || []).forEach(peDraw); }
   function peSnap() { PE.undo.push(JSON.stringify(PE.items)); if (PE.undo.length > 60) PE.undo.shift(); PE.dirty = true; }
-  function textBox(it, pg) { var lines = String(it.txt).split('\n'), fs = it.s; var w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * fs * 0.55; return { x0: it.x, y0: it.y, x1: it.x + w, y1: it.y + lines.length * fs * 1.2 * pg.W / pg.H }; }
+  /* Textumbruch: it.bw = Breite des Textes als Anteil der Seitenbreite; ohne bw (ältere Einträge) kein Umbruch. Vorschau und PDF messen mit derselben Schrift (Helvetica aus pdf-lib), damit die Zeilen gleich fallen. */
+  function peMeasure(s, fsPt) { try { return PE.mf.widthOfTextAtSize(txt(s), fsPt); } catch (e) { return String(s).length * fsPt * 0.55; } }
+  function peWrap(str, maxPt, fsPt) {
+    var out = [];
+    String(str).split('\n').forEach(function (para) {
+      if (!maxPt) { out.push(para); return; }
+      var line = ''; para.split(' ').forEach(function (w) { var t = line ? line + ' ' + w : w; if (line && peMeasure(t, fsPt) > maxPt) { out.push(line); line = w; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  }
+  /* Freie Felder der Vorlage: Höhe als Anteil der Seitenhöhe; ohne f.h genau eine Zeile (ältere Felder) */
+  var MIN_FS = 5;   /* kleinste Schrift im Feld; passt der Text auch dann nicht, steht er vollständig auf einer angehängten Seite */
+  function freeH(f, pg) { return f.h || ((f.s || 11) * 1.35 / pg.H); }
+  /* Text im freien Feld: bricht an der Feldbreite um; hat das Feld eine eigene Höhe (f.h), wird die Schrift so lange kleiner (bis 6 pt), bis der Text hineinpasst */
+  function fitInField(fd, pg, str) {
+    var bwPt = Math.max(20, (fd.w || 0.3) * pg.W - 4), fs = fd.s || 11, over = false;
+    if (fd.h) { var bhPt = fd.h * pg.H - 2; while (fs > MIN_FS && peWrap(str, bwPt, fs).length * fs * 1.2 > bhPt) fs -= 0.5; over = peWrap(str, bwPt, fs).length * fs * 1.2 > bhPt; }
+    return { s: fs / pg.W, bw: bwPt / pg.W, over: over, bh: fd.h || 0 };
+  }
+  /* Zeilen eines Textes im Dokument; bei Überlauf (it.ov) nur so viele, wie ins Feld passen, die letzte endet mit „...“ (drei einfache Punkte, das Zeichen … fehlt in der PDF-Schrift; vollständiger Text steht auf der angehängten Seite) */
+  function itemLayout(it, W, H) {
+    var fs = it.s * W, lines = peWrap(it.txt, it.bw ? it.bw * W : 0, fs);
+    if (!it.ov || !it.bh) return { lines: lines, cut: false };
+    var maxN = Math.max(1, Math.floor((it.bh * H - 2) / (fs * 1.2)));
+    if (lines.length <= maxN) return { lines: lines, cut: false };
+    var out = lines.slice(0, maxN), last = out[maxN - 1], mk = ' ...', maxPt = it.bw * W;
+    while (last && peMeasure(last + mk, fs) > maxPt) { var ix = last.lastIndexOf(' '); last = ix > 0 ? last.slice(0, ix) : last.slice(0, -1); }
+    out[maxN - 1] = last + mk; return { lines: out, cut: true };
+  }
+  /* Mehrzeiliges Textfenster mit Auswahl „Textbaustein einfügen“; Rückgabe: Text oder null (Abbrechen). Strg/Cmd + Enter übernimmt. */
+  function peTextDlg(title, def, okLabel) {
+    return new Promise(function (res) {
+      var ov = h('div', 'ka-dlg'), box = h('div', 'ka-dlg-box'), msg = h('div', 'ka-dlg-msg', title), ta = h('textarea', 'form-control'), foot = h('div', 'ka-dlg-foot');
+      box.style.maxWidth = '560px'; ta.rows = 5; ta.value = def || ''; ta.style.cssText = 'width:100%; box-sizing:border-box; min-height:110px; max-height:46vh; font-size:16px; line-height:1.4; resize:vertical; margin-bottom:8px;';
+      ta.setAttribute('aria-label', title); box.setAttribute('role', 'dialog'); box.appendChild(msg); box.appendChild(ta);
+      var pick = typeof tbPicker === 'function' ? tbPicker(ta) : null; if (pick) { pick.style.marginTop = '0'; pick.style.marginBottom = '14px'; box.appendChild(pick); }
+      var key = function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done(null); } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); ev.stopPropagation(); done(ta.value); } };
+      var done = function (v) { document.removeEventListener('keydown', key, true); if (ov.parentNode) ov.parentNode.removeChild(ov); res(v); };
+      var no = h('button', 'btn btn-cancel', 'Abbrechen'); no.type = 'button'; no.onclick = function () { done(null); };
+      var ok = h('button', 'btn btn-save', okLabel || 'Einfügen'); ok.type = 'button'; ok.onclick = function () { done(ta.value); };
+      foot.appendChild(no); foot.appendChild(ok); box.appendChild(foot); ov.appendChild(box); document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', function (ev) { if (ev.target === ov) done(null); });
+      document.body.appendChild(ov); setTimeout(function () { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+    });
+  }
+  function textBox(it, pg) { var fs = it.s, lines = peWrap(it.txt, it.bw ? it.bw * pg.W : 0, fs * pg.W); var w = it.bw || Math.max.apply(null, lines.map(function (l) { return l.length; })) * fs * 0.55; return { x0: it.x, y0: it.y, x1: it.x + w, y1: it.y + lines.length * fs * 1.2 * pg.W / pg.H }; }
   function hitItem(pg, f, tol) {
     for (var k = PE.items.length - 1; k >= 0; k--) {
       var it = PE.items[k]; if (it.p !== pg.i) continue;
@@ -114,7 +162,7 @@
   function hitFree(pg, f) {
     return (PE.free || []).filter(function (fd) {
       if (fd.p !== pg.i || PE.items.some(function (it) { return it.fid === fd.id; })) return false;
-      var hh = (fd.s || 11) * 1.35 / pg.H;
+      var hh = freeH(fd, pg);
       return f.x >= fd.x && f.x <= fd.x + (fd.w || 0.3) && f.y >= fd.y && f.y <= fd.y + hh;
     })[0] || null;
   }
@@ -177,12 +225,13 @@
       if (tool === 'text') {
         var hk = hitItem(pg, f, tol);
         if (hk >= 0 && PE.items[hk].t === 'text') {
-          var old = PE.items[hk], nv = await kaPrompt('Text ändern (leer = löschen):', old.txt, { ok: 'Übernehmen' });
-          if (nv == null) return; peSnap(); if (String(nv).trim()) old.txt = String(nv); else PE.items.splice(hk, 1); peDraw(pg); return;
+          var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
+          if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); var ofd = old.fid ? (PE.free || []).filter(function (q) { return q.id === old.fid; })[0] : null; if (ofd) { var ft = fitInField(ofd, pg, old.txt); old.s = ft.s; old.bw = ft.bw; old.ov = ft.over ? 1 : 0; old.bh = ft.bh; old.lab = ofd.txt || 'Freies Feld'; if (ft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).'); } else if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
         }
-        var fd = hitFree(pg, f), v = await kaPrompt(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', { ok: 'Einfügen' });
+        var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
         if (v == null || !String(v).trim()) return;
-        peSnap(); PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: (fd.s || 11) / pg.W, txt: String(v), c: PE.color, fid: fd.id } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color });
+        peSnap(); var nft = fd ? fitInField(fd, pg, String(v)) : null; PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: nft.s, txt: String(v), c: PE.color, fid: fd.id, bw: nft.bw, ov: nft.over ? 1 : 0, bh: nft.bh, lab: fd.txt || 'Freies Feld' } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
+        if (nft && nft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).');
         peDraw(pg);
       }
     });
@@ -214,7 +263,7 @@
         pg.drawSvgPath(d, { x: 0, y: H, borderColor: col, borderWidth: it.w * W, borderOpacity: it.a || 1, borderLineCap: L.LineCapStyle.Round });
       } else if (it.t === 'text') {
         var fs = it.s * W;
-        String(it.txt).split('\n').forEach(function (ln, k) { pg.drawText(txt(ln), { x: it.x * W, y: H - it.y * H - fs * 0.8 - k * fs * 1.2, size: fs, font: font, color: col }); });
+        itemLayout(it, W, H).lines.forEach(function (ln, k) { pg.drawText(txt(ln), { x: it.x * W, y: H - it.y * H - fs * 0.8 - k * fs * 1.2, size: fs, font: font, color: col }); });
       } else if (it.t === 'sig') {
         var img = sigEmbeds[it.url]; if (!img) return;
         var wp = it.w * W, hp = wp * img.height / img.width, nm = it.who === 'arzt' ? (settings.inhaber || 'Arzt') : nameKey(PE.p);
@@ -227,6 +276,19 @@
         pg.drawSvgPath(p, { x: 0, y: H, borderColor: col, borderWidth: Math.max(1.5, m * 0.14), borderLineCap: L.LineCapStyle.Round });
       }
     });
+    /* Anlage: Texte, die auch in der kleinsten Schrift nicht ins Feld passen, stehen vollständig auf angehängten Seiten am Ende */
+    var anl = PE.items.filter(function (it) { if (it.t !== 'text' || !it.ov) return false; var pgx = pages[it.p]; if (!pgx) return false; var szx = pgx.getSize(); return itemLayout(it, szx.width, szx.height).cut; });
+    if (anl.length) {
+      var bold = await doc.embedFont(L.StandardFonts.HelveticaBold), fs0 = pages[0].getSize(), AW = fs0.width, AH = fs0.height, M = 56, FS = 11, LH = 15, y = 0, ap = null, nAnl = 0;
+      var neu = function () { ap = doc.addPage([AW, AH]); nAnl++; y = AH - M; ap.drawText('Anlage ' + nAnl, { x: AW - M - 40, y: 28, size: 8, font: font, color: L.rgb(0.45, 0.45, 0.45) }); };
+      anl.forEach(function (it) {
+        if (!ap || y < AH - M - 1) neu();
+        else if (y < AH - M - 80) neu();
+        ap.drawText(txt('Anlage zu "' + (it.lab || 'Freies Feld') + '" (Seite ' + (it.p + 1) + ' des Dokuments)'), { x: M, y: y, size: 12, font: bold, color: L.rgb(0.004, 0.133, 0.396) }); y -= 24;
+        peWrap(it.txt, AW - 2 * M, FS).forEach(function (ln) { if (y < M + 20) { neu(); } ap.drawText(txt(ln), { x: M, y: y, size: FS, font: font, color: L.rgb(0.1, 0.1, 0.1) }); y -= LH; });
+        y -= 14;
+      });
+    }
     return new Blob([await doc.save()], { type: 'application/pdf' });
   }
   function summary(items) {
@@ -274,6 +336,7 @@
     PE = { p: p, rec: rec, base: base, hadBase: cont, items: cont ? JSON.parse(JSON.stringify(rec.anno)) : [], undo: [], tool: 'hand', color: COLORS[0][0], width: 2, size: 11, dirty: false,
       free: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'frei'; }) : [],
       boxes: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'kasten'; }) : [] };
+    try { var Lm = await loadPdfLib(), md = await Lm.PDFDocument.create(); PE.mf = await md.embedFont(Lm.StandardFonts.Helvetica); } catch (e) {}   /* Messschrift für den Textumbruch */
     var ui = shell(rec.name || 'Dokument'); PE.ui = ui;
     var tools = ui.tools; ui.hint = h('div', 'pe-hintbar'); ui.hint.style.display = 'none'; ui.bar.appendChild(ui.hint);
     [['hand', 'Blättern (Finger scrollt, Stift schreibt)'], ['pen', 'Stift'], ['marker', 'Textmarker'], ['text', 'Text (antippen; vorhandenen Text antippen zum Ändern)'], ['check', 'Haken'], ['cross', 'Kreuz'], ['erase', 'Radierer']].forEach(function (x) {
@@ -318,9 +381,10 @@
       }
       var fs = (f.s || 11) / pg.W * Wp, label = fieldShown(f); c.font = fs + 'px Helvetica, Arial, sans-serif';
       var w = f.k === 'frei' ? (f.w || 0.3) * Wp : c.measureText(label).width + 6, x = f.x * Wp, y = f.y * Hp, sel = TF.sel === f;
-      c.fillStyle = f.k === 'frei' ? 'rgba(1,34,101,.06)' : 'rgba(21,128,61,.10)'; c.fillRect(x - 2, y, w, fs * 1.3);
-      c.setLineDash(f.k === 'frei' ? [6, 4] : []); c.strokeStyle = sel ? '#c0262d' : (f.k === 'frei' ? 'rgba(1,34,101,.6)' : 'rgba(21,128,61,.8)'); c.lineWidth = sel ? 2.5 : 1.5; c.strokeRect(x - 2, y, w, fs * 1.3); c.setLineDash([]);
-      c.fillStyle = '#0b1f5c'; c.fillText(label, x + 1, y + fs * 0.95);
+      var fh = f.k === 'frei' ? freeH(f, pg) * Hp : fs * 1.3; c.fillStyle = f.k === 'frei' ? 'rgba(1,34,101,.06)' : 'rgba(21,128,61,.10)'; c.fillRect(x - 2, y, w, fh);
+      c.setLineDash(f.k === 'frei' ? [6, 4] : []); c.strokeStyle = sel ? '#c0262d' : (f.k === 'frei' ? 'rgba(1,34,101,.6)' : 'rgba(21,128,61,.8)'); c.lineWidth = sel ? 2.5 : 1.5; c.strokeRect(x - 2, y, w, fh); c.setLineDash([]);
+      c.fillStyle = '#0b1f5c'; c.fillText(label, x + 1, y + fs * window.FELD_GRUNDLINIE);
+      if (sel && f.k === 'frei') { var hs = Math.round(Wp * 0.034); c.fillStyle = '#c0262d'; c.fillRect(x - 2 + w - hs, y + fh - hs, hs, hs); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 2 + w - hs * 0.7, y + fh - hs * 0.2); c.lineTo(x - 2 + w - hs * 0.2, y + fh - hs * 0.7); c.stroke(); }   /* Ecke rechts unten: Größe ziehen */
     });
   }
   function tfRedraw() { TF.pages.forEach(tfDraw); tfProps(); }
@@ -328,7 +392,7 @@
     for (var k = TF.fields.length - 1; k >= 0; k--) {
       var fd = TF.fields[k]; if (fd.p !== pg.i) continue;
       if (fd.k === 'kasten') { var sx = (fd.s || 12) / pg.W, sy = (fd.s || 12) / pg.H; if (f.x >= fd.x - 0.015 && f.x <= fd.x + sx + 0.015 && f.y >= fd.y - 0.01 && f.y <= fd.y + sy + 0.01) return fd; continue; }
-      var hh = (fd.s || 11) * 1.3 / pg.H, ww = fd.k === 'frei' ? (fd.w || 0.3) : Math.max(0.08, fieldShown(fd).length * (fd.s || 11) * 0.55 / pg.W);
+      var hh = fd.k === 'frei' ? freeH(fd, pg) : (fd.s || 11) * 1.3 / pg.H, ww = fd.k === 'frei' ? (fd.w || 0.3) : Math.max(0.08, fieldShown(fd).length * (fd.s || 11) * 0.55 / pg.W);
       if (f.x >= fd.x - 0.01 && f.x <= fd.x + ww && f.y >= fd.y - 0.005 && f.y <= fd.y + hh) return fd;
     }
     return null;
@@ -351,6 +415,14 @@
     if (f.k === 'frei') {
       var wm = btn('pe-tb', '↔−', 'Feld schmaler', function () { f.w = Math.max(0.08, (f.w || 0.3) - 0.04); tfRedraw(); }), wp = btn('pe-tb', '↔+', 'Feld breiter', function () { f.w = Math.min(0.95, (f.w || 0.3) + 0.04); tfRedraw(); });
       box.appendChild(wm); box.appendChild(wp);
+      var pgF = TF.pages.filter(function (q) { return q.i === f.p; })[0];
+      if (pgF) {
+        var one = (f.s || 11) * 1.35 / pgF.H, line = (f.s || 11) * 1.25 / pgF.H;
+        var setH = function (v) { if (v > one * 1.4) f.h = Math.min(1 - f.y, v); else delete f.h; TF.dirty = true; tfRedraw(); };
+        box.appendChild(btn('pe-tb', '↕−', 'Feld niedriger (eine Zeile weniger)', function () { setH((f.h || one) - line); }));
+        box.appendChild(btn('pe-tb', '↕+', 'Feld höher (eine Zeile mehr)', function () { setH((f.h || one) + line); }));
+      }
+      box.appendChild(h('span', 'pe-hint', 'Rotes Eck rechts unten ziehen = Größe. Beim Bearbeiten füllt der Text dieses Feld.'));
     }
     var del = btn('pe-del', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>', 'Feld löschen', function () {
       TF.fields = TF.fields.filter(function (x) { return x !== f; }); TF.sel = null; TF.dirty = true; tfRedraw();
@@ -370,12 +442,23 @@
         if (nf.k === 'fest' || nf.k === 'frei') { var v = await kaPrompt(nf.k === 'fest' ? 'Fester Text:' : 'Beschriftung des freien Feldes (nur zur Orientierung, wird nicht gedruckt):', '', { ok: 'Übernehmen' }); if (v == null) { tfRedraw(); return; } nf.txt = String(v); }
         TF.fields.push(nf); TF.sel = nf; TF.dirty = true; tfRedraw(); return;
       }
+      var se = TF.sel;
+      if (se && se.k === 'frei' && se.p === pg.i) {   /* Ecke rechts unten: Größe des freien Feldes ziehen */
+        var cx = se.x + (se.w || 0.3) - 2 / pg.W, cy = se.y + freeH(se, pg), tx = 0.05, ty = 0.05 * pg.W / pg.H;
+        if (Math.abs(f.x - cx) <= tx && Math.abs(f.y - cy) <= ty) { ev.preventDefault(); drag = { resize: true, moved: false }; try { ov.setPointerCapture(ev.pointerId); } catch (x) {} return; }
+      }
       var hit = tfHit(pg, f);
       if (!hit) { if (TF.sel) { TF.sel = null; tfRedraw(); } return; }
       ev.preventDefault(); TF.sel = hit; drag = { dx: f.x - hit.x, dy: f.y - hit.y, moved: false }; try { ov.setPointerCapture(ev.pointerId); } catch (x) {} tfRedraw();
     });
     ov.addEventListener('pointermove', function (ev) {
       if (!drag || !TF.sel) return; ev.preventDefault(); var f = frac(ov, ev);
+      if (drag.resize) {
+        var sf = TF.sel, one = (sf.s || 11) * 1.35 / pg.H;
+        sf.w = Math.max(0.08, Math.min(1 - sf.x, f.x - sf.x + 2 / pg.W));
+        var nh = f.y - sf.y; if (nh > one * 1.4) sf.h = Math.min(1 - sf.y, nh); else delete sf.h;
+        drag.moved = true; TF.dirty = true; tfDraw(pg); return;
+      }
       TF.sel.x = Math.max(0, Math.min(0.98, f.x - drag.dx)); TF.sel.y = Math.max(0, Math.min(0.98, f.y - drag.dy)); drag.moved = true; TF.dirty = true; tfDraw(pg);
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { ov.addEventListener(n, function () { drag = null; }); });
@@ -405,7 +488,7 @@
     cancel.onclick = async function () { if (TF.dirty && !await kaConfirm('Änderungen an den Feldern verwerfen?')) return; ui.close(); TF = null; };
     var save = h('button', 'btn btn-save btn-sm', 'Speichern'); save.type = 'button';
     save.onclick = function () {
-      t.fields = TF.fields.map(function (f) { var o = { id: f.id, k: f.k, p: f.p, x: Math.round(f.x * 10000) / 10000, y: Math.round(f.y * 10000) / 10000, s: f.s || 11 }; if (f.k === 'fest' || f.k === 'frei') o.txt = f.txt || ''; if (f.k === 'frei') o.w = f.w || 0.3; if (f.k === 'kasten' && f.r) o.r = 1; return o; });
+      t.fields = TF.fields.map(function (f) { var o = { id: f.id, k: f.k, p: f.p, x: Math.round(f.x * 10000) / 10000, y: Math.round(f.y * 10000) / 10000, s: f.s || 11 }; if (f.k === 'fest' || f.k === 'frei') o.txt = f.txt || ''; if (f.k === 'frei') { o.w = Math.round((f.w || 0.3) * 10000) / 10000; if (f.h) o.h = Math.round(f.h * 10000) / 10000; } if (f.k === 'kasten' && f.r) o.r = 1; return o; });
       if (t.fields.length) t.fill = 1;
       persist(); try { renderTemplates(); } catch (x) {} var cb = document.getElementById('tp-fill'); if (cb && t.fill) cb.checked = true;
       try { if (typeof tpFieldsInfo === 'function') tpFieldsInfo(); } catch (x) {}

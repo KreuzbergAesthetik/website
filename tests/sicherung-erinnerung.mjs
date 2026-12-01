@@ -29,6 +29,11 @@ try {
   // 3 Tage her: Stufe 2 mit Text
   await page.evaluate(() => { kaSet('ka_lastbackup', new Date(Date.now() - 3 * 86400000).toISOString()); kaSet('ka_bknudge', ''); bkNudge(); });
   assert.ok(await vis()); assert.match(await page.textContent('#bk-bar-t'), /vor 3 Tagen/);
+  // Punkt auch im Praxis-Menü: bei „Sicherung“ und an der Gruppe „Daten & Technik“; ohne Erinnerung kein Punkt
+  const menuePunkte = () => page.evaluate(() => { fillNavMenu(); const m = document.getElementById('nav-menu'); const e = [...m.querySelectorAll('.nav-items > button')].find(b => /Sicherung/.test(b.textContent)); const g = [...m.querySelectorAll('summary.nav-group')].find(x => /Daten & Technik/.test(x.textContent)); return { eintrag: e && e.classList.contains('bk-dot'), rot: e && e.classList.contains('bk-dot2'), gruppe: g && g.classList.contains('bk-dotg') }; });
+  assert.deepEqual(await menuePunkte(), { eintrag: true, rot: true, gruppe: true }, 'Punkt im Menü fehlt bei dringender Erinnerung');
+  await page.evaluate(() => { kaSet('ka_lastbackup', new Date().toISOString()); bkNudge(); });
+  assert.deepEqual(await menuePunkte(), { eintrag: false, rot: false, gruppe: false }, 'Punkt im Menü trotz heutiger Sicherung');
   console.log('Sicherungs-Erinnerung OK');
   assert.deepEqual(pageErrors, []);
 } finally { await browser.close(); }

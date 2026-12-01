@@ -122,6 +122,18 @@ function kaTimeField(el) {
   el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
 }
 ['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
+/* Info-Karte ein- und ausklappen (Handy hochkant); die Wahl bleibt auf diesem Gerät gemerkt, beim Bearbeiten einer Kachel klappt sie von selbst auf */
+function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); }
+function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
+try { aInfoApply(kaGet('ka_infozu') === '1'); } catch (x) {}
+/* Stifte erscheinen beim Antippen der Kachel bzw. der Namensleiste (Touch); mit der Maus genügt das Überfahren */
+document.addEventListener('click', function (ev) {
+  var t = ev.target; if (!t || !t.closest) return;
+  var host = t.closest('.a-tile, .a-top');
+  [].forEach.call(document.querySelectorAll('.a-tile.pen-on, .a-top.pen-on'), function (x) { if (x !== host) x.classList.remove('pen-on'); });
+  if (!host || t.closest('a, button, input, textarea, select, label') || window.matchMedia('(any-hover:hover)').matches) return;
+  host.classList.toggle('pen-on');
+});
 try { srchInit(); } catch (x) {}
 try { EXT.reload(); EXT.ui(); setTimeout(function () { EXT.refresh(); }, 4000); setInterval(function () { if (document.visibilityState === 'visible') EXT.refresh(); }, 900000); } catch (x) {}
 try { KS.init(); } catch (x) {}

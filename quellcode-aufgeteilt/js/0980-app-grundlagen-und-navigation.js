@@ -1,13 +1,13 @@
 
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-29-c';
+var KA_V = '2026-12-02-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
   ['#', 'Kommunikation & Vorlagen'], ['webformulare', 'Webformulare', 'renderWebf'], ['dokumente', 'Vorlagen', 'renderTemplates'], ['nachrichten', 'Nachrichtenvorlagen', 'renderNachr'], ['textbausteine', 'Textbausteine', 'renderTxt'],
   ['#', 'Daten & Technik'], ['abgleich', 'Geräte-Abgleich', 'renderSync'], ['sicherung', 'Sicherung', 'renderSicherung'], ['verbindung', 'Handy-Verbindung', 'renderVerbindung'],
   ['#', 'Geplant'], ['', 'Patientenstammdaten'], ['', 'Automationen']];
-var NAV_PINNED = ['rechnungen'];
+var NAV_PINNED = ['rechnungen', 'zahlungen', 'statistik'];
 var PRAXIS_TABS = PRAXIS_NAV.filter(function (x) { return x[0] && x[0] !== '#'; }).map(function (x) { return x[0]; });
 /* Navigationsleiste: so viele Seiten aus dem Praxis-Menü, wie in die Breite passen; der Rest steht hinter dem Pfeil */
 (function () {
@@ -18,6 +18,16 @@ var PRAXIS_TABS = PRAXIS_NAV.filter(function (x) { return x[0] && x[0] !== '#'; 
     nav.insertBefore(b, more);
   });
 })();
+/* Symbole in den Reitern oben (nur im Querformat sichtbar, wie in der Fußzeile): Symbol über der Beschriftung */
+function navIcons() {
+  [].forEach.call(document.querySelectorAll('header nav .nav-btn.nav-main'), function (b) {
+    if (b.querySelector('.nav-ic')) return;
+    var id = b.id.replace(/^btn-/, ''), src = document.querySelector('#bnav-' + id + ' svg'), sv;
+    if (src) { sv = src.cloneNode(true); sv.removeAttribute('width'); sv.removeAttribute('height'); }
+    else { var t = document.createElement('div'); t.innerHTML = navIcon(id); sv = t.firstChild; }
+    sv.setAttribute('class', 'nav-ic'); sv.setAttribute('aria-hidden', 'true'); b.insertBefore(sv, b.firstChild);
+  });
+}
 function navFit() {
   var nav = document.querySelector('header nav'), more = document.getElementById('btn-praxis'); if (!nav || !more) return;
   var fixed = [].filter.call(nav.querySelectorAll('.nav-btn:not(.nav-x)'), function (b) { return b !== more; }), xs = [].slice.call(nav.querySelectorAll('.nav-x'));
@@ -47,6 +57,7 @@ var NAV_ICON = {
   _: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>'
 };
 function navIcon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (NAV_ICON[id] || NAV_ICON._) + '</svg>'; }
+navIcons();
 var navGroupOpen = { 'Finanzen': true }, navGroupInit = false;
 function fillNavMenu() {
   var box = document.getElementById('nav-menu'); box.innerHTML = ''; var group = null;
@@ -58,6 +69,7 @@ function fillNavMenu() {
       group = document.createElement('details'); group.className = 'nav-section';
       group.dataset.ni = box.querySelectorAll('.nav-section').length;
       var h = document.createElement('summary'); h.className = 'nav-group'; h.textContent = x[1]; group.appendChild(h);
+      if (x[1] === 'Daten & Technik') bkMark(h, true);   /* Punkt der Sicherungs-Erinnerung auch hier, solange die Gruppe zugeklappt ist */
       var title = x[1]; group.open = !!navGroupOpen[title];
       group.addEventListener('toggle', function () { navGroupOpen[title] = groupForTitle(title).open; });
       var items = document.createElement('div'); items.className = 'nav-items'; group.appendChild(items); group._items = items;
@@ -66,6 +78,7 @@ function fillNavMenu() {
     var vb = x[0] && document.getElementById('btn-' + x[0]); if (vb && vb.classList.contains('nav-x') && vb.style.display !== 'none') return;
     var b = document.createElement('button'); b.type = 'button';
     b.innerHTML = navIcon(x[0]) + '<span></span>'; var lab = b.lastChild;
+    if (x[0] === 'sicherung') bkMark(b);
     if (x[0]) { lab.textContent = x[1]; b.onclick = function () { navGo(x[0]); }; if (x[0] === active) { b.setAttribute('aria-current','page'); if (group) group.open = true; } }
     else { b.disabled = true; lab.textContent = x[1] + ' (geplant)'; }
     (group ? group._items : box).appendChild(b);
@@ -167,6 +180,7 @@ function bnavSync() {
   var cur = document.querySelector('.tab-content.active'), id = cur ? cur.id.replace(/^tab-/, '') : '';
   var on = ['kalender', 'patienten', 'todos', 'rechnungen'].indexOf(id) >= 0 ? id : (PRAXIS_TABS.indexOf(id) >= 0 ? 'mehr' : '');
   if (document.body.classList.contains('akte-open')) on = 'patienten';   /* die Patientenakte gehört zu Patienten, auch wenn sie aus dem Kalender geöffnet wurde */
+  var hl = document.querySelector('.hd-logo'); if (hl) hl.classList.toggle('on', id === 'start' && !document.body.classList.contains('akte-open'));
   [].forEach.call(document.querySelectorAll('.bnav-it'), function (b) { var a = b.dataset.tab === on; b.classList.toggle('on', a); if (a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 /* Letzte Seite merken: nach dem Neuladen (z. B. Ziehen nach unten) geht es dort weiter, wo man war */

@@ -277,6 +277,16 @@ function tlPlus(sh, items, quick) {
   };
   sh.row.appendChild(b);
 }
+/* Ausgeblendete Einträge: statt eines Knopfes neben dem Text erscheint hinten (wo sonst die Hover-Leiste ist) nur „Wieder einblenden“ */
+function tlRestoreQuick(sh, fn) {
+  if (!sh.actions) tlPlus(sh, []);
+  var q = sh.row.querySelector('.tl-quick'); if (!q) return;
+  q.innerHTML = '';
+  var b = mk('button', 'tl-qb tl-qb-txt'); b.type = 'button'; b.title = 'Dauerhaft in der normalen Ansicht einblenden'; b.setAttribute('aria-label', 'Wieder einblenden');
+  b.innerHTML = tvSvg('eye') + '<span>Wieder einblenden</span>';
+  b.onclick = function (ev) { ev.stopPropagation(); sh.row.classList.remove('quick-on'); fn(); };
+  q.appendChild(b);
+}
 function attItems(key) { return [['Bilder hinzufügen', function () { zuNext = key; document.getElementById('a-img-in').click(); }], ['Dokument hinzufügen', function () { zuNext = key; document.getElementById('a-doc-in').click(); }]]; }
 function attMove(key) {
   var l = (curP.bilder || []).concat(curP.dokumente || []).filter(function (x) { return x.zu === key; });
@@ -403,9 +413,9 @@ function tlRow(it) {
   } else if (it.t === 'hiddenfile') {
     sh = tlShell(it.k, 'Ausgeblendete Datei');
     var fileOwner = curP;
-    if (it.kind === 'bild') sh.body.firstChild.appendChild(restoreVisibilityButton(function () { fileHide(fileOwner, it.file); }));
     if (it.kind === 'bild') sh.body.appendChild(mediaGrid(curP, [it.file]));
-    else sh.body.appendChild(docList(curP, [it.file]));
+    else { medNoRestore = true; try { sh.body.appendChild(docList(curP, [it.file])); } finally { medNoRestore = false; } }
+    tlRestoreQuick(sh, function () { fileHide(fileOwner, it.file); });
   } else if (it.t === 'angelegt') {
     sh = tlShell(it.k, 'Patient'); sh.body.appendChild(mk('div', '', 'Patient angelegt'));
   } else {
@@ -443,19 +453,30 @@ function tlRow(it) {
     var label = rec.nr || rec.name || rec.id || fmtDT(it.k);
     if (rec.hiddenFromView) {
       sh.body.firstChild.appendChild(fileHiddenBadge(rec));
-      sh.body.firstChild.appendChild(restoreVisibilityButton(function () { setRecordHidden(owner, rec, false, area, label); }));
       sh.row.style.opacity = '0.65';
     }
     if (!sh.actions) tlPlus(sh, []);
     sh.actions.push([rec.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { setRecordHidden(owner, rec, !rec.hiddenFromView, area, label); }]);
+    if (rec.hiddenFromView) tlRestoreQuick(sh, function () { setRecordHidden(owner, rec, false, area, label); });
   }
   sh.row.className += ' tl-' + it.t;
+  if (sh.row.querySelector('.tl-docp, .md-doc')) sh.row.className += ' tl-hasdoc';
   return sh.row;
 }
 var tlAuditPatient = null, tlAuditVisible = false;
 /* Kleines Symbol vor der Art des Eintrags */
 var tlFilter = [];   /* Mehrfachauswahl: Liste der gewählten Eintragsarten */
-var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+var TL_CHIPS = [['termin', 'Termine'], ['doku', 'Dokumentation'], ['dokument', 'Dokumente'], ['rezept', 'Rezepte und Medikamente'], ['mail', 'E-Mails'], ['notiz', 'Notizen'], ['rechnung', 'Rechnungen']];
+/* Beschriftung der Filter-Symbole: nur im Querformat und nur, wenn alles in die Zeile passt */
+function tlChipFit() {
+  var sl = document.getElementById('a-audit-filter'); if (!sl) return;
+  sl.classList.remove('lbl');
+  if (!window.matchMedia('(min-width:700px) and (orientation:landscape)').matches || !sl.querySelector('.tl-fbtn')) return;
+  sl.classList.add('lbl'); if (sl.scrollWidth > sl.clientWidth + 1) sl.classList.remove('lbl');
+}
+window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
+try { new ResizeObserver(function () { tlChipFit(); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
+var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
   var k = TL_ICON[t], dt = row.querySelector('.tl-date'), lab = row.querySelector('.tl-label'); if (!k || !dt || !TV_I[k] || (lab && lab.querySelector('svg'))) return;
@@ -481,8 +502,9 @@ function renderVerlauf() {
   items = items.filter(function (it) { var r = it.e || it.d || it.l || it.inv || it.v || it.dd; return !r || recordVisible(r); });
   if (curP.erstellt) items.push({ k: curP.erstellt, t: 'angelegt' });
   var tlHas = {}; items.forEach(function (it) { tlHas[it.t] = 1; });
+  if (tlHas.med) tlHas.rezept = 1;   /* Medikamente gehören zum Rezept-Filter */
   tlFilter = tlFilter.filter(function (x) { return tlHas[x]; });
-  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0; });
+  if (tlFilter.length) items = items.filter(function (it) { return tlFilter.indexOf(it.t) >= 0 || (it.t === 'med' && tlFilter.indexOf('rezept') >= 0); });
   var dkey = function (k) { var d = new Date(k); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
   items.sort(function (a, b) { return dkey(b.k) - dkey(a.k) || b.k - a.k; });
   box.innerHTML = '';
@@ -495,13 +517,14 @@ function renderVerlauf() {
   auditCheck.onchange = function () { tlAuditVisible = auditCheck.checked; renderVerlauf(); };
   auditFilter.appendChild(auditCheck);
   var auditSlot = document.getElementById('a-audit-filter');
-  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
+  auditSlot.innerHTML = ''; auditSlot.style.cssText = 'display:flex; align-items:center; gap:6px; flex:1; min-width:0; margin-left:14px; justify-content:space-between;';   /* Filter-Symbole über die ganze Zeile verteilt */
   var chipsOn = TL_CHIPS.filter(function (c) { return tlHas[c[0]]; });
   if (chipsOn.length > 1) chipsOn.forEach(function (c) {
     var fon = tlFilter.indexOf(c[0]) >= 0, fb = mk('button', 'tl-fbtn' + (fon ? ' on' : '')); fb.type = 'button'; fb.title = (fon ? c[1] + ' wieder ausblenden' : 'Nur ' + c[1] + ' (mehrere möglich)'); fb.setAttribute('aria-label', 'Nur ' + c[1]); fb.setAttribute('aria-pressed', fon ? 'true' : 'false');
-    fb.innerHTML = tvSvg(TL_ICON[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
+    fb.innerHTML = tvSvg(TL_ICON[c[0]]) + '<span class="tl-fl">' + (c[0] === 'rezept' ? 'Rezepte' : c[1]) + '</span>'; if (TL_FCOL[c[0]]) fb.style.setProperty('--fc', TL_FCOL[c[0]]); fb.onclick = function () { tlFilter = fon ? tlFilter.filter(function (x) { return x !== c[0]; }) : tlFilter.concat([c[0]]); renderVerlauf(); }; auditSlot.appendChild(fb);
   });
   auditSlot.appendChild(auditFilter);
+  tlChipFit();
   /* Eine Karte für die ganze Zeitleiste: durchgehender Strich; je Tag eine eigene Datumszeile, darunter links Uhrzeit mit Symbol, rechts das Ereignis */
   var day = null, dayN = -1, grp = null, card = mk('div', 'tl-day tl-all'); box.appendChild(card);
   items.forEach(function (it) {
