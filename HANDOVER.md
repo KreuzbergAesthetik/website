@@ -10,6 +10,8 @@ Produktiver Branch: `main`
 
 **Veröffentlichungsrhythmus (17.11.2026):** höchstens einmal am Tag oder wenn Claude vorschlägt, dass es sich lohnt; sonst nur auf ausdrückliche Aufforderung. Keine Git-Fachbegriffe in Antworten (siehe `CLAUDE.md`).
 
+**Zeitplan (Stand 29.11.2026):** Vom 17.11. bis 29.11.2026 lief eine geplante Aufgabe „Tägliche Veröffentlichung 9 Uhr“ im Claude-Konto (nicht im Repository, deshalb stand sie hier nicht). Sie ist auf Wunsch des Praxisinhabers gelöscht. Es gibt keine automatische Veröffentlichung mehr: Veröffentlicht wird nur, wenn der Praxisinhaber „Veröffentliche“ schreibt (höchstens einmal am Tag, mit vollen Tests und grüner CI). Falls wieder ein Zeitplan gewünscht ist, neu anlegen und hier eintragen.
+
 **Git-Stand:**
 - `main` = Merge von PR #297 (`e3e47d9`), App-Version `2026-11-16-a` (`V` in `sw.js` = `KA_V` in `index.html`). Es gibt keine offenen Pull Requests von dieser Sitzung. **PR #265 (Wiedervorstellung) ist erledigt** (über #283 und #284 in `main`), nicht mehr mergen.
 - Es gibt zwei Claude-Sitzungen mit eigenen Branches: `ccr-39a25d4d-a2wha6` (andere Sitzung) und `claude/vibrant-faraday-ff1gfb` (diese). Die andere hat einmal meinen PR in ihren Branch gemergt und ihren PR vor meinem Push gemergt. **Vor jedem Push `git fetch`, offene Pull Requests und Branch-Stand prüfen.** Nach jedem Merge den eigenen Branch neu von `origin/main` aufsetzen (`git checkout -B <branch> origin/main`, danach `git push -f`; erlaubt, weil der Branch nur schon gemergte Commits enthält). Nie auf einen fremden Branch pushen, ohne zu fragen.
