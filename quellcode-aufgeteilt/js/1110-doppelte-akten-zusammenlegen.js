@@ -277,6 +277,16 @@ function tlPlus(sh, items, quick) {
   };
   sh.row.appendChild(b);
 }
+/* Ausgeblendete Einträge: statt eines Knopfes neben dem Text erscheint hinten (wo sonst die Hover-Leiste ist) nur „Wieder einblenden“ */
+function tlRestoreQuick(sh, fn) {
+  if (!sh.actions) tlPlus(sh, []);
+  var q = sh.row.querySelector('.tl-quick'); if (!q) return;
+  q.innerHTML = '';
+  var b = mk('button', 'tl-qb tl-qb-txt'); b.type = 'button'; b.title = 'Dauerhaft in der normalen Ansicht einblenden'; b.setAttribute('aria-label', 'Wieder einblenden');
+  b.innerHTML = tvSvg('eye') + '<span>Wieder einblenden</span>';
+  b.onclick = function (ev) { ev.stopPropagation(); sh.row.classList.remove('quick-on'); fn(); };
+  q.appendChild(b);
+}
 function attItems(key) { return [['Bilder hinzufügen', function () { zuNext = key; document.getElementById('a-img-in').click(); }], ['Dokument hinzufügen', function () { zuNext = key; document.getElementById('a-doc-in').click(); }]]; }
 function attMove(key) {
   var l = (curP.bilder || []).concat(curP.dokumente || []).filter(function (x) { return x.zu === key; });
@@ -403,9 +413,9 @@ function tlRow(it) {
   } else if (it.t === 'hiddenfile') {
     sh = tlShell(it.k, 'Ausgeblendete Datei');
     var fileOwner = curP;
-    if (it.kind === 'bild') sh.body.firstChild.appendChild(restoreVisibilityButton(function () { fileHide(fileOwner, it.file); }));
     if (it.kind === 'bild') sh.body.appendChild(mediaGrid(curP, [it.file]));
-    else sh.body.appendChild(docList(curP, [it.file]));
+    else { medNoRestore = true; try { sh.body.appendChild(docList(curP, [it.file])); } finally { medNoRestore = false; } }
+    tlRestoreQuick(sh, function () { fileHide(fileOwner, it.file); });
   } else if (it.t === 'angelegt') {
     sh = tlShell(it.k, 'Patient'); sh.body.appendChild(mk('div', '', 'Patient angelegt'));
   } else {
@@ -443,13 +453,14 @@ function tlRow(it) {
     var label = rec.nr || rec.name || rec.id || fmtDT(it.k);
     if (rec.hiddenFromView) {
       sh.body.firstChild.appendChild(fileHiddenBadge(rec));
-      sh.body.firstChild.appendChild(restoreVisibilityButton(function () { setRecordHidden(owner, rec, false, area, label); }));
       sh.row.style.opacity = '0.65';
     }
     if (!sh.actions) tlPlus(sh, []);
     sh.actions.push([rec.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { setRecordHidden(owner, rec, !rec.hiddenFromView, area, label); }]);
+    if (rec.hiddenFromView) tlRestoreQuick(sh, function () { setRecordHidden(owner, rec, false, area, label); });
   }
   sh.row.className += ' tl-' + it.t;
+  if (sh.row.querySelector('.tl-docp, .md-doc')) sh.row.className += ' tl-hasdoc';
   return sh.row;
 }
 var tlAuditPatient = null, tlAuditVisible = false;

@@ -1448,9 +1448,12 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .dk-row input { width:18px; height:18px; accent-color:var(--pf-green); } .dk-ic svg { width:20px; height:20px; color:var(--pf-navy); vertical-align:middle; }
 /* Zeitleiste: Symbole der Schnellzugriffe in der Zeile */
 .tl-item { position:relative; }
-.tl-quick { position:absolute; top:4px; right:34px; display:flex; gap:6px; padding:3px; background:rgba(255,255,255,.7); border-radius:999px; box-shadow:0 2px 10px rgba(1,34,101,.12); opacity:0; pointer-events:none; transition:opacity .15s; z-index:3; }
+.tl-quick { position:absolute; top:4px; right:6px; display:flex; gap:6px; padding:3px; background:rgba(255,255,255,.7); border-radius:999px; box-shadow:0 2px 10px rgba(1,34,101,.12); opacity:0; pointer-events:none; transition:opacity .15s; z-index:3; }
 .tl-qb { width:30px; height:30px; padding:0; border-radius:50%; border:1px solid var(--pf-navy); background:rgba(255,255,255,.85); color:var(--pf-navy); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 .tl-qb svg { width:16px; height:16px; }
+.tl-qb-txt { width:auto; padding:0 12px 0 9px; gap:6px; border-radius:999px; font:600 12.5px/1 inherit; white-space:nowrap; } .tl-qb-txt svg { width:15px; height:15px; flex:none; }
+/* Einträge mit Dokument: Hover-Leiste links neben dem Dokument-Vorschaubild statt darüber */
+.tl-item.tl-hasdoc .tl-quick { right:48px; }
 .tl-item.quick-on .tl-quick { opacity:1; pointer-events:auto; }
 @media (any-hover:hover) { .tl-item:hover .tl-quick, .tl-item:focus-within .tl-quick { opacity:1; pointer-events:auto; } }
 /* Mehr-Menü: ohne seitliche Streifen, alles in Praxis-Navy */
@@ -3344,7 +3347,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-11-29-c';
+var KA_V = '2026-12-01-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -4547,6 +4550,7 @@ function renderHome() {
 /* Terminansicht (angelehnt an die Termin-Karte des Altsystems): Details, Schnellaktionen, Ablauf-Status */
 var TV_PH = [['', 'Patient noch nicht erschienen', '#d9edf7', '#31708f', 'Patient im Warteraum'], ['Warteraum', 'Patient im Warteraum', '#fef3c7', '#92400e', 'Behandlung starten'], ['Behandlung', 'Patient in Behandlung', '#d1fae5', '#065f46', 'Abschließen'], ['Fertig', 'Behandlung abgeschlossen', '#e2e8f0', '#334155', 'Wieder öffnen'], ['Abgesagt', 'Termin abgesagt', '#fee2e2', '#991b1b', 'Wieder aktivieren']];
 var TV_I = {
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   clip: '<path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/>',
   merge: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', cancel: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
@@ -7253,6 +7257,16 @@ function tlPlus(sh, items, quick) {
   };
   sh.row.appendChild(b);
 }
+/* Ausgeblendete Einträge: statt eines Knopfes neben dem Text erscheint hinten (wo sonst die Hover-Leiste ist) nur „Wieder einblenden“ */
+function tlRestoreQuick(sh, fn) {
+  if (!sh.actions) tlPlus(sh, []);
+  var q = sh.row.querySelector('.tl-quick'); if (!q) return;
+  q.innerHTML = '';
+  var b = mk('button', 'tl-qb tl-qb-txt'); b.type = 'button'; b.title = 'Dauerhaft in der normalen Ansicht einblenden'; b.setAttribute('aria-label', 'Wieder einblenden');
+  b.innerHTML = tvSvg('eye') + '<span>Wieder einblenden</span>';
+  b.onclick = function (ev) { ev.stopPropagation(); sh.row.classList.remove('quick-on'); fn(); };
+  q.appendChild(b);
+}
 function attItems(key) { return [['Bilder hinzufügen', function () { zuNext = key; document.getElementById('a-img-in').click(); }], ['Dokument hinzufügen', function () { zuNext = key; document.getElementById('a-doc-in').click(); }]]; }
 function attMove(key) {
   var l = (curP.bilder || []).concat(curP.dokumente || []).filter(function (x) { return x.zu === key; });
@@ -7379,9 +7393,9 @@ function tlRow(it) {
   } else if (it.t === 'hiddenfile') {
     sh = tlShell(it.k, 'Ausgeblendete Datei');
     var fileOwner = curP;
-    if (it.kind === 'bild') sh.body.firstChild.appendChild(restoreVisibilityButton(function () { fileHide(fileOwner, it.file); }));
     if (it.kind === 'bild') sh.body.appendChild(mediaGrid(curP, [it.file]));
-    else sh.body.appendChild(docList(curP, [it.file]));
+    else { medNoRestore = true; try { sh.body.appendChild(docList(curP, [it.file])); } finally { medNoRestore = false; } }
+    tlRestoreQuick(sh, function () { fileHide(fileOwner, it.file); });
   } else if (it.t === 'angelegt') {
     sh = tlShell(it.k, 'Patient'); sh.body.appendChild(mk('div', '', 'Patient angelegt'));
   } else {
@@ -7419,13 +7433,14 @@ function tlRow(it) {
     var label = rec.nr || rec.name || rec.id || fmtDT(it.k);
     if (rec.hiddenFromView) {
       sh.body.firstChild.appendChild(fileHiddenBadge(rec));
-      sh.body.firstChild.appendChild(restoreVisibilityButton(function () { setRecordHidden(owner, rec, false, area, label); }));
       sh.row.style.opacity = '0.65';
     }
     if (!sh.actions) tlPlus(sh, []);
     sh.actions.push([rec.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { setRecordHidden(owner, rec, !rec.hiddenFromView, area, label); }]);
+    if (rec.hiddenFromView) tlRestoreQuick(sh, function () { setRecordHidden(owner, rec, false, area, label); });
   }
   sh.row.className += ' tl-' + it.t;
+  if (sh.row.querySelector('.tl-docp, .md-doc')) sh.row.className += ' tl-hasdoc';
   return sh.row;
 }
 var tlAuditPatient = null, tlAuditVisible = false;
@@ -9188,15 +9203,16 @@ function docPreview(dd) {
   fileURL(dd).then(function (u) { if (u) { open.href = u; if (!/\.pdf$/i.test(dd.name || '')) img.src = u; } });
   if (/\.pdf$/i.test(dd.name || '')) { img.alt = 'Wird geladen …'; pdfThumb(dd, 900).then(function (u) { if (u) img.src = u; }).catch(function () { img.alt = 'Keine Vorschau möglich.'; }); }
 }
+var medNoRestore = false;
 function medDocRow(p, dd, tab) {
   var r = mk('div', 'md-doc' + (dd.sig && !needSig2(dd) ? ' md-ok' : dd.sig || signable(dd) ? ' md-wait' : '')), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '';
   var ic0 = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase()); r.appendChild(ic0); docThumb(dd, ic0); ic0.onclick = function () { if (ic0.classList.contains('th')) docPreview(dd); };
   var a = mk('a', 'md-nm', dd.name); a.href = '#'; a.title = dd.name + ' · ' + fmtD(iso(new Date(tsOf(dd))));
   fileURL(dd).then(function (u) { if (u) { a.href = u; if (/\.pdf$/i.test(dd.name)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = dd.name; } });
-  if (dd.hiddenFromView) { r.style.opacity = '0.65'; r.appendChild(fileHiddenBadge(dd)); }
+  if (dd.hiddenFromView) { r.style.opacity = '0.65'; if (!medNoRestore) r.appendChild(fileHiddenBadge(dd)); }
   var col = mk('div', 'md-col'), l2 = mk('div', 'md-l2'); col.appendChild(a); col.appendChild(l2); r.appendChild(col);
   var dl = mk('span', 'md-date', fmtD(iso(new Date(tsOf(dd))))); l2.appendChild(dl);
-  if (dd.hiddenFromView) l2.appendChild(restoreVisibilityButton(function () { fileHide(p, dd); }));
+  if (dd.hiddenFromView && !medNoRestore) l2.appendChild(restoreVisibilityButton(function () { fileHide(p, dd); }));
   /* Unterschrift: schwarzes Symbol = noch zu unterschreiben, grünes = vorhanden (Datum beim Darüberfahren) */
   var stx = dd.sig && !needSig2(dd) ? ['unterschrieben', 'ok'] : dd.sig ? ['Arzt-Unterschrift fehlt', 'wait'] : signable(dd) ? ['Unterschrift fehlt', 'wait'] : null;
   if (dd.sig) { var sg = mk('span', 'md-sig on'); sg.title = 'Unterschrieben am ' + fmtD(iso(new Date(dd.sig.ts))) + (dd.sig2 ? ', Arzt am ' + fmtD(iso(new Date(dd.sig2.ts))) : ''); sg.setAttribute('aria-label', sg.title); sg.innerHTML = ICON_SIGN; l2.appendChild(sg); if (needSig2(dd)) { var sb2 = mk('button', 'md-sig'); sb2.type = 'button'; sb2.title = 'Als Arzt unterschreiben'; sb2.setAttribute('aria-label', sb2.title); sb2.innerHTML = ICON_SIGN; sb2.onclick = function () { openSign(p, dd, true); }; l2.appendChild(sb2); } }
