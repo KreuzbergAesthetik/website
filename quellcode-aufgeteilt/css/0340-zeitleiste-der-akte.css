@@ -25,3 +25,6 @@
 /* PDF-Editor: Leiste bleibt vollständig sichtbar (scrollt nicht mit), Abbrechen, Speichern und Speichern und senden immer in einer Zeile */
 .pe-bar { flex:none; } .pe-end { display:flex; flex-wrap:nowrap; gap:6px; margin-left:auto; } .pe-end .btn { white-space:nowrap; }
 @media (max-width:420px) { .pe-end { gap:4px; } .pe-end .btn { padding-left:10px; padding-right:10px; font-size:12.5px; } }
+/* Logo links in der Kopfzeile: dunkelblau, klein; auf der Startseite mit grauer runder Fläche wie ein aktiver Reiter */
+header .hd-logo { box-sizing:content-box; width:19px; height:19px; padding:7px; border-radius:17px; margin-left:-2px; transition:background .15s; }
+header .hd-logo.on { background:rgba(1,34,101,.11); }
