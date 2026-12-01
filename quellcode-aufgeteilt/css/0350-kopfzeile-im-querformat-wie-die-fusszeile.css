@@ -1,0 +1,18 @@
+/* Kopfzeile im Querformat wie die Fußzeile: Reiter links neben dem Logo, Symbol vor der Beschriftung, aktiver Reiter mit runder Fläche; niedrige Zeile */
+.nav-ic { display:none; }
+@media (min-width:700px) and (orientation:landscape) {
+  header { min-height:0; gap:6px; }
+  header .logo-img { width:30px; height:30px; }
+  header nav { justify-content:flex-start; gap:2px; margin-left:4px; }
+  header nav > :first-child { margin-left:0; } header nav > :last-child { margin-right:0; }
+  header nav .nav-btn.nav-main, header nav .nav-btn.nav-more { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; flex:0 0 auto; height:34px; min-height:0; margin:6px 0; padding:2px 13px 0; border:0; border-radius:17px; font-size:13.5px; font-weight:600; line-height:1; color:#64748b; --np:0px; }
+  header nav .nav-btn.nav-more { padding-left:12px !important; padding-right:12px !important; }
+  header nav .nav-btn .nav-ic { display:block; position:relative; top:-1px; width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  header nav .nav-btn.nav-main.active { color:var(--pf-navy); background:rgba(1,34,101,.11); }
+  header nav .nav-btn.active::after { display:none; }
+  header nav .nav-btn .nav-badge { margin:0 0 0 1px; min-width:16px; box-sizing:border-box; text-align:center; font-size:10.5px; line-height:1.35; padding:0 4px; }
+  /* Suche und Plus-Knopf passend niedriger */
+  .fab-col { top:calc((var(--hdh,46px) - 36px) / 2); height:36px; }
+  .fab-col .gs-bar { height:36px; padding:2px; }
+  .fab-col > .fab.fab-plus, .fab-col .fab { width:36px; height:36px; border-radius:10px; font-size:26px; padding:0 0 2px; }
+}

@@ -1,13 +1,13 @@
 
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-01-a';
+var KA_V = '2026-12-01-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
   ['#', 'Kommunikation & Vorlagen'], ['webformulare', 'Webformulare', 'renderWebf'], ['dokumente', 'Vorlagen', 'renderTemplates'], ['nachrichten', 'Nachrichtenvorlagen', 'renderNachr'], ['textbausteine', 'Textbausteine', 'renderTxt'],
   ['#', 'Daten & Technik'], ['abgleich', 'Geräte-Abgleich', 'renderSync'], ['sicherung', 'Sicherung', 'renderSicherung'], ['verbindung', 'Handy-Verbindung', 'renderVerbindung'],
   ['#', 'Geplant'], ['', 'Patientenstammdaten'], ['', 'Automationen']];
-var NAV_PINNED = ['rechnungen'];
+var NAV_PINNED = ['rechnungen', 'zahlungen', 'statistik'];
 var PRAXIS_TABS = PRAXIS_NAV.filter(function (x) { return x[0] && x[0] !== '#'; }).map(function (x) { return x[0]; });
 /* Navigationsleiste: so viele Seiten aus dem Praxis-Menü, wie in die Breite passen; der Rest steht hinter dem Pfeil */
 (function () {
@@ -18,6 +18,16 @@ var PRAXIS_TABS = PRAXIS_NAV.filter(function (x) { return x[0] && x[0] !== '#'; 
     nav.insertBefore(b, more);
   });
 })();
+/* Symbole in den Reitern oben (nur im Querformat sichtbar, wie in der Fußzeile): Symbol über der Beschriftung */
+function navIcons() {
+  [].forEach.call(document.querySelectorAll('header nav .nav-btn.nav-main'), function (b) {
+    if (b.querySelector('.nav-ic')) return;
+    var id = b.id.replace(/^btn-/, ''), src = document.querySelector('#bnav-' + id + ' svg'), sv;
+    if (src) { sv = src.cloneNode(true); sv.removeAttribute('width'); sv.removeAttribute('height'); }
+    else { var t = document.createElement('div'); t.innerHTML = navIcon(id); sv = t.firstChild; }
+    sv.setAttribute('class', 'nav-ic'); sv.setAttribute('aria-hidden', 'true'); b.insertBefore(sv, b.firstChild);
+  });
+}
 function navFit() {
   var nav = document.querySelector('header nav'), more = document.getElementById('btn-praxis'); if (!nav || !more) return;
   var fixed = [].filter.call(nav.querySelectorAll('.nav-btn:not(.nav-x)'), function (b) { return b !== more; }), xs = [].slice.call(nav.querySelectorAll('.nav-x'));
@@ -47,6 +57,7 @@ var NAV_ICON = {
   _: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>'
 };
 function navIcon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (NAV_ICON[id] || NAV_ICON._) + '</svg>'; }
+navIcons();
 var navGroupOpen = { 'Finanzen': true }, navGroupInit = false;
 function fillNavMenu() {
   var box = document.getElementById('nav-menu'); box.innerHTML = ''; var group = null;

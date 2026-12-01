@@ -47,7 +47,7 @@ try {
     // Hauptnavigation und neu gruppiertes Praxis-Menü.
     out.mainNav = ['btn-kalender','btn-patienten','btn-todos','btn-rechnungen','btn-praxis']
       .every(id => !!document.getElementById(id));
-    out.paymentsNotPinned = !document.getElementById('btn-zahlungen');
+    out.pinnedTabs = ['btn-zahlungen','btn-statistik'].every(id => !!document.getElementById(id));   // Zahlungen und Statistik stehen als weitere Reiter oben
     fillNavMenu();
     await new Promise(resolve => setTimeout(resolve, 20));
     const menuText = document.getElementById('nav-menu').innerText;

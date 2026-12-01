@@ -31,8 +31,8 @@ for (const id of ['btn-kalender','btn-patienten','btn-todos','btn-praxis']) {
   assert.ok(html.includes(`id="${id}"`), `Navigationsknopf fehlt: ${id}`);
 }
 
-// 5) Aktuelle Navigationsarchitektur: Rechnungen angeheftet, Zahlungen im Praxis-Menü.
-assert.ok(html.includes("var NAV_PINNED = ['rechnungen'];"), 'Rechnungen sind nicht als Hauptnavigation markiert');
+// 5) Aktuelle Navigationsarchitektur: Rechnungen, Zahlungen und Statistik angeheftet (oben als Reiter, so viele wie passen).
+assert.ok(html.includes("var NAV_PINNED = ['rechnungen', 'zahlungen', 'statistik'];"), 'Rechnungen, Zahlungen und Statistik sind nicht als Hauptnavigation markiert');
 for (const group of ['Finanzen','Praxis','Kommunikation & Vorlagen','Daten & Technik','Geplant']) {
   assert.ok(html.includes(`['#', '${group}']`), `Navigationsgruppe fehlt: ${group}`);
 }
