@@ -1728,6 +1728,11 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
   .a-info-tog svg { transition:transform .15s; } .a-side.zu .a-info-tog svg { transform:rotate(-90deg); } .a-side.zu .a-info-tog { padding-bottom:6px; }
   .a-side.zu #a-head { display:none; }
 }
+.tb-grp { margin:0 0 8px; border:1px solid #dbe3f0; border-radius:12px; background:#f6f8fd; overflow:hidden; }
+.tb-grp-h { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; font-size:13px; font-weight:700; color:#0f172a; cursor:pointer; list-style:none; } .tb-grp-h::-webkit-details-marker { display:none; }
+.tb-grp-h::after { content:'⌄'; font-size:17px; color:#64748b; transform:rotate(-90deg); margin-left:8px; } .tb-grp[open] > .tb-grp-h::after { transform:none; }
+.tb-grp-n { margin-left:auto; font-size:12px; font-weight:600; color:#64748b; }
+.tb-grp[open] > .tb-grp-h { border-bottom:1px solid #dbe3f0; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3004,6 +3009,7 @@ function kaStart() {
   <div class="modal-box">
     <div class="modal-header"><strong>Textbaustein</strong><button type="button" class="close-btn" onclick="closeModal('modal-tb')">&times;</button></div>
     <div class="form-group"><label>Name</label><input type="text" id="tb-name" class="form-control" autocomplete="off"></div>
+    <div class="form-group"><label>Kategorie</label><select id="tb-kat" class="form-control" onchange="tbKatPick()"></select></div>
     <div class="form-group"><label>Text</label><textarea id="tb-text" class="form-control" rows="6"></textarea></div>
     <div class="foot-bar">
       <button type="button" id="tb-del" class="btn btn-del btn-ico" title="Löschen" aria-label="Löschen" style="display:none;" onclick="deleteTxt()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
@@ -3388,7 +3394,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-02-g';
+var KA_V = '2026-12-02-i';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -7818,11 +7824,17 @@ function dkTextSec(id, label, val, rows, grow) {
   if (list.length) {
     var h = s2.firstChild; h.classList.add('dk-hrow');
     var bt = mk('button', 'dk-tb'); bt.type = 'button'; bt.innerHTML = TB_ICON; bt.title = 'Textbaustein einfügen'; bt.setAttribute('aria-label', 'Textbaustein einfügen');
-    bt.onclick = function (ev) { tlMenu(ev, list.map(function (t) { return [t.name, function () {
+    var einfuegen = function (t) { return [t.name, function () {
       var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
       var pre = (a > 0 && !/\s$/.test(ta.value.slice(0, a))) ? '\n' : '', ins = pre + t.text;
       ta.value = ta.value.slice(0, a) + ins + ta.value.slice(b); ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length; ta.dispatchEvent(new Event('input'));
-    }]; })); };
+    }]; };
+    bt.onclick = function (ev) {
+      var gr = tbGroups(list), anker = ev.currentTarget;
+      if (gr.length < 2) { tlMenu(ev, gr[0].items.map(function (it) { return einfuegen(it.t); })); return; }
+      /* erst die Kategorie, dann der Baustein */
+      tlMenu(ev, gr.map(function (g) { return [g.kat + ' (' + g.items.length + ')', function () { setTimeout(function () { tlMenu({ stopPropagation: function () {}, currentTarget: anker }, g.items.map(function (it) { return einfuegen(it.t); })); }, 0); }]; }));
+    };
     h.appendChild(bt);
   }
   return s2;
@@ -8408,16 +8420,50 @@ var TB_STD = [
   { name: 'Nachsorge Poly-L-Milchsäure EN', text: KA_PARTS['Nachsorge Poly-L-Milchsäure EN'] }
 ];
 /* Standardtexte einmalig übernehmen: nur Namen, die es noch nicht gibt; spätere Ergänzungen kommen mit höherem TB_VER dazu */
-var TB_VER = 3;
+var TB_VER = 4;
+/* Kategorien der Textbausteine (Reihenfolge wie hier); die Zuordnung der Standard-Bausteine folgt dem Namen, eigene Bausteine bleiben ohne Kategorie, bis man eine wählt */
+var TB_KATS = ['Dokumentation · Botulinumtoxin', 'Dokumentation · Hyaluron', 'Dokumentation · Weitere Behandlungen', 'Dokumentation · Allgemein', 'Aufklärung · Risiken Botulinumtoxin', 'Aufklärung · Risiken Hyaluron', 'Aufklärung · Risiken weitere Behandlungen', 'Nachsorge', 'Nachsorge (English)', 'Rechnung'];
+function tbKatFor(n) {
+  n = String(n || '');
+  if (/^Risiken BTX/.test(n)) return TB_KATS[4]; if (/^Risiken Hyaluron/.test(n)) return TB_KATS[5]; if (/^Risiken /.test(n)) return TB_KATS[6];
+  if (/^Nachsorge/.test(n)) return / EN$/.test(n) ? TB_KATS[8] : TB_KATS[7];
+  if (/^Rechnung/.test(n)) return TB_KATS[9];
+  if (/^BTX|^Hinweis Speywood/.test(n)) return TB_KATS[0]; if (/^Hyaluron/.test(n)) return TB_KATS[1]; if (/^(Microneedling|Mesotherapie)/.test(n)) return TB_KATS[2]; if (/^Produkt mit Charge/.test(n)) return TB_KATS[3];
+  return '';
+}
+/* Bausteine nach Kategorie: [{kat, items:[{t, i}]}]; Kategorien in fester Reihenfolge, danach eigene (alphabetisch), zuletzt „Eigene“ (ohne Kategorie); innerhalb alphabetisch nach Name */
+function tbGroups(list) {
+  var by = {}, own = 'Eigene (ohne Kategorie)';
+  list.forEach(function (t, i) { var k = t.kat || own; (by[k] = by[k] || []).push({ t: t, i: i }); });
+  var order = TB_KATS.filter(function (k) { return by[k]; }).concat(Object.keys(by).filter(function (k) { return TB_KATS.indexOf(k) < 0 && k !== own; }).sort(function (a, b) { return a.localeCompare(b, 'de'); }));
+  if (by[own]) order.push(own);
+  return order.map(function (k) { return { kat: k, items: by[k].sort(function (a, b) { return String(a.t.name).localeCompare(String(b.t.name), 'de', { sensitivity: 'base', numeric: true }); }) }; });
+}
 function tbDefaults() {
   settings.textbausteine = settings.textbausteine || [];
   if ((settings.tbVer || 0) >= TB_VER) return;
   var have = {}; settings.textbausteine.forEach(function (t) { have[String(t.name).toLowerCase()] = 1; });
-  TB_STD.forEach(function (t) { if (!have[t.name.toLowerCase()]) settings.textbausteine.push({ id: newId(), name: t.name, text: t.text }); });
+  TB_STD.forEach(function (t) { if (!have[t.name.toLowerCase()]) settings.textbausteine.push({ id: newId(), name: t.name, text: t.text, kat: tbKatFor(t.name) }); });
+  /* Vorhandene Standard-Bausteine ohne Kategorie bekommen eine; Text und eigene Bausteine bleiben unberührt */
+  var stdN = {}; TB_STD.forEach(function (t) { stdN[t.name.toLowerCase()] = 1; });
+  settings.textbausteine.forEach(function (t) { if (!t.kat && stdN[String(t.name).toLowerCase()]) t.kat = tbKatFor(t.name); });
   settings.tbVer = TB_VER;
   try { kaSet('ka_settings', JSON.stringify(settings)); } catch (x) {}
 }
-function renderTxt() { tbDefaults(); settings.textbausteine = settings.textbausteine || []; simpleList('tb-list', settings.textbausteine, openTxt, function (x) { return x.text.replace(/\s+/g, ' ').slice(0, 90); }, true); }
+var tbOpen = {};
+function renderTxt() {
+  tbDefaults(); settings.textbausteine = settings.textbausteine || [];
+  var box = document.getElementById('tb-list'); if (!box) return; box.innerHTML = '';
+  var groups = tbGroups(settings.textbausteine);
+  groups.forEach(function (g) {
+    var d = mk('details', 'tb-grp'); d.open = !!tbOpen[g.kat] || groups.length === 1;
+    var sm = mk('summary', 'tb-grp-h'); sm.appendChild(mk('span', '', g.kat)); sm.appendChild(mk('span', 'tb-grp-n', String(g.items.length))); d.appendChild(sm);
+    d.addEventListener('toggle', function () { tbOpen[g.kat] = d.open; });
+    g.items.forEach(function (it) { d.appendChild(hmRow(null, it.t.name, it.t.text.replace(/\s+/g, ' ').slice(0, 90), function () { openTxt(it.i); })); });
+    box.appendChild(d);
+  });
+  if (!settings.textbausteine.length) box.appendChild(mk('div', 'hm-empty', 'Noch nichts angelegt.'));
+}
 function nvAttRender(sel) {
   var box = document.getElementById('nv-att'); box.innerHTML = '';
   if (!templates.length) { box.appendChild(mk('div', 'hm-empty', 'Noch keine Vorlagen unter Praxis → Vorlagen hochgeladen.')); return; }
@@ -8441,14 +8487,33 @@ function saveNachr() {
   persist(); closeModal('modal-nv'); renderNachr();
 }
 async function deleteNachr() { if (nvIdx < 0 || !await kaConfirm('Vorlage löschen?')) return; settings.nachrichten.splice(nvIdx, 1); persist(); closeModal('modal-nv'); renderNachr(); }
+/* Auswahl der Kategorie im Bearbeiten-Fenster: feste und selbst angelegte Kategorien, „Neue Kategorie …“ */
+function tbKatFill(cur) {
+  var sel = document.getElementById('tb-kat'); sel.innerHTML = '';
+  var used = {}; (settings.textbausteine || []).forEach(function (t) { if (t.kat) used[t.kat] = 1; }); if (cur) used[cur] = 1;
+  var all = TB_KATS.concat(Object.keys(used).filter(function (k) { return TB_KATS.indexOf(k) < 0; }).sort(function (a, b) { return a.localeCompare(b, 'de'); }));
+  var o0 = mk('option', '', 'Ohne Kategorie'); o0.value = ''; sel.appendChild(o0);
+  all.forEach(function (k) { var o = mk('option', '', k); o.value = k; sel.appendChild(o); });
+  var on = mk('option', '', 'Neue Kategorie …'); on.value = '__neu'; sel.appendChild(on); sel.value = cur || ''; sel.dataset.last = sel.value;
+}
+async function tbKatPick() {
+  var sel = document.getElementById('tb-kat'); if (sel.value !== '__neu') { sel.dataset.last = sel.value; return; }
+  var v = await kaPrompt('Name der neuen Kategorie:', '', { ok: 'Anlegen' }); v = v == null ? '' : v.trim();
+  if (!v) { sel.value = sel.dataset.last || ''; return; }
+  var ex = [].filter.call(sel.options, function (o) { return o.value === v; })[0];
+  if (!ex) { var o = mk('option', '', v); o.value = v; sel.insertBefore(o, sel.lastChild); }
+  sel.value = v; sel.dataset.last = v;
+}
 function openTxt(i) {
   txIdx = i; var x = i >= 0 ? settings.textbausteine[i] : null;
+  tbKatFill(x ? x.kat : '');
   document.getElementById('tb-name').value = x ? x.name : ''; document.getElementById('tb-text').value = x ? x.text : '';
   document.getElementById('tb-del').style.display = x ? '' : 'none'; openModal('modal-tb');
 }
 function saveTxt() {
   var n = document.getElementById('tb-name').value.trim(), t = document.getElementById('tb-text').value; if (!n || !t.trim()) { alert('Bitte Name und Text eingeben.'); return; }
-  var x = { id: txIdx >= 0 ? settings.textbausteine[txIdx].id : newId(), name: n, text: t };
+  var kv = document.getElementById('tb-kat').value, x = { id: txIdx >= 0 ? settings.textbausteine[txIdx].id : newId(), name: n, text: t };
+  if (kv && kv !== '__neu') x.kat = kv;
   if (txIdx >= 0) settings.textbausteine[txIdx] = x; else settings.textbausteine.push(x);
   persist(); closeModal('modal-tb'); renderTxt();
 }
@@ -8458,7 +8523,8 @@ function tbPicker(ta) {
   var list = settings.textbausteine || []; if (!list.length || !ta) return null;
   var sel = mk('select', 'form-control'); sel.style.cssText = 'width:auto; max-width:100%; min-height:32px; padding:4px 8px; font-size:12.5px; margin-top:6px;';
   var o0 = mk('option', '', 'Textbaustein einfügen...'); o0.value = ''; sel.appendChild(o0);
-  list.forEach(function (t) { var o = mk('option', '', t.name); o.value = t.id; sel.appendChild(o); });
+  var gr = tbGroups(list);
+  gr.forEach(function (g) { var host = gr.length > 1 ? mk('optgroup') : sel; if (gr.length > 1) host.label = g.kat; g.items.forEach(function (it) { var o = mk('option', '', it.t.name); o.value = it.t.id; host.appendChild(o); }); if (gr.length > 1) sel.appendChild(host); });
   sel.onchange = function () {
     var t = list.filter(function (x) { return x.id === sel.value; })[0]; sel.value = ''; if (!t) return;
     var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
