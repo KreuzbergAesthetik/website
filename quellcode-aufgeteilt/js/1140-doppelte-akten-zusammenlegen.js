@@ -459,6 +459,7 @@ function tlRow(it) {
     sh.actions.push([rec.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { setRecordHidden(owner, rec, !rec.hiddenFromView, area, label); }]);
     if (rec.hiddenFromView) tlRestoreQuick(sh, function () { setRecordHidden(owner, rec, false, area, label); });
   }
+  if (KA_AUFRAEUMEN && it.t !== 'audit' && it.t !== 'angelegt' && it.t !== 'hiddenfile') { if (!sh.actions) tlPlus(sh, []); sh.actions.push(['Endgültig löschen …', function () { cuDelete(it); }]); }
   sh.row.className += ' tl-' + it.t;
   if (sh.row.querySelector('.tl-docp, .md-doc')) sh.row.className += ' tl-hasdoc';
   return sh.row;

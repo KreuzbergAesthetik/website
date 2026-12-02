@@ -1733,6 +1733,8 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .tb-grp-h::after { content:'⌄'; font-size:17px; color:#64748b; transform:rotate(-90deg); margin-left:8px; } .tb-grp[open] > .tb-grp-h::after { transform:none; }
 .tb-grp-n { margin-left:auto; font-size:12px; font-weight:600; color:#64748b; }
 .tb-grp[open] > .tb-grp-h { border-bottom:1px solid #dbe3f0; }
+#cu-tag { position:fixed; left:8px; bottom:8px; z-index:9000; background:#b91c1c; color:#fff; font:700 11px/1 sans-serif; letter-spacing:.04em; padding:6px 10px; border-radius:999px; pointer-events:none; opacity:.92; }
+@media (max-width:699px) and (orientation:portrait) { #cu-tag { bottom:calc(72px + env(safe-area-inset-bottom)); } }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3394,8 +3396,8 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-02-i';
-function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V; }
+var KA_V = '2026-12-02-j';
+function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
   ['#', 'Kommunikation & Vorlagen'], ['webformulare', 'Webformulare', 'renderWebf'], ['dokumente', 'Vorlagen', 'renderTemplates'], ['nachrichten', 'Nachrichtenvorlagen', 'renderNachr'], ['textbausteine', 'Textbausteine', 'renderTxt'],
@@ -6088,8 +6090,49 @@ function viewInvoice(id) {
   var sb = document.getElementById('inv-send-btn'), sl = invIsDraft(inv) ? DRAFT[inv.kind].name + ' senden' : 'Rechnung senden'; sb.title = sl; sb.setAttribute('aria-label', sl);
   openModal('modal-invview');
 }
+/* ===== AUFRÄUM-VERSION (kurzfristig) =====
+   Nur zum Löschen von Testdaten vor dem echten Betrieb: Rechnungen und Kostenvoranschläge (auch gesperrte, mit Storno-Partner und Rechnungs-PDF),
+   Termine, Dokumentation, Verlaufseinträge, Produktbuchungen sowie Dateien, Fotos und Dokumente in Akten lassen sich endgültig löschen.
+   Nach dem Aufräumen KA_AUFRAEUMEN auf false setzen (oder den Abschnitt entfernen) und die Version erhöhen. Eine rote Marke zeigt, dass diese Version aktiv ist. */
+var KA_AUFRAEUMEN = true;
+function cuAsk(was) { return kaConfirm('Aufräum-Version: ' + was + ' endgültig löschen?\n\nDas geht nicht rückgängig. Nur für Testdaten verwenden.', { ok: 'Löschen', danger: true }); }
+function cuAfter() {
+  persist();
+  try { if (curP && document.getElementById('modal-akte').classList.contains('active')) { renderHead(); renderVerlauf(); try { renderMedien(); } catch (x) {} try { refreshFiles(); } catch (x) {} } } catch (x) {}
+  [renderCal, renderInvoices, renderZahlungen, renderHome].forEach(function (f) { try { f(); } catch (x) {} });
+}
+/* Datei samt früherer Fassungen, Logbuch und Arbeitsstand aus Akte und Speicher entfernen */
+function cuPurgeFile(p, rec) {
+  var ids = {}; ids[rec.id] = 1; if (rec.logId) ids[rec.logId] = 1; if (rec.annoBase) ids[rec.annoBase] = 1;
+  (p.dokumente || []).forEach(function (x) { if (x.vonDok === rec.id) { ids[x.id] = 1; if (x.logId) ids[x.logId] = 1; } });
+  p.dokumente = (p.dokumente || []).filter(function (x) { return !ids[x.id]; }); p.bilder = (p.bilder || []).filter(function (x) { return !ids[x.id]; });
+  Object.keys(ids).forEach(function (id) { fDel(id); });
+}
+function cuPurgeAttached(p, key) { ['dokumente', 'bilder'].forEach(function (l) { (p[l] || []).filter(function (x) { return x.zu === key; }).forEach(function (x) { cuPurgeFile(p, x); }); }); }
+function cuPurgeInvoice(inv) {
+  var del = [inv];
+  if (inv.stornoRef) { var s2 = invoices.filter(function (i) { return i.nr === inv.stornoRef && i !== inv; })[0]; if (s2) del.push(s2); }
+  if (inv.stornoFor) { var o = invoices.filter(function (i) { return i.nr === inv.stornoFor; })[0]; if (o && del.indexOf(o) < 0) { o.storniert = false; o.stornoRef = ''; } }
+  invoices = invoices.filter(function (i) { return del.indexOf(i) < 0; }); entw = entw.filter(function (i) { return del.indexOf(i) < 0; });
+  del.forEach(function (d) { patients.filter(function (q) { return !d.pid || q.id === d.pid; }).forEach(function (q) { (q.dokumente || []).filter(function (x) { return /^Rechnung[-_ ]/.test(x.name || '') && d.nr && String(x.name).replace(/^Rechnung[-_ ]/, '').indexOf(d.nr) === 0; }).forEach(function (x) { cuPurgeFile(q, x); }); }); });
+  closeModal('modal-invview'); cuAfter();
+}
+async function cuDelete(it) {
+  var p = curP; if (!p) return;
+  var was = it.t === 'termin' ? 'Termin vom ' + fmtDT(it.k) : it.t === 'doku' ? 'Dokumentation vom ' + fmtDT(it.k) : it.t === 'rechnung' ? 'Rechnung ' + (it.inv.nr || '') + (it.inv.stornoRef || it.inv.stornoFor ? ' samt Storno-Partner' : '') + ' und ihre PDF-Datei' : it.t === 'verbrauch' ? 'Produktbuchung ' + (it.v.name || '') : it.t === 'dokument' ? 'Datei „' + (it.dd.name || '') + '“' : 'Eintrag vom ' + fmtDT(it.k);
+  if (!await cuAsk(was)) return;
+  if (it.t === 'termin') { cuPurgeAttached(p, 'e' + it.e.id); events = events.filter(function (x) { return x !== it.e; }); }
+  else if (it.t === 'doku') { cuPurgeAttached(p, 'd' + it.d.ts); p.doku = (p.doku || []).filter(function (x) { return x !== it.d; }); }
+  else if (it.t === 'rechnung') { cuPurgeInvoice(it.inv); return; }
+  else if (it.t === 'verbrauch') lager.verbrauch = lager.verbrauch.filter(function (x) { return x !== it.v; });
+  else if (it.t === 'dokument') cuPurgeFile(p, it.dd);
+  else if (it.l) p.log = (p.log || []).filter(function (x) { return x !== it.l; });
+  cuAfter();
+}
+if (KA_AUFRAEUMEN) { var cuTag = document.createElement('div'); cuTag.id = 'cu-tag'; cuTag.textContent = 'AUFRÄUM-VERSION · Löschen möglich'; document.body.appendChild(cuTag); }
 async function deleteInvoice() {
   var inv = invCur(); if (!inv) return;
+  if (KA_AUFRAEUMEN && !invIsDraft(inv)) { if (await cuAsk('Rechnung ' + inv.nr + ' für ' + inv.name + (inv.stornoRef || inv.stornoFor ? ' samt Storno-Partner' : '') + ' und ihre PDF-Datei')) cuPurgeInvoice(inv); return; }
   if (!invIsDraft(inv)) {
     var lk = invLocked(inv);
     if (lk === 'storniert' || lk === 'eine Stornorechnung') { alert('Diese Rechnung ist ' + lk + ' und muss aufbewahrt werden. Löschen ist nicht möglich.'); return; }
@@ -7501,6 +7544,7 @@ function tlRow(it) {
     sh.actions.push([rec.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { setRecordHidden(owner, rec, !rec.hiddenFromView, area, label); }]);
     if (rec.hiddenFromView) tlRestoreQuick(sh, function () { setRecordHidden(owner, rec, false, area, label); });
   }
+  if (KA_AUFRAEUMEN && it.t !== 'audit' && it.t !== 'angelegt' && it.t !== 'hiddenfile') { if (!sh.actions) tlPlus(sh, []); sh.actions.push(['Endgültig löschen …', function () { cuDelete(it); }]); }
   sh.row.className += ' tl-' + it.t;
   if (sh.row.querySelector('.tl-docp, .md-doc')) sh.row.className += ' tl-hasdoc';
   return sh.row;
@@ -9267,10 +9311,10 @@ function galCompare() {
 }
 function openCompare(a, b) { cmpPair((gal && gal.p) || curP, a, b); }
 function galStep(n) { if (!gal) return; gal.i = (gal.i + n + gal.list.length) % gal.list.length; galShow(); }
-function galDelete() {
+async function galDelete() {
   if (!gal) return;
   var r = gal.list[gal.i], p = gal.p;
-  fileHide(p, r);
+  if (KA_AUFRAEUMEN) { if (!await cuAsk('Foto „' + (r.name || '') + '“')) return; cuPurgeFile(p, r); } else fileHide(p, r);
   gal.list = gal.list.filter(recordVisible);
   if (!gal.list.length) { closeModal('modal-img'); gal = null; }
   else { gal.i = Math.min(gal.i, gal.list.length - 1); galShow(); }
@@ -9370,6 +9414,7 @@ function medDocRow(p, dd, tab) {
     ['Logbuch (PDF)', function () { logbuchOpen(p, dd); }],
     [dd.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { fileHide(p, dd); }]
   ])));
+  if (KA_AUFRAEUMEN && dots._items) dots._items.push(['Endgültig löschen …', async function () { if (await cuAsk('Datei „' + (dd.name || '') + '“')) { cuPurgeFile(p, dd); cuAfter(); } }]);
   l2.appendChild(dots);
   if (tab) return medDocTab(p, dd, r, ic0, col, l2, dots);
   return r;

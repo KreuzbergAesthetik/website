@@ -21,6 +21,7 @@ try {
 
   const r = await page.evaluate(async () => {
     const out = {}, asked = [];
+    KA_AUFRAEUMEN = false;   // Die Sperren prüfen wir ohne die kurzfristige Aufräum-Version (siehe aufraeumen.mjs)
     window.kaConfirm = async (m) => { asked.push(String(m)); return true; };
     window.alert = (m) => asked.push('ALERT ' + m);
     patients.length = 0; invoices.length = 0; entw.length = 0; events.length = 0;
