@@ -205,6 +205,21 @@
     else PE.items.push({ t: 'mark', p: pg.i, x: b.x + (b.s || 12) / 2 / pg.W, y: b.y + (b.s || 12) / 2 / pg.H, s: (b.s || 12) * 1.05 / pg.W, sym: 'check', c: PE.color, fid: b.id });
     peDraw(pg);
   }
+  /* Text eintragen oder ändern an der angetippten Stelle: vorhandenen Text ändern, freies Feld füllen oder (nur mit Text-Werkzeug) frei platzieren.
+     Mit nurFeld (Blättern-Modus) reagiert nur, wer einen Text oder ein freies Feld trifft. */
+  async function peTextAt(pg, f, tol, nurFeld) {
+    if (nurFeld) { var hk0 = hitItem(pg, f, tol); if (!((hk0 >= 0 && PE.items[hk0].t === 'text') || hitFree(pg, f))) return; }
+    var hk = hitItem(pg, f, tol);
+    if (hk >= 0 && PE.items[hk].t === 'text') {
+      var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
+      if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); var ofd = old.fid ? (PE.free || []).filter(function (q) { return q.id === old.fid; })[0] : null; if (ofd) { var ft = fitInField(ofd, pg, old.txt); old.s = ft.s; old.bw = ft.bw; old.ov = ft.over ? 1 : 0; old.bh = ft.bh; old.lab = ofd.txt || 'Freies Feld'; if (ft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).'); } else if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
+    }
+    var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
+    if (v == null || !String(v).trim()) return;
+    peSnap(); var nft = fd ? fitInField(fd, pg, String(v)) : null; PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: nft.s, txt: String(v), c: PE.color, fid: fd.id, bw: nft.bw, ov: nft.over ? 1 : 0, bh: nft.bh, lab: fd.txt || 'Freies Feld' } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
+    if (nft && nft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).');
+    peDraw(pg);
+  }
   function peBind(pg) {
     var ov = pg.ov, cur = null;
     ov.addEventListener('pointerdown', async function (ev) {
@@ -222,18 +237,7 @@
       }
       if (tool === 'erase') { var k = hitItem(pg, f, tol); if (k >= 0) { peSnap(); PE.items.splice(k, 1); peDraw(pg); } cur = 'erase'; try { ov.setPointerCapture(ev.pointerId); } catch (x) {} return; }
       if (tool === 'check' || tool === 'cross') { peSnap(); PE.items.push({ t: 'mark', p: pg.i, x: f.x, y: f.y, s: 14 / pg.W, sym: tool, c: PE.color }); peDraw(pg); return; }
-      if (tool === 'text') {
-        var hk = hitItem(pg, f, tol);
-        if (hk >= 0 && PE.items[hk].t === 'text') {
-          var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
-          if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); var ofd = old.fid ? (PE.free || []).filter(function (q) { return q.id === old.fid; })[0] : null; if (ofd) { var ft = fitInField(ofd, pg, old.txt); old.s = ft.s; old.bw = ft.bw; old.ov = ft.over ? 1 : 0; old.bh = ft.bh; old.lab = ofd.txt || 'Freies Feld'; if (ft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).'); } else if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
-        }
-        var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
-        if (v == null || !String(v).trim()) return;
-        peSnap(); var nft = fd ? fitInField(fd, pg, String(v)) : null; PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: nft.s, txt: String(v), c: PE.color, fid: fd.id, bw: nft.bw, ov: nft.over ? 1 : 0, bh: nft.bh, lab: fd.txt || 'Freies Feld' } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
-        if (nft && nft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).');
-        peDraw(pg);
-      }
+      if (tool === 'text') { await peTextAt(pg, f, tol, false); return; }
     });
     ov.addEventListener('pointermove', function (ev) {
       if (!cur) return; ev.preventDefault(); var f = frac(ov, ev);
@@ -243,7 +247,9 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { ov.addEventListener(n, function () { cur = null; }); });
     ov.addEventListener('click', function (ev) {
-      if (PE.tool !== 'hand') return; var hs = hitSig(pg, frac(ov, ev)); if (hs) { PE.selSig = hs; sigBar(); peRedraw(); return; } var f = frac(ov, ev), bx = hitBox(pg, f); if (bx) toggleBox(pg, bx);
+      if (PE.tool !== 'hand') return; var hs = hitSig(pg, frac(ov, ev)); if (hs) { PE.selSig = hs; sigBar(); peRedraw(); return; } var f = frac(ov, ev), bx = hitBox(pg, f); if (bx) { toggleBox(pg, bx); return; }
+      if (ev.pointerType === 'pen') return;   /* ein Stiftstrich über ein Feld öffnet kein Fenster */
+      peTextAt(pg, f, 10 / f.r.width, true);   /* freies Feld oder vorhandenen Text antippen: Text eintragen bzw. ändern */
     });
   }
   function peTool(t) {
