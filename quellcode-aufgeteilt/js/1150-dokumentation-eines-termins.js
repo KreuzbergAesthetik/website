@@ -53,11 +53,17 @@ function dkTextSec(id, label, val, rows, grow) {
   if (list.length) {
     var h = s2.firstChild; h.classList.add('dk-hrow');
     var bt = mk('button', 'dk-tb'); bt.type = 'button'; bt.innerHTML = TB_ICON; bt.title = 'Textbaustein einfügen'; bt.setAttribute('aria-label', 'Textbaustein einfügen');
-    bt.onclick = function (ev) { tlMenu(ev, list.map(function (t) { return [t.name, function () {
+    var einfuegen = function (t) { return [t.name, function () {
       var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
       var pre = (a > 0 && !/\s$/.test(ta.value.slice(0, a))) ? '\n' : '', ins = pre + t.text;
       ta.value = ta.value.slice(0, a) + ins + ta.value.slice(b); ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length; ta.dispatchEvent(new Event('input'));
-    }]; })); };
+    }]; };
+    bt.onclick = function (ev) {
+      var gr = tbGroups(list), anker = ev.currentTarget;
+      if (gr.length < 2) { tlMenu(ev, gr[0].items.map(function (it) { return einfuegen(it.t); })); return; }
+      /* erst die Kategorie, dann der Baustein */
+      tlMenu(ev, gr.map(function (g) { return [g.kat + ' (' + g.items.length + ')', function () { setTimeout(function () { tlMenu({ stopPropagation: function () {}, currentTarget: anker }, g.items.map(function (it) { return einfuegen(it.t); })); }, 0); }]; }));
+    };
     h.appendChild(bt);
   }
   return s2;

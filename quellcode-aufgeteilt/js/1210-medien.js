@@ -106,10 +106,10 @@ function galCompare() {
 }
 function openCompare(a, b) { cmpPair((gal && gal.p) || curP, a, b); }
 function galStep(n) { if (!gal) return; gal.i = (gal.i + n + gal.list.length) % gal.list.length; galShow(); }
-function galDelete() {
+async function galDelete() {
   if (!gal) return;
   var r = gal.list[gal.i], p = gal.p;
-  fileHide(p, r);
+  if (KA_AUFRAEUMEN) { if (!await cuAsk('Foto „' + (r.name || '') + '“')) return; cuPurgeFile(p, r); } else fileHide(p, r);
   gal.list = gal.list.filter(recordVisible);
   if (!gal.list.length) { closeModal('modal-img'); gal = null; }
   else { gal.i = Math.min(gal.i, gal.list.length - 1); galShow(); }
@@ -209,6 +209,7 @@ function medDocRow(p, dd, tab) {
     ['Logbuch (PDF)', function () { logbuchOpen(p, dd); }],
     [dd.hiddenFromView ? 'Wieder einblenden' : 'Ausblenden', function () { fileHide(p, dd); }]
   ])));
+  if (KA_AUFRAEUMEN && dots._items) dots._items.push(['Endgültig löschen …', async function () { if (await cuAsk('Datei „' + (dd.name || '') + '“')) { cuPurgeFile(p, dd); cuAfter(); } }]);
   l2.appendChild(dots);
   if (tab) return medDocTab(p, dd, r, ic0, col, l2, dots);
   return r;

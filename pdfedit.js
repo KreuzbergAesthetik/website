@@ -12,7 +12,10 @@
   var TF_KINDS = [['name', 'Name (Vor- und Nachname)'], ['vorname', 'Vorname'], ['nachname', 'Nachname'], ['anrede', 'Anrede'], ['dob', 'Geburtsdatum'], ['namedob', 'Name, geb. Datum'], ['alter', 'Alter (Jahre)'], ['patnr', 'Akte-Nummer'],
     ['datum', 'Datum (heute oder Termin)'], ['heute', 'Datum heute'], ['termin', 'Datum nächster Termin'], ['anamnese', 'Datum letzte Anamnese'], ['honorar', 'Datum Honorarvereinbarung'], ['ort', 'Ort (Praxis)'], ['ortdatum', 'Ort und Datum (z. B. Berlin, 22.11.2026)'],
     ['behandlung', 'Behandlung (des Termins)'], ['tel', 'Telefon'], ['email', 'E-Mail'], ['allergien', 'Allergien'], ['adresse', 'Anschrift (eine Zeile)'], ['plzort', 'PLZ und Ort (Patient)'], ['arzt', 'Arzt (Praxisinhaber)'], ['fest', 'Fester Text'], ['frei', 'Freies Textfeld (in der Akte ausfüllen)'], ['kasten', 'Kästchen (in der Akte antippen = Haken)']];
+  TF_KINDS.push(['sig', 'Unterschrift Patient (Feld, zum Unterschreiben antippen)'], ['sig2', 'Unterschrift Arzt (Feld, zum Unterschreiben antippen)']);
   var PE = null, TF = null;
+  function isBox(f) { return f.k === 'frei' || f.k === 'sig' || f.k === 'sig2'; }   /* Felder mit ziehbarer Größe */
+  function isSigF(f) { return f.k === 'sig' || f.k === 'sig2'; }
   /* Grundlinie der Feldtexte: Anteil der Schriftgröße unterhalb der Oberkante des Feldes. Gilt gleich im Feld-Editor und beim Eintragen ins PDF (fillStampPdf), damit der Text dort steht, wo man das Feld eingerichtet hat. */
   window.FELD_GRUNDLINIE = 0.95;
 
@@ -62,6 +65,16 @@
   /* ---------- 1) Arbeitsdokument bearbeiten ---------- */
   function peDraw(pg) {
     var c = pg.ov.getContext('2d'), Wp = pg.ov.width, Hp = pg.ov.height; c.clearRect(0, 0, Wp, Hp);
+    /* Unterschriftsfelder: gestrichelt, solange nicht unterschrieben (Antippen öffnet das Unterschriftenfenster) */
+    (PE.sigf || []).forEach(function (f) {
+      if (f.p !== pg.i || PE.items.some(function (it) { return it.fid === f.id; })) return;
+      var bx = f.x * Wp, by = f.y * Hp, bw = (f.w || 0.3) * Wp, bh = (f.h || 0.07) * Hp;
+      c.save(); c.setLineDash([6, 4]); c.fillStyle = 'rgba(124,58,237,.07)'; c.fillRect(bx, by, bw, bh); c.strokeStyle = 'rgba(124,58,237,.85)'; c.lineWidth = 1.6; c.strokeRect(bx, by, bw, bh);
+      c.setLineDash([]); c.fillStyle = 'rgba(91,33,182,.9)'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      var lbl = 'Unterschrift ' + (f.k === 'sig2' ? 'Arzt' : 'Patient') + ' – antippen', fz = Math.round(Math.max(8, Math.min(bh * 0.3, Wp * 0.024)));
+      c.font = fz + 'px sans-serif'; while (fz > 7 && c.measureText(lbl).width > bw - 8) { fz--; c.font = fz + 'px sans-serif'; }
+      c.fillText(lbl, bx + bw / 2, by + bh / 2); c.restore();
+    });
     /* freie Felder der Vorlage als gestrichelte Platzhalter (werden nicht gespeichert) */
     (PE.free || []).forEach(function (f) {
       if (f.p !== pg.i || PE.items.some(function (it) { return it.fid === f.id; })) return;
@@ -166,6 +179,25 @@
       return f.x >= fd.x && f.x <= fd.x + (fd.w || 0.3) && f.y >= fd.y && f.y <= fd.y + hh;
     })[0] || null;
   }
+  function hitSigField(pg, f) {
+    return (PE.sigf || []).filter(function (sf) {
+      return sf.p === pg.i && !PE.items.some(function (it) { return it.fid === sf.id; }) && f.x >= sf.x && f.x <= sf.x + (sf.w || 0.3) && f.y >= sf.y && f.y <= sf.y + (sf.h || 0.07);
+    })[0] || null;
+  }
+  /* Unterschriftsfeld angetippen: Unterschriftenfenster, die Unterschrift wird in das Feld eingepasst (Größe des Feldes) */
+  function peSignField(sf) {
+    var rec = PE.rec, p = PE.p, who = sf.k === 'sig2' ? 'arzt' : 'patient', name = who === 'arzt' ? (settings.inhaber || 'Arzt') : nameKey(p), pg = (PE.pages || []).filter(function (q) { return q.i === sf.p; })[0];
+    if (!pg) return;
+    openSignPad(name + ' unterschreibt: ' + (rec.name || 'Dokument'), function (blob, mt) {
+      var fr = new FileReader(); fr.onload = function () {
+        var im = new Image(); im.onload = function () {
+          var asp = im.height / im.width, bwPt = (sf.w || 0.3) * pg.W, bhPt = (sf.h || 0.07) * pg.H, wPt = Math.min(bwPt, bhPt / asp);
+          peSnap(); var it = { t: 'sig', p: sf.p, x: sf.x + (sf.w || 0.3) / 2, y: sf.y + (sf.h || 0.07) / 2, w: wPt / pg.W, who: who, url: fr.result, mt: mt || {}, ts: Date.now(), fid: sf.id };
+          PE.items.push(it); PE.selSig = it; sigBar(); peRedraw();
+        }; im.src = fr.result;
+      }; fr.readAsDataURL(blob);
+    });
+  }
   function peSignStart(who) {
     var rec = PE.rec, p = PE.p, name = who === 'arzt' ? (settings.inhaber || 'Arzt') : nameKey(p);
     openSignPad(name + ' unterschreibt: ' + (rec.name || 'Dokument'), function (blob, mt) {
@@ -205,11 +237,26 @@
     else PE.items.push({ t: 'mark', p: pg.i, x: b.x + (b.s || 12) / 2 / pg.W, y: b.y + (b.s || 12) / 2 / pg.H, s: (b.s || 12) * 1.05 / pg.W, sym: 'check', c: PE.color, fid: b.id });
     peDraw(pg);
   }
+  /* Text eintragen oder ändern an der angetippten Stelle: vorhandenen Text ändern, freies Feld füllen oder (nur mit Text-Werkzeug) frei platzieren.
+     Mit nurFeld (Blättern-Modus) reagiert nur, wer einen Text oder ein freies Feld trifft. */
+  async function peTextAt(pg, f, tol, nurFeld) {
+    if (nurFeld) { var hk0 = hitItem(pg, f, tol); if (!((hk0 >= 0 && PE.items[hk0].t === 'text') || hitFree(pg, f))) return; }
+    var hk = hitItem(pg, f, tol);
+    if (hk >= 0 && PE.items[hk].t === 'text') {
+      var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
+      if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); var ofd = old.fid ? (PE.free || []).filter(function (q) { return q.id === old.fid; })[0] : null; if (ofd) { var ft = fitInField(ofd, pg, old.txt); old.s = ft.s; old.bw = ft.bw; old.ov = ft.over ? 1 : 0; old.bh = ft.bh; old.lab = ofd.txt || 'Freies Feld'; if (ft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).'); } else if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
+    }
+    var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
+    if (v == null || !String(v).trim()) return;
+    peSnap(); var nft = fd ? fitInField(fd, pg, String(v)) : null; PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: nft.s, txt: String(v), c: PE.color, fid: fd.id, bw: nft.bw, ov: nft.over ? 1 : 0, bh: nft.bh, lab: fd.txt || 'Freies Feld' } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
+    if (nft && nft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).');
+    peDraw(pg);
+  }
   function peBind(pg) {
     var ov = pg.ov, cur = null;
     ov.addEventListener('pointerdown', async function (ev) {
       if (PE.tool === 'sigplace' && PE.pending) { ev.preventDefault(); placeSig(pg, frac(ov, ev)); return; }
-      if (PE.tool !== 'pen' && PE.tool !== 'marker' && PE.tool !== 'erase' && PE.tool !== 'hand') { var hs = hitSig(pg, frac(ov, ev)); if (hs) { ev.preventDefault(); PE.selSig = hs; sigBar(); peRedraw(); return; } }
+      if (PE.tool !== 'pen' && PE.tool !== 'marker' && PE.tool !== 'erase' && PE.tool !== 'hand') { var hs = hitSig(pg, frac(ov, ev)); if (hs) { ev.preventDefault(); PE.selSig = hs; sigBar(); peRedraw(); return; } var hsf = PE.tool === 'sigplace' ? null : hitSigField(pg, frac(ov, ev)); if (hsf) { ev.preventDefault(); peSignField(hsf); return; } }
       var tool = PE.tool; if (tool === 'hand' && ev.pointerType !== 'pen') return;
       if (tool === 'hand') tool = 'pen';
       ev.preventDefault(); var f = frac(ov, ev), tol = 10 / f.r.width;
@@ -222,18 +269,7 @@
       }
       if (tool === 'erase') { var k = hitItem(pg, f, tol); if (k >= 0) { peSnap(); PE.items.splice(k, 1); peDraw(pg); } cur = 'erase'; try { ov.setPointerCapture(ev.pointerId); } catch (x) {} return; }
       if (tool === 'check' || tool === 'cross') { peSnap(); PE.items.push({ t: 'mark', p: pg.i, x: f.x, y: f.y, s: 14 / pg.W, sym: tool, c: PE.color }); peDraw(pg); return; }
-      if (tool === 'text') {
-        var hk = hitItem(pg, f, tol);
-        if (hk >= 0 && PE.items[hk].t === 'text') {
-          var old = PE.items[hk], nv = await peTextDlg('Text ändern (leer = löschen):', old.txt, 'Übernehmen');
-          if (nv == null) return; peSnap(); if (String(nv).trim()) { old.txt = String(nv); var ofd = old.fid ? (PE.free || []).filter(function (q) { return q.id === old.fid; })[0] : null; if (ofd) { var ft = fitInField(ofd, pg, old.txt); old.s = ft.s; old.bw = ft.bw; old.ov = ft.over ? 1 : 0; old.bh = ft.bh; old.lab = ofd.txt || 'Freies Feld'; if (ft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).'); } else if (!old.bw) old.bw = Math.max(0.12, 1 - old.x - 0.05); } else PE.items.splice(hk, 1); peDraw(pg); return;
-        }
-        var fd = hitFree(pg, f), v = await peTextDlg(fd ? (fd.txt || 'Freies Feld') + ':' : 'Text:', '', 'Einfügen');
-        if (v == null || !String(v).trim()) return;
-        peSnap(); var nft = fd ? fitInField(fd, pg, String(v)) : null; PE.items.push(fd ? { t: 'text', p: pg.i, x: fd.x + 2 / pg.W, y: fd.y + 1 / pg.H, s: nft.s, txt: String(v), c: PE.color, fid: fd.id, bw: nft.bw, ov: nft.over ? 1 : 0, bh: nft.bh, lab: fd.txt || 'Freies Feld' } : { t: 'text', p: pg.i, x: f.x, y: f.y, s: PE.size / pg.W, txt: String(v), c: PE.color, bw: Math.max(0.12, 1 - f.x - 0.05) });
-        if (nft && nft.over) alert('Der Text passt auch in der kleinsten Schrift nicht ins Feld. Er steht gekürzt im Feld und vollständig auf einer angehängten Seite (Anlage).');
-        peDraw(pg);
-      }
+      if (tool === 'text') { await peTextAt(pg, f, tol, false); return; }
     });
     ov.addEventListener('pointermove', function (ev) {
       if (!cur) return; ev.preventDefault(); var f = frac(ov, ev);
@@ -243,7 +279,10 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { ov.addEventListener(n, function () { cur = null; }); });
     ov.addEventListener('click', function (ev) {
-      if (PE.tool !== 'hand') return; var hs = hitSig(pg, frac(ov, ev)); if (hs) { PE.selSig = hs; sigBar(); peRedraw(); return; } var f = frac(ov, ev), bx = hitBox(pg, f); if (bx) toggleBox(pg, bx);
+      if (PE.tool !== 'hand') return; var hs = hitSig(pg, frac(ov, ev)); if (hs) { PE.selSig = hs; sigBar(); peRedraw(); return; } var f = frac(ov, ev), bx = hitBox(pg, f); if (bx) { toggleBox(pg, bx); return; }
+      if (ev.pointerType === 'pen') return;
+      var hsf = hitSigField(pg, f); if (hsf) { peSignField(hsf); return; }   /* ein Stiftstrich über ein Feld öffnet kein Fenster */
+      peTextAt(pg, f, 10 / f.r.width, true);   /* freies Feld oder vorhandenen Text antippen: Text eintragen bzw. ändern */
     });
   }
   function peTool(t) {
@@ -335,6 +374,7 @@
     var t = typeof tplFor === 'function' ? tplFor(rec) : null;
     PE = { p: p, rec: rec, base: base, hadBase: cont, items: cont ? JSON.parse(JSON.stringify(rec.anno)) : [], undo: [], tool: 'hand', color: COLORS[0][0], width: 2, size: 11, dirty: false,
       free: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'frei'; }) : [],
+      sigf: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return isSigF(f); }) : [],
       boxes: t && Array.isArray(t.fields) ? t.fields.filter(function (f) { return f.k === 'kasten'; }) : [] };
     try { var Lm = await loadPdfLib(), md = await Lm.PDFDocument.create(); PE.mf = await md.embedFont(Lm.StandardFonts.Helvetica); } catch (e) {}   /* Messschrift für den Textumbruch */
     var ui = shell(rec.name || 'Dokument'); PE.ui = ui;
@@ -380,11 +420,11 @@
         return;
       }
       var fs = (f.s || 11) / pg.W * Wp, label = fieldShown(f); c.font = fs + 'px Helvetica, Arial, sans-serif';
-      var w = f.k === 'frei' ? (f.w || 0.3) * Wp : c.measureText(label).width + 6, x = f.x * Wp, y = f.y * Hp, sel = TF.sel === f;
-      var fh = f.k === 'frei' ? freeH(f, pg) * Hp : fs * 1.3; c.fillStyle = f.k === 'frei' ? 'rgba(1,34,101,.06)' : 'rgba(21,128,61,.10)'; c.fillRect(x - 2, y, w, fh);
-      c.setLineDash(f.k === 'frei' ? [6, 4] : []); c.strokeStyle = sel ? '#c0262d' : (f.k === 'frei' ? 'rgba(1,34,101,.6)' : 'rgba(21,128,61,.8)'); c.lineWidth = sel ? 2.5 : 1.5; c.strokeRect(x - 2, y, w, fh); c.setLineDash([]);
+      var w = isBox(f) ? (f.w || 0.3) * Wp : c.measureText(label).width + 6, x = f.x * Wp, y = f.y * Hp, sel = TF.sel === f;
+      var fh = isBox(f) ? freeH(f, pg) * Hp : fs * 1.3; c.fillStyle = isSigF(f) ? 'rgba(124,58,237,.08)' : f.k === 'frei' ? 'rgba(1,34,101,.06)' : 'rgba(21,128,61,.10)'; c.fillRect(x - 2, y, w, fh);
+      c.setLineDash(isBox(f) ? [6, 4] : []); c.strokeStyle = sel ? '#c0262d' : (isSigF(f) ? 'rgba(124,58,237,.85)' : f.k === 'frei' ? 'rgba(1,34,101,.6)' : 'rgba(21,128,61,.8)'); c.lineWidth = sel ? 2.5 : 1.5; c.strokeRect(x - 2, y, w, fh); c.setLineDash([]);
       c.fillStyle = '#0b1f5c'; c.fillText(label, x + 1, y + fs * window.FELD_GRUNDLINIE);
-      if (sel && f.k === 'frei') { var hs = Math.round(Wp * 0.034); c.fillStyle = '#c0262d'; c.fillRect(x - 2 + w - hs, y + fh - hs, hs, hs); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 2 + w - hs * 0.7, y + fh - hs * 0.2); c.lineTo(x - 2 + w - hs * 0.2, y + fh - hs * 0.7); c.stroke(); }   /* Ecke rechts unten: Größe ziehen */
+      if (sel && isBox(f)) { var hs = Math.round(Wp * 0.034); c.fillStyle = '#c0262d'; c.fillRect(x - 2 + w - hs, y + fh - hs, hs, hs); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 2 + w - hs * 0.7, y + fh - hs * 0.2); c.lineTo(x - 2 + w - hs * 0.2, y + fh - hs * 0.7); c.stroke(); }   /* Ecke rechts unten: Größe ziehen */
     });
   }
   function tfRedraw() { TF.pages.forEach(tfDraw); tfProps(); }
@@ -392,7 +432,7 @@
     for (var k = TF.fields.length - 1; k >= 0; k--) {
       var fd = TF.fields[k]; if (fd.p !== pg.i) continue;
       if (fd.k === 'kasten') { var sx = (fd.s || 12) / pg.W, sy = (fd.s || 12) / pg.H; if (f.x >= fd.x - 0.015 && f.x <= fd.x + sx + 0.015 && f.y >= fd.y - 0.01 && f.y <= fd.y + sy + 0.01) return fd; continue; }
-      var hh = fd.k === 'frei' ? freeH(fd, pg) : (fd.s || 11) * 1.3 / pg.H, ww = fd.k === 'frei' ? (fd.w || 0.3) : Math.max(0.08, fieldShown(fd).length * (fd.s || 11) * 0.55 / pg.W);
+      var hh = isBox(fd) ? freeH(fd, pg) : (fd.s || 11) * 1.3 / pg.H, ww = isBox(fd) ? (fd.w || 0.3) : Math.max(0.08, fieldShown(fd).length * (fd.s || 11) * 0.55 / pg.W);
       if (f.x >= fd.x - 0.01 && f.x <= fd.x + ww && f.y >= fd.y - 0.005 && f.y <= fd.y + hh) return fd;
     }
     return null;
@@ -410,19 +450,19 @@
       var ti = h('input', 'form-control pe-in'); ti.type = 'text'; ti.value = f.txt || ''; ti.placeholder = f.k === 'fest' ? 'Text, der immer eingetragen wird' : 'Beschriftung, z. B. Präparat';
       ti.oninput = function () { f.txt = ti.value; TF.pages.forEach(tfDraw); }; box.appendChild(ti);
     }
-    var sm = btn('pe-tb', '−', 'Schrift kleiner', function () { f.s = Math.max(6, (f.s || 11) - 1); tfRedraw(); }), sz = h('span', 'pe-hint', (f.s || 11) + ' pt'), sp = btn('pe-tb', '+', 'Schrift größer', function () { f.s = Math.min(28, (f.s || 11) + 1); tfRedraw(); });
-    box.appendChild(sm); box.appendChild(sz); box.appendChild(sp);
-    if (f.k === 'frei') {
+    var sm = isSigF(f) ? null : btn('pe-tb', '−', 'Schrift kleiner', function () { f.s = Math.max(6, (f.s || 11) - 1); tfRedraw(); }), sz = h('span', 'pe-hint', (f.s || 11) + ' pt'), sp = btn('pe-tb', '+', 'Schrift größer', function () { f.s = Math.min(28, (f.s || 11) + 1); tfRedraw(); });
+    if (!isSigF(f)) { box.appendChild(sm); box.appendChild(sz); box.appendChild(sp); }
+    if (isBox(f)) {
       var wm = btn('pe-tb', '↔−', 'Feld schmaler', function () { f.w = Math.max(0.08, (f.w || 0.3) - 0.04); tfRedraw(); }), wp = btn('pe-tb', '↔+', 'Feld breiter', function () { f.w = Math.min(0.95, (f.w || 0.3) + 0.04); tfRedraw(); });
       box.appendChild(wm); box.appendChild(wp);
       var pgF = TF.pages.filter(function (q) { return q.i === f.p; })[0];
       if (pgF) {
         var one = (f.s || 11) * 1.35 / pgF.H, line = (f.s || 11) * 1.25 / pgF.H;
-        var setH = function (v) { if (v > one * 1.4) f.h = Math.min(1 - f.y, v); else delete f.h; TF.dirty = true; tfRedraw(); };
+        var setH = function (v) { if (isSigF(f)) f.h = Math.max(0.03, Math.min(1 - f.y, v)); else if (v > one * 1.4) f.h = Math.min(1 - f.y, v); else delete f.h; TF.dirty = true; tfRedraw(); };
         box.appendChild(btn('pe-tb', '↕−', 'Feld niedriger (eine Zeile weniger)', function () { setH((f.h || one) - line); }));
         box.appendChild(btn('pe-tb', '↕+', 'Feld höher (eine Zeile mehr)', function () { setH((f.h || one) + line); }));
       }
-      box.appendChild(h('span', 'pe-hint', 'Rotes Eck rechts unten ziehen = Größe. Beim Bearbeiten füllt der Text dieses Feld.'));
+      box.appendChild(h('span', 'pe-hint', isSigF(f) ? 'Rotes Eck rechts unten ziehen = Größe. Im Dokument öffnet das Antippen das Unterschriftenfenster; die Unterschrift wird in das Feld eingepasst.' : 'Rotes Eck rechts unten ziehen = Größe. Beim Bearbeiten füllt der Text dieses Feld.'));
     }
     var del = btn('pe-del', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>', 'Feld löschen', function () {
       TF.fields = TF.fields.filter(function (x) { return x !== f; }); TF.sel = null; TF.dirty = true; tfRedraw();
@@ -438,12 +478,12 @@
         ev.preventDefault(); TF.placing = false;
         var nf = { id: newId(), k: TF.kind, p: pg.i, x: f.x, y: f.y, s: TF.kind === 'kasten' ? 12 : 11 };
         if (nf.k === 'kasten') { nf.x = Math.max(0, f.x - 6 / pg.W); nf.y = Math.max(0, f.y - 6 / pg.H); }
-        if (nf.k === 'frei') nf.w = 0.3;
+        if (isBox(nf)) nf.w = 0.3; if (isSigF(nf)) nf.h = 0.07;
         if (nf.k === 'fest' || nf.k === 'frei') { var v = await kaPrompt(nf.k === 'fest' ? 'Fester Text:' : 'Beschriftung des freien Feldes (nur zur Orientierung, wird nicht gedruckt):', '', { ok: 'Übernehmen' }); if (v == null) { tfRedraw(); return; } nf.txt = String(v); }
         TF.fields.push(nf); TF.sel = nf; TF.dirty = true; tfRedraw(); return;
       }
       var se = TF.sel;
-      if (se && se.k === 'frei' && se.p === pg.i) {   /* Ecke rechts unten: Größe des freien Feldes ziehen */
+      if (se && isBox(se) && se.p === pg.i) {   /* Ecke rechts unten: Größe des freien Feldes ziehen */
         var cx = se.x + (se.w || 0.3) - 2 / pg.W, cy = se.y + freeH(se, pg), tx = 0.05, ty = 0.05 * pg.W / pg.H;
         if (Math.abs(f.x - cx) <= tx && Math.abs(f.y - cy) <= ty) { ev.preventDefault(); drag = { resize: true, moved: false }; try { ov.setPointerCapture(ev.pointerId); } catch (x) {} return; }
       }
@@ -456,7 +496,7 @@
       if (drag.resize) {
         var sf = TF.sel, one = (sf.s || 11) * 1.35 / pg.H;
         sf.w = Math.max(0.08, Math.min(1 - sf.x, f.x - sf.x + 2 / pg.W));
-        var nh = f.y - sf.y; if (nh > one * 1.4) sf.h = Math.min(1 - sf.y, nh); else delete sf.h;
+        var nh = f.y - sf.y; if (isSigF(sf)) sf.h = Math.max(0.03, Math.min(1 - sf.y, nh)); else if (nh > one * 1.4) sf.h = Math.min(1 - sf.y, nh); else delete sf.h;
         drag.moved = true; TF.dirty = true; tfDraw(pg); return;
       }
       TF.sel.x = Math.max(0, Math.min(0.98, f.x - drag.dx)); TF.sel.y = Math.max(0, Math.min(0.98, f.y - drag.dy)); drag.moved = true; TF.dirty = true; tfDraw(pg);
@@ -488,8 +528,11 @@
     cancel.onclick = async function () { if (TF.dirty && !await kaConfirm('Änderungen an den Feldern verwerfen?')) return; ui.close(); TF = null; };
     var save = h('button', 'btn btn-save btn-sm', 'Speichern'); save.type = 'button';
     save.onclick = function () {
-      t.fields = TF.fields.map(function (f) { var o = { id: f.id, k: f.k, p: f.p, x: Math.round(f.x * 10000) / 10000, y: Math.round(f.y * 10000) / 10000, s: f.s || 11 }; if (f.k === 'fest' || f.k === 'frei') o.txt = f.txt || ''; if (f.k === 'frei') { o.w = Math.round((f.w || 0.3) * 10000) / 10000; if (f.h) o.h = Math.round(f.h * 10000) / 10000; } if (f.k === 'kasten' && f.r) o.r = 1; return o; });
+      t.fields = TF.fields.map(function (f) { var o = { id: f.id, k: f.k, p: f.p, x: Math.round(f.x * 10000) / 10000, y: Math.round(f.y * 10000) / 10000, s: f.s || 11 }; if (f.k === 'fest' || f.k === 'frei') o.txt = f.txt || ''; if (isBox(f)) { o.w = Math.round((f.w || 0.3) * 10000) / 10000; if (f.h) o.h = Math.round(f.h * 10000) / 10000; } if (f.k === 'kasten' && f.r) o.r = 1; return o; });
       if (t.fields.length) t.fill = 1;
+      /* Unterschriftsfelder: die Vorlage verlangt dann eine Unterschrift, die im Editor in das Feld kommt (nicht an einer festen Stelle) */
+      if (t.fields.some(function (f) { return f.k === 'sig'; })) { t.sig = t.sig && t.sig.on ? t.sig : { on: true, page: 0, x: 0.55, y: 0.86, w: 0.3 }; t.sig.free = true; }
+      if (t.fields.some(function (f) { return f.k === 'sig2'; }) && t.sig && t.sig.on) t.sig2 = { on: true, free: true };
       persist(); try { renderTemplates(); } catch (x) {} var cb = document.getElementById('tp-fill'); if (cb && t.fill) cb.checked = true;
       try { if (typeof tpFieldsInfo === 'function') tpFieldsInfo(); } catch (x) {}
       ui.close(); TF = null; alert('Felder gespeichert.');

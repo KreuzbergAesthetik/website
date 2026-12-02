@@ -46,6 +46,20 @@ try {
     const tippe = async (fx, fy, v) => { const r = ov.getBoundingClientRect(); ov.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * fx, clientY: r.top + r.height * fy, pointerId: 3, bubbles: true, pointerType: 'mouse' })); await wait(150); const ta = document.querySelector('.ka-dlg textarea'); ta.value = v; [...document.querySelectorAll('.ka-dlg .btn-save')][0].click(); await wait(120); };
     [...document.querySelectorAll('.pe-tools [data-tool]')].find(b => b.dataset.tool === 'text').click();
     const wort = n => Array.from({ length: n }, (_, i) => 'Wort' + i).join(' ');
+    // 0) Blättern-Modus (Standard): freies Feld antippen öffnet das Textfenster, eingetragenen Text antippen ändert ihn, ein Stiftstrich öffnet nichts
+    const klick = (fx, fy, typ) => { const r = ov.getBoundingClientRect(), o = { clientX: r.left + r.width * fx, clientY: r.top + r.height * fy, pointerId: 7, bubbles: true, pointerType: typ || 'touch' }; ov.dispatchEvent(new PointerEvent('pointerdown', o)); ov.dispatchEvent(new PointerEvent('pointerup', o)); ov.dispatchEvent(new PointerEvent('click', o)); };
+    const dlg = () => document.querySelector('.ka-dlg textarea');
+    [...document.querySelectorAll('.pe-tools [data-tool]')].find(b => b.dataset.tool === 'hand').click(); await wait(50);
+    out.standardBlaettern = E.tool === 'hand';
+    klick(0.5, 0.9); await wait(150); out.leereStelleNichts = !dlg();
+    klick(f.x + 0.05, f.y + 0.02); await wait(200); out.feldOeffnetFenster = !!dlg();
+    if (dlg()) { dlg().value = 'Antippen im Blättern-Modus'; [...document.querySelectorAll('.ka-dlg .btn-save')][0].click(); await wait(150); }
+    out.feldGefuellt = E.items.length === 1 && E.items[0].fid === f.id && E.items[0].txt === 'Antippen im Blättern-Modus';
+    klick(f.x + 0.05, f.y + 0.02); await wait(200); out.textAntippenAendert = !!dlg() && dlg().value === 'Antippen im Blättern-Modus';
+    if (dlg()) { dlg().value = 'Geändert'; [...document.querySelectorAll('.ka-dlg .btn-save')][0].click(); await wait(150); }
+    out.textGeaendert = E.items.length === 1 && E.items[0].txt === 'Geändert';
+    klick(g.x + 0.02, g.y + 0.01, 'pen'); await wait(150); out.stiftOeffnetNichts = !dlg();
+    E.items.length = 0; [...document.querySelectorAll('.pe-tools [data-tool]')].find(b => b.dataset.tool === 'text').click();
     // 1) mittel langer Text im grossen Feld: passt (evtl. mit kleinerer Schrift), keine Anlage
     await tippe(f.x + 0.02, f.y + 0.01, wort(40));
     const a = E.items[0]; out.passt = a.t === 'text' && a.fid === f.id && !a.ov && a.s * W <= (f.s || 11) + 0.01 && a.bw < f.w;

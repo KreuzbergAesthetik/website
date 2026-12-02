@@ -1,0 +1,14 @@
+/* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
+.a-info-tog { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  .a-info-tog { display:flex; align-items:center; justify-content:space-between; width:100%; margin:0; padding:6px 8px 8px; border:0; background:none; color:#475569; font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+  .a-info-tog svg { transition:transform .15s; } .a-side.zu .a-info-tog svg { transform:rotate(-90deg); } .a-side.zu .a-info-tog { padding-bottom:6px; }
+  .a-side.zu #a-head { display:none; }
+}
+.tb-grp { margin:0 0 8px; border:1px solid #dbe3f0; border-radius:12px; background:#f6f8fd; overflow:hidden; }
+.tb-grp-h { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; font-size:13px; font-weight:700; color:#0f172a; cursor:pointer; list-style:none; } .tb-grp-h::-webkit-details-marker { display:none; }
+.tb-grp-h::after { content:'⌄'; font-size:17px; color:#64748b; transform:rotate(-90deg); margin-left:8px; } .tb-grp[open] > .tb-grp-h::after { transform:none; }
+.tb-grp-n { margin-left:auto; font-size:12px; font-weight:600; color:#64748b; }
+.tb-grp[open] > .tb-grp-h { border-bottom:1px solid #dbe3f0; }
+#cu-tag { position:fixed; left:8px; bottom:8px; z-index:9000; background:#b91c1c; color:#fff; font:700 11px/1 sans-serif; letter-spacing:.04em; padding:6px 10px; border-radius:999px; pointer-events:none; opacity:.92; }
+@media (max-width:699px) and (orientation:portrait) { #cu-tag { bottom:calc(72px + env(safe-area-inset-bottom)); } }

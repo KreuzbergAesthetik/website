@@ -9,10 +9,10 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `d103152e30b988d7…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `8c5ea5788099ef15…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
-- `css/`: Gestaltung, nach Themen (31 Teile)
-- `js/`: Programmlogik, nach Funktionsbereichen (35 Teile)
+- `css/`: Gestaltung, nach Themen (32 Teile)
+- `js/`: Programmlogik, nach Funktionsbereichen (36 Teile)
 - `html/`: Oberfläche, nach Seiten und Fenstern (66 Teile)
 
 Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, Rückfragen, Passkey), `docs.js` (Dokumente, Vorlagen),
@@ -55,101 +55,103 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `css/0320-pdf-editor-und-vorlagenfelder-pdfedit.css` | PDF-Editor und Vorlagenfelder (pdfedit | 1464 | 24 |
 | `css/0330-bildvergleich-vergleich.css` | Bildvergleich (vergleich | 1488 | 180 |
 | `css/0340-zeitleiste-der-akte.css` | Zeitleiste der Akte | 1668 | 30 |
-| `css/0350-kopfzeile-im-querformat-wie-die-fusszeile.css` | Kopfzeile im Querformat wie die Fußzeile | 1698 | 33 |
-| `html/0360-oberflaeche-rahmen.html` | oberflaeche-rahmen | 1731 | 7 |
-| `js/0370-sperre-sofort-aktivieren.js` | sperre-sofort-aktivieren | 1738 | 0 |
-| `html/0380-oberflaeche-body-applock.html` | oberflaeche-body-applock | 1738 | 13 |
-| `js/0390-speicher-mit-verpflichtender-verschluesselung.js` | Speicher mit verpflichtender Verschlüsselung  | 1751 | 339 |
-| `html/0400-oberflaeche-header-btn-kalender.html` | oberflaeche-header-btn-kalender | 2090 | 17 |
-| `html/0410-handy-hochkant-hauptnavigation-unten-daumenreich.html` | Handy hochkant: Hauptnavigation unten (Daumenreichweite); Tablet und Querformat behalten die Reiter oben | 2107 | 28 |
-| `html/0420-seite-start.html` | seite START | 2135 | 47 |
-| `html/0430-seite-patienten.html` | seite PATIENTEN | 2182 | 28 |
-| `html/0440-seite-rechnungen.html` | seite RECHNUNGEN | 2210 | 30 |
-| `html/0450-seite-leistungen.html` | seite LEISTUNGEN | 2240 | 29 |
-| `html/0460-seite-dokumente.html` | seite DOKUMENTE | 2269 | 19 |
-| `html/0470-seite-zahlungen.html` | seite ZAHLUNGEN | 2288 | 22 |
-| `html/0480-seite-praxisdaten.html` | seite PRAXISDATEN | 2310 | 47 |
-| `html/0490-seite-nachrichtenvorlagen.html` | seite NACHRICHTENVORLAGEN | 2357 | 15 |
-| `html/0500-seite-webformulare.html` | seite WEBFORMULARE | 2372 | 18 |
-| `html/0510-seite-handy-verbindung-test.html` | seite HANDY-VERBINDUNG (Test) | 2390 | 9 |
-| `html/0520-seite-sicherung.html` | seite SICHERUNG | 2399 | 19 |
-| `html/0530-seite-geraete-abgleich.html` | seite GERÄTE-ABGLEICH | 2418 | 64 |
-| `html/0540-seite-textbausteine.html` | seite TEXTBAUSTEINE | 2482 | 9 |
-| `html/0550-seite-todos.html` | seite TODOS | 2491 | 16 |
-| `html/0560-seite-statistik.html` | seite STATISTIK | 2507 | 34 |
-| `html/0570-seite-lager.html` | seite LAGER | 2541 | 20 |
-| `html/0580-fenster-neuer-patient.html` | fenster NEUER PATIENT | 2561 | 25 |
-| `html/0590-fenster-neuer-termin.html` | fenster NEUER TERMIN | 2586 | 43 |
-| `html/0600-fenster-patientenakte.html` | fenster PATIENTENAKTE | 2629 | 73 |
-| `html/0610-schwebender-aktionsknopf-der-akte-eigene-ebene-v.html` | Schwebender Aktionsknopf der Akte (eigene Ebene, verschiebt das Layout nicht) | 2702 | 10 |
-| `html/0620-fenster-termin-ansehen.html` | fenster TERMIN ANSEHEN | 2712 | 7 |
-| `html/0630-fenster-rechnungen-importieren.html` | fenster RECHNUNGEN IMPORTIEREN | 2719 | 17 |
-| `html/0640-fenster-dokumentation-zu-termin.html` | fenster DOKUMENTATION ZU TERMIN | 2736 | 10 |
-| `html/0650-fenster-rezept.html` | fenster REZEPT | 2746 | 23 |
-| `html/0660-fenster-rechnung-erstellen.html` | fenster RECHNUNG ERSTELLEN | 2769 | 54 |
-| `html/0670-fenster-leistungskategorie.html` | fenster LEISTUNGSKATEGORIE | 2823 | 27 |
-| `html/0680-fenster-leistung.html` | fenster LEISTUNG | 2850 | 31 |
-| `html/0690-fenster-altsystem-import.html` | fenster ALTSYSTEM-IMPORT | 2881 | 20 |
-| `html/0700-fenster-unterschrift.html` | fenster UNTERSCHRIFT | 2901 | 15 |
-| `html/0710-fenster-ausgabe.html` | fenster AUSGABE | 2916 | 18 |
-| `html/0720-fenster-nachrichtenvorlage.html` | fenster NACHRICHTENVORLAGE | 2934 | 37 |
-| `html/0730-fenster-platzhalter.html` | fenster PLATZHALTER | 2971 | 15 |
-| `html/0740-fenster-anrede.html` | fenster ANREDE | 2986 | 16 |
-| `html/0750-fenster-textbaustein.html` | fenster TEXTBAUSTEIN | 3002 | 14 |
-| `html/0760-fenster-vorlage.html` | fenster VORLAGE | 3016 | 52 |
-| `html/0770-fenster-rechnungen-pruefen.html` | fenster RECHNUNGEN PRÜFEN | 3068 | 9 |
-| `html/0780-fenster-rechnung-ansehen.html` | fenster RECHNUNG ANSEHEN | 3077 | 18 |
-| `html/0790-fenster-zahlung.html` | fenster ZAHLUNG | 3095 | 15 |
-| `html/0800-fenster-sicherung.html` | fenster SICHERUNG | 3110 | 15 |
-| `html/0810-fenster-fortschritt.html` | fenster FORTSCHRITT | 3125 | 11 |
-| `html/0820-fenster-sicherung-entschluesseln.html` | fenster SICHERUNG ENTSCHLÜSSELN | 3136 | 10 |
-| `html/0830-fenster-dokumentation.html` | fenster DOKUMENTATION | 3146 | 12 |
-| `html/0840-fenster-todo.html` | fenster TODO | 3158 | 19 |
-| `html/0850-fenster-webformular-texte.html` | fenster WEBFORMULAR-TEXTE | 3177 | 14 |
-| `html/0860-fenster-webformular-felder.html` | fenster WEBFORMULAR-FELDER | 3191 | 12 |
-| `html/0870-fenster-webformular-visuell-bearbeiten.html` | fenster WEBFORMULAR VISUELL BEARBEITEN | 3203 | 12 |
-| `html/0880-fenster-produkt.html` | fenster PRODUKT | 3215 | 48 |
-| `html/0890-fenster-ausbuchen.html` | fenster AUSBUCHEN | 3263 | 13 |
-| `html/0900-fenster-wareneingang.html` | fenster WARENEINGANG | 3276 | 20 |
-| `html/0910-fenster-produkt-verwenden.html` | fenster PRODUKT VERWENDEN | 3296 | 16 |
-| `html/0920-fenster-akten-zusammenlegen.html` | fenster AKTEN ZUSAMMENLEGEN | 3312 | 12 |
-| `html/0930-fenster-datum-und-uhrzeit.html` | fenster DATUM UND UHRZEIT | 3324 | 9 |
-| `html/0940-fenster-produktbuchung-bearbeiten.html` | fenster PRODUKTBUCHUNG BEARBEITEN | 3333 | 19 |
-| `html/0950-fenster-e-mail.html` | fenster E-MAIL | 3352 | 14 |
-| `html/0960-fenster-bild-gross.html` | fenster BILD GROSS | 3366 | 13 |
-| `html/0970-fenster-zuordnen.html` | fenster ZUORDNEN | 3379 | 10 |
-| `js/0980-app-grundlagen-und-navigation.js` | app-grundlagen-und-navigation | 3389 | 253 |
-| `js/0990-hinweise-an-patienten.js` | Hinweise an Patienten | 3642 | 358 |
-| `js/1000-globale-suche-im-kopfbereich.js` | Globale Suche im Kopfbereich | 4000 | 167 |
-| `js/1010-kalender.js` | Kalender | 4167 | 301 |
-| `js/1020-startseite.js` | Startseite | 4468 | 282 |
-| `js/1030-patienten-termine-doku.js` | Patienten, Termine, Doku | 4750 | 84 |
-| `js/1040-dateispeicher.js` | Dateispeicher  | 4834 | 60 |
-| `js/1050-rechnungen.js` | Rechnungen | 4894 | 54 |
-| `js/1060-leistungskategorien.js` | Leistungskategorien  | 4948 | 145 |
-| `js/1070-goae.js` | GOÄ | 5093 | 832 |
-| `js/1080-alle-tabellen.js` | Alle Tabellen | 5925 | 239 |
-| `js/1090-pdf-erzeugung.js` | PDF-Erzeugung  | 6164 | 48 |
-| `js/1100-qr-code-erzeugung.js` | QR-Code-Erzeugung  | 6212 | 280 |
-| `js/1110-briefumschlag-c6.js` | Briefumschlag C6  | 6492 | 545 |
-| `js/1120-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7037 | 729 |
-| `js/1130-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 7766 | 263 |
-| `js/1140-statistik.js` | Statistik | 8029 | 74 |
-| `js/1150-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8103 | 108 |
-| `js/1160-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8211 | 305 |
-| `js/1170-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8516 | 340 |
-| `js/1180-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 8856 | 240 |
-| `js/1190-medien.js` | Medien | 9096 | 473 |
-| `js/1200-webformulare.js` | Webformulare | 9569 | 278 |
-| `js/1210-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 9847 | 198 |
-| `js/1220-produktlager.js` | Produktlager | 10045 | 549 |
-| `js/1230-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10594 | 242 |
-| `js/1240-sicherung.js` | Sicherung  | 10836 | 219 |
-| `js/1250-sicherung-als-zip.js` | Sicherung als ZIP | 11055 | 319 |
-| `js/1260-geraete-abgleich.js` | Geräte-Abgleich | 11374 | 256 |
-| `js/1270-eingangskorb.js` | Eingangskorb | 11630 | 140 |
-| `html/1280-oberflaeche-rahmen.html` | oberflaeche-rahmen | 11770 | 1 |
-| `js/1290-app-start.js` | app-start | 11771 | 0 |
-| `html/1300-oberflaeche-bk-bar.html` | oberflaeche-bk-bar | 11771 | 8 |
-| `js/1310-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 11779 | 12 |
-| `html/1320-dokument-ende.html` | dokument-ende | 11791 | 2 |
+| `css/0350-kopfzeile-im-querformat-wie-die-fusszeile.css` | Kopfzeile im Querformat wie die Fußzeile | 1698 | 26 |
+| `css/0360-handy-hochkant.css` | Handy hochkant | 1724 | 14 |
+| `html/0370-oberflaeche-rahmen.html` | oberflaeche-rahmen | 1738 | 7 |
+| `js/0380-sperre-sofort-aktivieren.js` | sperre-sofort-aktivieren | 1745 | 0 |
+| `html/0390-oberflaeche-body-applock.html` | oberflaeche-body-applock | 1745 | 13 |
+| `js/0400-speicher-mit-verpflichtender-verschluesselung.js` | Speicher mit verpflichtender Verschlüsselung  | 1758 | 339 |
+| `html/0410-oberflaeche-header-btn-kalender.html` | oberflaeche-header-btn-kalender | 2097 | 17 |
+| `html/0420-handy-hochkant-hauptnavigation-unten-daumenreich.html` | Handy hochkant: Hauptnavigation unten (Daumenreichweite); Tablet und Querformat behalten die Reiter oben | 2114 | 28 |
+| `html/0430-seite-start.html` | seite START | 2142 | 47 |
+| `html/0440-seite-patienten.html` | seite PATIENTEN | 2189 | 28 |
+| `html/0450-seite-rechnungen.html` | seite RECHNUNGEN | 2217 | 30 |
+| `html/0460-seite-leistungen.html` | seite LEISTUNGEN | 2247 | 29 |
+| `html/0470-seite-dokumente.html` | seite DOKUMENTE | 2276 | 19 |
+| `html/0480-seite-zahlungen.html` | seite ZAHLUNGEN | 2295 | 22 |
+| `html/0490-seite-praxisdaten.html` | seite PRAXISDATEN | 2317 | 47 |
+| `html/0500-seite-nachrichtenvorlagen.html` | seite NACHRICHTENVORLAGEN | 2364 | 15 |
+| `html/0510-seite-webformulare.html` | seite WEBFORMULARE | 2379 | 18 |
+| `html/0520-seite-handy-verbindung-test.html` | seite HANDY-VERBINDUNG (Test) | 2397 | 9 |
+| `html/0530-seite-sicherung.html` | seite SICHERUNG | 2406 | 19 |
+| `html/0540-seite-geraete-abgleich.html` | seite GERÄTE-ABGLEICH | 2425 | 64 |
+| `html/0550-seite-textbausteine.html` | seite TEXTBAUSTEINE | 2489 | 9 |
+| `html/0560-seite-todos.html` | seite TODOS | 2498 | 16 |
+| `html/0570-seite-statistik.html` | seite STATISTIK | 2514 | 34 |
+| `html/0580-seite-lager.html` | seite LAGER | 2548 | 20 |
+| `html/0590-fenster-neuer-patient.html` | fenster NEUER PATIENT | 2568 | 25 |
+| `html/0600-fenster-neuer-termin.html` | fenster NEUER TERMIN | 2593 | 43 |
+| `html/0610-fenster-patientenakte.html` | fenster PATIENTENAKTE | 2636 | 73 |
+| `html/0620-schwebender-aktionsknopf-der-akte-eigene-ebene-v.html` | Schwebender Aktionsknopf der Akte (eigene Ebene, verschiebt das Layout nicht) | 2709 | 10 |
+| `html/0630-fenster-termin-ansehen.html` | fenster TERMIN ANSEHEN | 2719 | 7 |
+| `html/0640-fenster-rechnungen-importieren.html` | fenster RECHNUNGEN IMPORTIEREN | 2726 | 17 |
+| `html/0650-fenster-dokumentation-zu-termin.html` | fenster DOKUMENTATION ZU TERMIN | 2743 | 10 |
+| `html/0660-fenster-rezept.html` | fenster REZEPT | 2753 | 23 |
+| `html/0670-fenster-rechnung-erstellen.html` | fenster RECHNUNG ERSTELLEN | 2776 | 54 |
+| `html/0680-fenster-leistungskategorie.html` | fenster LEISTUNGSKATEGORIE | 2830 | 27 |
+| `html/0690-fenster-leistung.html` | fenster LEISTUNG | 2857 | 31 |
+| `html/0700-fenster-altsystem-import.html` | fenster ALTSYSTEM-IMPORT | 2888 | 20 |
+| `html/0710-fenster-unterschrift.html` | fenster UNTERSCHRIFT | 2908 | 15 |
+| `html/0720-fenster-ausgabe.html` | fenster AUSGABE | 2923 | 18 |
+| `html/0730-fenster-nachrichtenvorlage.html` | fenster NACHRICHTENVORLAGE | 2941 | 37 |
+| `html/0740-fenster-platzhalter.html` | fenster PLATZHALTER | 2978 | 15 |
+| `html/0750-fenster-anrede.html` | fenster ANREDE | 2993 | 16 |
+| `html/0760-fenster-textbaustein.html` | fenster TEXTBAUSTEIN | 3009 | 15 |
+| `html/0770-fenster-vorlage.html` | fenster VORLAGE | 3024 | 52 |
+| `html/0780-fenster-rechnungen-pruefen.html` | fenster RECHNUNGEN PRÜFEN | 3076 | 9 |
+| `html/0790-fenster-rechnung-ansehen.html` | fenster RECHNUNG ANSEHEN | 3085 | 18 |
+| `html/0800-fenster-zahlung.html` | fenster ZAHLUNG | 3103 | 15 |
+| `html/0810-fenster-sicherung.html` | fenster SICHERUNG | 3118 | 15 |
+| `html/0820-fenster-fortschritt.html` | fenster FORTSCHRITT | 3133 | 11 |
+| `html/0830-fenster-sicherung-entschluesseln.html` | fenster SICHERUNG ENTSCHLÜSSELN | 3144 | 10 |
+| `html/0840-fenster-dokumentation.html` | fenster DOKUMENTATION | 3154 | 12 |
+| `html/0850-fenster-todo.html` | fenster TODO | 3166 | 19 |
+| `html/0860-fenster-webformular-texte.html` | fenster WEBFORMULAR-TEXTE | 3185 | 14 |
+| `html/0870-fenster-webformular-felder.html` | fenster WEBFORMULAR-FELDER | 3199 | 12 |
+| `html/0880-fenster-webformular-visuell-bearbeiten.html` | fenster WEBFORMULAR VISUELL BEARBEITEN | 3211 | 12 |
+| `html/0890-fenster-produkt.html` | fenster PRODUKT | 3223 | 48 |
+| `html/0900-fenster-ausbuchen.html` | fenster AUSBUCHEN | 3271 | 13 |
+| `html/0910-fenster-wareneingang.html` | fenster WARENEINGANG | 3284 | 20 |
+| `html/0920-fenster-produkt-verwenden.html` | fenster PRODUKT VERWENDEN | 3304 | 16 |
+| `html/0930-fenster-akten-zusammenlegen.html` | fenster AKTEN ZUSAMMENLEGEN | 3320 | 12 |
+| `html/0940-fenster-datum-und-uhrzeit.html` | fenster DATUM UND UHRZEIT | 3332 | 9 |
+| `html/0950-fenster-produktbuchung-bearbeiten.html` | fenster PRODUKTBUCHUNG BEARBEITEN | 3341 | 19 |
+| `html/0960-fenster-e-mail.html` | fenster E-MAIL | 3360 | 14 |
+| `html/0970-fenster-bild-gross.html` | fenster BILD GROSS | 3374 | 13 |
+| `html/0980-fenster-zuordnen.html` | fenster ZUORDNEN | 3387 | 10 |
+| `js/0990-app-grundlagen-und-navigation.js` | app-grundlagen-und-navigation | 3397 | 253 |
+| `js/1000-hinweise-an-patienten.js` | Hinweise an Patienten | 3650 | 358 |
+| `js/1010-globale-suche-im-kopfbereich.js` | Globale Suche im Kopfbereich | 4008 | 167 |
+| `js/1020-kalender.js` | Kalender | 4175 | 301 |
+| `js/1030-startseite.js` | Startseite | 4476 | 282 |
+| `js/1040-patienten-termine-doku.js` | Patienten, Termine, Doku | 4758 | 84 |
+| `js/1050-dateispeicher.js` | Dateispeicher  | 4842 | 60 |
+| `js/1060-rechnungen.js` | Rechnungen | 4902 | 54 |
+| `js/1070-leistungskategorien.js` | Leistungskategorien  | 4956 | 145 |
+| `js/1080-goae.js` | GOÄ | 5101 | 832 |
+| `js/1090-alle-tabellen.js` | Alle Tabellen | 5933 | 160 |
+| `js/1100-aufraeum-version.js` | AUFRÄUM-VERSION  | 6093 | 120 |
+| `js/1110-pdf-erzeugung.js` | PDF-Erzeugung  | 6213 | 48 |
+| `js/1120-qr-code-erzeugung.js` | QR-Code-Erzeugung  | 6261 | 280 |
+| `js/1130-briefumschlag-c6.js` | Briefumschlag C6  | 6541 | 545 |
+| `js/1140-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7086 | 730 |
+| `js/1150-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 7816 | 269 |
+| `js/1160-statistik.js` | Statistik | 8085 | 74 |
+| `js/1170-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8159 | 108 |
+| `js/1180-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8267 | 359 |
+| `js/1190-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8626 | 340 |
+| `js/1200-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 8966 | 240 |
+| `js/1210-medien.js` | Medien | 9206 | 474 |
+| `js/1220-webformulare.js` | Webformulare | 9680 | 278 |
+| `js/1230-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 9958 | 198 |
+| `js/1240-produktlager.js` | Produktlager | 10156 | 549 |
+| `js/1250-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10705 | 242 |
+| `js/1260-sicherung.js` | Sicherung  | 10947 | 219 |
+| `js/1270-sicherung-als-zip.js` | Sicherung als ZIP | 11166 | 319 |
+| `js/1280-geraete-abgleich.js` | Geräte-Abgleich | 11485 | 256 |
+| `js/1290-eingangskorb.js` | Eingangskorb | 11741 | 140 |
+| `html/1300-oberflaeche-rahmen.html` | oberflaeche-rahmen | 11881 | 1 |
+| `js/1310-app-start.js` | app-start | 11882 | 0 |
+| `html/1320-oberflaeche-bk-bar.html` | oberflaeche-bk-bar | 11882 | 8 |
+| `js/1330-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 11890 | 12 |
+| `html/1340-dokument-ende.html` | dokument-ende | 11902 | 2 |
