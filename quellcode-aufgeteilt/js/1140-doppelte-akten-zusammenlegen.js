@@ -362,8 +362,14 @@ function tlRow(it) {
   if (it.t === 'termin') {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
-    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin im Kalender öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); showInCal(e); }; }
-    sh.body.appendChild(dokSummary(e));
+    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
+    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; sh.body.appendChild(dsm);
+    /* Ein Termin öffnet beim Antippen immer die Termin-Übersicht (nicht die Dokumentation, nicht den Kalender); ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    sh.row.addEventListener('click', function (ev) {
+      if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
+      if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;
+      openTerminView(e.id);
+    });
     sh.body.appendChild(attachBlock(curP, 'e' + e.id));
     tlPlus(sh, [['Termin bearbeiten', function () { editTermin(e.id, true); }]]
       .concat([['Produkt verwenden', function () { openVb(e.id); }], ['E-Mail senden', function () { openMail(); }]], attItems('e' + e.id), attMove('e' + e.id)),
@@ -476,7 +482,7 @@ function tlChipFit() {
   sl.classList.add('lbl'); if (sl.scrollWidth > sl.clientWidth + 1) sl.classList.remove('lbl');
 }
 window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
-try { new ResizeObserver(function () { tlChipFit(); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
+try { new ResizeObserver(function () { requestAnimationFrame(tlChipFit); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
 var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
 var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
@@ -547,6 +553,7 @@ function renderVerlauf() {
     if (always) row.classList.add('open');
     row.addEventListener('click', function (ev) {
       if (window.matchMedia('(any-hover:hover)').matches || !row.querySelector('.tl-quick')) return;
+      if (it.t === 'termin' && !ev.target.closest('.tl-date')) return;   /* Termin: Antippen öffnet die Übersicht */
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-docp, img')) return;
       var on = !row.classList.contains('quick-on'); [].forEach.call(document.querySelectorAll('.tl-item.quick-on'), function (x) { x.classList.remove('quick-on'); }); if (on) row.classList.add('quick-on');
     });

@@ -62,8 +62,8 @@ function attachBlock(p, key) {
   var box = mk('div'); box.style.marginTop = '8px';
   if (imgs.length || docs.length) {
     var at = mk('div', 'tl-att'), alle = imgs.concat(docs), tx = mk('span'); tx.innerHTML = tvSvg('clip') + alle.length + (alle.length === 1 ? ' Anhang' : ' Anhänge'); at.appendChild(tx);
-    /* Bearbeiten-Knopf für alle Anhänge dieses Eintrags */
-    var ab = mk('button', 'md-edit'); ab.type = 'button'; ab.title = 'Anhänge bearbeiten'; ab.setAttribute('aria-label', ab.title); ab.innerHTML = tvSvg('pen');
+    /* Menü für alle Anhänge dieses Eintrags */
+    var ab = mk('button', 'md-dots', '⋯'); ab.type = 'button'; ab.title = 'Weitere Aktionen zu den Anhängen (hinzufügen, zuordnen, Datum ändern)'; ab.setAttribute('aria-label', ab.title);
     ab.onclick = function (ev) { tlMenu(ev, attItems(key).concat([['Alle einem anderen Eintrag zuordnen …', function () { openZu(p, alle); }], ['Datum aller Anhänge ändern', function () { editGroupDate(alle); }]])); };
     at.appendChild(ab); box.appendChild(at);
   }
