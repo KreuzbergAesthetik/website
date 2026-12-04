@@ -26,7 +26,10 @@ try {
     out.farben = rows[0].classList.contains('md-wait') && rows[1].classList.contains('md-ok') && !rows[2].classList.contains('md-wait') && !rows[2].classList.contains('md-ok');
     const col = i => getComputedStyle(rows[i].querySelector('.md-tr-m')).borderLeftColor;
     out.strichfarben = col(0) === 'rgb(245, 158, 11)' && col(1) === 'rgb(34, 197, 94)' && col(2) === 'rgb(148, 163, 184)';
-    out.datumLinks = rows.every(x => /\d\d\.\d\d\.\d\d/.test(x.querySelector('.md-tr-d').textContent));
+    out.tagesKoepfe = document.querySelectorAll('#md-list .md-dh').length === 3 && [...document.querySelectorAll('#md-list .md-dh-t')].every(x => /^[A-Z]{2}, \d\d\.\d\d\.\d\d$/.test(x.textContent));
+    out.zeitSymbol = rows.every(x => /^\d\d:\d\d$/.test(x.querySelector('.md-tr-t').textContent) && !!x.querySelector('.md-tr-d svg'));
+    out.keinGruenesTermin = !document.querySelector('#md-list .md-zu');
+    const sx = e => Math.round(e.getBoundingClientRect().left * 4); out.stricheGerade = new Set([...document.querySelectorAll('#md-list .md-dh-s, #md-list .md-tr-m')].map(sx)).size === 1;
     out.vorschauRechts = rows.every(x => x.lastElementChild.classList.contains('md-tr-th'));
     out.keinStatusText = rows.every(x => getComputedStyle(x.querySelector('.md-nm')).display !== 'none') && rows.every(x => { const s = x.querySelector('.md-stx'); return !s || getComputedStyle(s).display === 'none'; });
     out.aktionen = rows[0].querySelectorAll('.md-l2 button').length >= 3;

@@ -218,8 +218,8 @@ function medDocRow(p, dd, tab) {
 function medDocTab(p, dd, r, ic0, col, l2, dots) {
   var d = new Date(tsOf(dd)), st = /md-ok/.test(r.className) ? ' md-ok' : /md-wait/.test(r.className) ? ' md-wait' : '';
   var tr = mk('div', 'md-tr' + st), dc = mk('div', 'md-tr-d');
-  dc.appendChild(mk('b', '', WD[(d.getDay() + 6) % 7].toUpperCase() + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2)));
-  dc.appendChild(mk('span', '', pad(d.getHours()) + ':' + pad(d.getMinutes())));
+  dc.appendChild(mk('span', 'md-tr-t', pad(d.getHours()) + ':' + pad(d.getMinutes()))); dc.insertAdjacentHTML('beforeend', tvSvg('form').replace('<svg ', '<svg class="md-tr-i" aria-hidden="true" '));
+  var zt = dd.zu && validZu(p)[dd.zu] ? zuLabel(p, dd.zu) : ''; if (zt) col.insertBefore(mk('div', 'md-tr-zu', zt), col.firstChild);
   var mb = mk('button', 'md-edit'); mb.type = 'button'; mb.title = 'Senden (E-Mail, Teilen)'; mb.setAttribute('aria-label', mb.title); mb.innerHTML = tvSvg('mail');
   mb.onclick = function (ev) { ev.stopPropagation(); sendDokument(p, dd); };
   l2.insertBefore(mb, dots);
@@ -263,6 +263,23 @@ function renderMedien() {
   var vids = medFilter === 'bild' ? (curP.videos || []).filter(function (v) { return recordVisible(v) && (!q || String(v.name || '').toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return tsOf(b) - tsOf(a); }) : [];
   if (vids.length) box.appendChild(medVideos(curP, vids));
   if (!items.length) { if (!vids.length) box.appendChild(mk('div', 'hm-empty', (q || medKat.length) ? 'Keine Datei gefunden' : medFilter === 'bild' ? 'Noch keine Fotos' : 'Noch keine Dateien')); return; }
+  if (medFilter === 'dok') {
+    var rows = []; items.forEach(function (it) { it.g.list.forEach(function (dd) { rows.push(dd); }); });
+    rows.sort(function (x, y) { return tsOf(y) - tsOf(x); });
+    var shown = rows.slice(0, medLimit), dayEl = null, dayKey = '', dayN = 0;
+    shown.forEach(function (dd) {
+      var dk = iso(new Date(tsOf(dd))), dt = new Date(tsOf(dd)), tr = medDocRow(curP, dd, true);
+      if (dk !== dayKey) {
+        dayKey = dk; dayEl = mk('div', 'md-dg' + (dayN++ % 2 ? ' md-dg2' : '')); box.appendChild(dayEl);
+        var hd = mk('div', 'md-dh'), ht = mk('div', 'md-dh-t', WD[(dt.getDay() + 6) % 7].toUpperCase() + ', ' + pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + String(dt.getFullYear()).slice(2)), hs = mk('div', 'md-dh-s');
+        hd.appendChild(ht); hd.appendChild(hs); dayEl.appendChild(hd);
+        hs.style.borderLeftColor = /md-ok/.test(tr.className) ? '#22c55e' : /md-wait/.test(tr.className) ? '#f59e0b' : '#94a3b8';
+      }
+      dayEl.appendChild(tr);
+    });
+    if (rows.length > medLimit) { var mb2 = mk('button', 'btn btn-secondary', 'Mehr anzeigen (' + (rows.length - medLimit) + ')'); mb2.type = 'button'; mb2.onclick = function () { medLimit += 30; renderMedien(); }; box.appendChild(mb2); }
+    return;
+  }
   items.slice(0, medLimit).forEach(function (it) {
     var g = it.g, d = new Date(it.k);
     var c = mk('div', 'md-item'), zl = g.zu ? mk('div', 'md-zu', zuLabel(g.p, g.zu)) : null;
