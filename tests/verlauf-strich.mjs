@@ -25,13 +25,16 @@ try {
     const rects = [...rows].map(b => { const x = b.getBoundingClientRect(); return { l: x.left, t: x.top, b: x.bottom, c: getComputedStyle(b).borderLeftColor }; });
     const rahmen = [...document.querySelectorAll('.tl-day .tl-item.tl-termin, .tl-day .tl-item.tl-doku')].map(it => { const i = it.getBoundingClientRect(), b = it.querySelector('.tl-body').getBoundingClientRect(); return { dt: Math.abs(i.top - b.top), db: Math.abs(i.bottom - b.bottom) }; });
     const trenner = [...document.querySelectorAll('.tl-day .tl-item.tl-termin + .tl-item, .tl-day .tl-item.tl-doku + .tl-item')].filter(e => getComputedStyle(e, '::before').display !== 'none').length;
-    return { n: rects.length, rects, trenner, rahmen };
+    const ganz = [...document.querySelectorAll('.tl-day .tl-item')].map(it => { const c = getComputedStyle(it), b = getComputedStyle(it.querySelector('.tl-body')); return { v: [c.marginLeft, c.borderLeftWidth, c.paddingLeft, b.borderLeftWidth, b.marginLeft, b.paddingLeft].map(parseFloat), sum: parseFloat(c.marginLeft) + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft) }; });
+    return { n: rects.length, rects, trenner, rahmen, ganz };
   });
   assert.ok(r.n >= 6, 'Zu wenige Verlaufseinträge: ' + JSON.stringify(r));
   const l0 = r.rects[0].l;
   r.rects.forEach((x, i) => assert.ok(Math.abs(x.l - l0) <= 0.25, `Strich ${i} nicht in derselben Spalte: ${JSON.stringify(r.rects)}`));
   for (let i = 0; i + 1 < r.rects.length; i++) assert.ok(Math.abs(r.rects[i].b - r.rects[i + 1].t) <= 0.6, `Lücke im Strich zwischen Eintrag ${i} und ${i + 1}: ${JSON.stringify(r.rects)}`);
   assert.ok(r.rahmen.length >= 2 && r.rahmen.every(x => x.dt <= 0.6 && x.db <= 0.6), 'Strich endet nicht bündig mit der Umrandung: ' + JSON.stringify(r.rahmen));
+  // Auf Geräten mit 1,5-Pixel-Rändern (Tablets) verschiebt jeder Bruchteil den Strich: nur ganze Pixel, Rahmen+Abstand links ergeben immer genau 0
+  r.ganz.forEach((x, i) => { assert.ok(x.v.every(Number.isInteger), `Eintrag ${i}: Bruchteil-Pixel links: ${JSON.stringify(x)}`); assert.equal(x.sum, 0, `Eintrag ${i}: Strich versetzt: ${JSON.stringify(x)}`); });
   assert.equal(r.trenner, 0, 'Trennlinie neben umrahmtem Termin/Doku sichtbar: ' + r.trenner);
   assert.ok(new Set(r.rects.map(x => x.c)).size >= 4, 'Farbwechsel fehlt: ' + JSON.stringify(r.rects));
   assert.deepEqual(pageErrors, [], 'JavaScript-Fehler im Browser');

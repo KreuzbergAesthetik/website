@@ -20,8 +20,8 @@ try {
     const p = { id: 'ab1', nr: 1, vorname: 'Anna', nachname: 'Anhang', dob: '02.03.1985', erstellt: t - 30 * D, medikation: [], bilder: [], doku: [],
       dokumente: [{ id: 'b1', ts: t - D * 2, name: 'Eins.pdf', kat: 'Sonstiges', zu: 'e9101' }, { id: 'b2', ts: t - D * 2 + 1000, name: 'Zwei.pdf', kat: 'Sonstiges', zu: 'e9101' }], log: [] };
     patients.length = 0; patients.push(p); events.length = 0; events.push({ id: 9101, patientId: p.id, patient: 'Anhang, Anna', date: iso(new Date(t - 2 * D)), time: '10:00', dur: 30 }); FLC = null; persist(); viewAkte(p); await wait(1200);
-    const knopf = document.querySelector('#a-verlauf .tl-att .md-edit');
-    out.knopfDa = !!knopf && /Anh/.test(knopf.parentElement.textContent) && knopf.getAttribute('aria-label') === 'Anhänge bearbeiten';
+    const knopf = document.querySelector('#a-verlauf .tl-att .md-dots');
+    out.knopfDa = !!knopf && /Anh/.test(knopf.parentElement.textContent) && knopf.textContent === '⋯' && /Weitere Aktionen zu den Anhängen/.test(knopf.getAttribute('aria-label'));
     knopf.click(); await wait(200);
     const m = document.getElementById('tl-menu'), txt = m ? m.textContent : '';
     out.menue = !!m && m.style.display === 'block' && /Bilder hinzufügen/.test(txt) && /Dokument hinzufügen/.test(txt) && /anderen Eintrag zuordnen/.test(txt) && /Datum aller Anhänge/.test(txt);
