@@ -268,7 +268,7 @@ textarea.form-control { font-size:15px; }
 .md-sig { flex:none; width:30px; height:30px; border-radius:8px; border:none; background:var(--pf-navy); color:#fff; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; } .md-sig svg { width:17px; height:17px; }
 .md-sig.on { background:#16a34a; cursor:default; }
 .md-dots { flex:none; border:none; background:none; color:#94a3b8; font-size:20px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; } .md-dots:hover { background:#f1f5f9; color:#475569; }
-.media { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:6px; margin-bottom:8px; }
+.media { display:grid; grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); gap:5px; margin-bottom:8px; }
 .media img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid #e2e8f0; display:block; }
 .x-btn { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px; }
 .add-row { color:#94a3b8; font-size:13px; padding:7px 8px; border:1px dashed #cbd5e1; border-radius:6px; cursor:pointer; margin-top:6px; text-align:center; }
@@ -392,7 +392,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .tl-day .tl-item.tl-notiz .tl-body, .tl-day .tl-item.tl-mail .tl-body, .tl-day .tl-item.tl-med .tl-body, .tl-day .tl-item.tl-rezept .tl-body, .tl-day .tl-item.tl-rechnung .tl-body, .tl-day .tl-item.tl-verbrauch .tl-body, .tl-day .tl-item.tl-angelegt .tl-body { padding-left:8px; line-height:1.25; }
 .tl-day .tl-item.tl-notiz .tl-label, .tl-day .tl-item.tl-mail .tl-label, .tl-day .tl-item.tl-med .tl-label, .tl-day .tl-item.tl-rezept .tl-label, .tl-day .tl-item.tl-rechnung .tl-label, .tl-day .tl-item.tl-verbrauch .tl-label, .tl-day .tl-item.tl-angelegt .tl-label { font-size:10.5px; margin:0; }
 .tl-day .tl-item.tl-termin .tl-first { font-weight:400 !important; color:#0f172a; font-size:13.5px !important; line-height:1.35; margin-bottom:2px; }
-.tl-day .tl-item.tl-termin .tl-label { font-weight:700; font-size:12px; }
+.tl-day .tl-item.tl-termin .tl-label { font-weight:600; font-size:10.5px; }
 /* Verlauf: Der farbige Strich zwischen Uhrzeit und Text läuft über alle Einträge eines Tages ohne Lücke durch; nur die Farbe wechselt.
    Dafür füllt der Textbereich die volle Zeilenhöhe (bei den umrahmten Terminen und Dokumentationen reicht er bis zur Außenkante der Umrandung, die Karten grenzen ohne Abstand an die Nachbarn),
    die Trennlinien zwischen Zeilen sparen den Strich aus, und alle Striche liegen in derselben Spalte. */
@@ -3405,7 +3405,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-05-a';
+var KA_V = '2026-12-05-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],

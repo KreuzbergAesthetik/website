@@ -100,7 +100,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .tl-day .tl-item.tl-notiz .tl-body, .tl-day .tl-item.tl-mail .tl-body, .tl-day .tl-item.tl-med .tl-body, .tl-day .tl-item.tl-rezept .tl-body, .tl-day .tl-item.tl-rechnung .tl-body, .tl-day .tl-item.tl-verbrauch .tl-body, .tl-day .tl-item.tl-angelegt .tl-body { padding-left:8px; line-height:1.25; }
 .tl-day .tl-item.tl-notiz .tl-label, .tl-day .tl-item.tl-mail .tl-label, .tl-day .tl-item.tl-med .tl-label, .tl-day .tl-item.tl-rezept .tl-label, .tl-day .tl-item.tl-rechnung .tl-label, .tl-day .tl-item.tl-verbrauch .tl-label, .tl-day .tl-item.tl-angelegt .tl-label { font-size:10.5px; margin:0; }
 .tl-day .tl-item.tl-termin .tl-first { font-weight:400 !important; color:#0f172a; font-size:13.5px !important; line-height:1.35; margin-bottom:2px; }
-.tl-day .tl-item.tl-termin .tl-label { font-weight:700; font-size:12px; }
+.tl-day .tl-item.tl-termin .tl-label { font-weight:600; font-size:10.5px; }
 /* Verlauf: Der farbige Strich zwischen Uhrzeit und Text läuft über alle Einträge eines Tages ohne Lücke durch; nur die Farbe wechselt.
    Dafür füllt der Textbereich die volle Zeilenhöhe (bei den umrahmten Terminen und Dokumentationen reicht er bis zur Außenkante der Umrandung, die Karten grenzen ohne Abstand an die Nachbarn),
    die Trennlinien zwischen Zeilen sparen den Strich aus, und alle Striche liegen in derselben Spalte. */
