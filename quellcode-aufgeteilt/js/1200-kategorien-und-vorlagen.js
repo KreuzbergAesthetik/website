@@ -140,8 +140,10 @@ function renderUnterlagen() {
   var blk = document.getElementById('a-unt-block'), box = document.getElementById('a-unt'); if (!blk || !curP) return;
   var p = curP, today = iso(new Date()), n = nameKey(p); blk.style.display = (medFilter === 'dok' && !medKat.length) ? 'block' : 'none'; box.innerHTML = '';
   var offen = mk('div'), erl = mk('div');
-  var row = function (cls, ic, t, sub, btn) {
-    var r = mk('div', 'un-row'), m = mk('div', 'un-main'); r.appendChild(mk('div', 'un-st ' + cls, ic)); m.appendChild(mk('div', 'un-t', t)); m.appendChild(mk('div', 'un-s', sub)); r.appendChild(m); if (btn) r.appendChild(btn); (cls === 'ok' ? erl : offen).appendChild(r); return r;
+  var hid = function (k) { return (p.unAus || []).indexOf(k) >= 0; }, nHid = 0;
+  var row = function (cls, ic, t, sub, btn, key) {
+    var r = mk('div', 'un-row'), m = mk('div', 'un-main');
+    if (key) { var xb = mk('button', 'un-x'); xb.type = 'button'; xb.title = 'Aus der Liste entfernen'; xb.setAttribute('aria-label', 'Aus der Liste entfernen: ' + t); xb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + LS_I.trash + '</svg>'; xb.onclick = function () { p.unAus = (p.unAus || []).concat([key]); persist(); renderUnterlagen(); }; r.appendChild(xb); } r.appendChild(mk('div', 'un-st ' + cls, ic)); m.appendChild(mk('div', 'un-t', t)); m.appendChild(mk('div', 'un-s', sub)); r.appendChild(m); if (btn) r.appendChild(btn); (cls === 'ok' ? erl : offen).appendChild(r); return r;
   };
   var bt = function (txt, dark, fn) { var b = mk('button', 'ak-act' + (dark ? ' hl' : '') + (/^(Per E-Mail|Senden|Unterschreiben)$/.test(txt) ? ' ak-go' : '')); b.type = 'button'; b.title = txt; b.innerHTML = tvSvg(/hinzu|akte legen/i.test(txt) ? 'plus' : /unterschr/i.test(txt) ? 'pen' : 'mail') + '<span>' + txt.replace(/^Per /, '') + '</span>'; b.onclick = fn; return b; };
   var dm = function (ts) { return fmtD(iso(new Date(ts))); };
@@ -162,6 +164,7 @@ function renderUnterlagen() {
   });
   /* Online-Formulare */
   PK_FORMS.forEach(function (f) {
+    if (hid(f[0])) { nHid++; return; }
     var st = formSt(p, f[0]), got = st.got || 0, sent = st.sent || 0, anm = formSt(p, 'anmeldung');
     if (f[0] === 'anamnese') {
       var ai = anamInfo(p);
@@ -171,19 +174,20 @@ function renderUnterlagen() {
         var b2 = ai.state === 'ok' ? null : bt('Erneuern', ai.state === 'faellig', function (ev) {
           sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', fillPlatzhalter('{AnredeInformell},\n\nbitte bestätige oder aktualisiere vor Deinem Termin Deinen Anamnesebogen (einmal im Jahr nötig):\n{LinkAnamnese}\n\nManuel - Kreuzberg Ästhetik', p), [['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
         });
-        row(ai.state === 'ok' ? 'ok' : 'wait', ai.state === 'ok' ? '✓' : '!', f[1], sub2, b2); return;
+        row(ai.state === 'ok' ? 'ok' : 'wait', ai.state === 'ok' ? '✓' : '!', f[1], sub2, b2, f[0]); return;
       }
     }
     var sub = got ? 'eingegangen ' + dm(got) : sent ? 'gesendet ' + dm(sent) + ' · wartet' : f[0] === 'anamnese' && !anm.got ? 'erst nach der Anmeldung' : 'noch nicht gesendet';
     var btn = got ? null : bt('Senden', f[0] === 'anamnese' && anm.got && !sent, function (ev) { fmSend(ev, p, f[0]); });
     if (btn && sent) { var bw = mk('span'); bw.style.cssText = 'display:inline-flex; gap:6px; align-items:center; flex:none;'; bw.appendChild(unReset([f[0]])); bw.appendChild(btn); btn = bw; }
-    row(got ? 'ok' : sent ? 'wait' : '', got ? '✓' : sent ? '…' : '–', f[1], sub, btn);
+    row(got ? 'ok' : sent ? 'wait' : '', got ? '✓' : sent ? '…' : '–', f[1], sub, btn, f[0]);
   });
   /* Vorlagen zum Unterschreiben */
   var req = templates.filter(function (t) { return t.neu; });
   events.forEach(function (e) { if (eventBelongs(e, p) && e.date >= today) tplsForEvent(e).forEach(function (t) { if (req.indexOf(t) < 0) req.push(t); }); });
   templates.forEach(function (t) { if (req.indexOf(t) < 0 && tplDoc(p, t)) req.push(t); });
   req.forEach(function (t) {
+    if (hid('t' + t.id)) { nHid++; return; }
     var st = tplState(p, t), d = st.d, btn;
     if (st.s === 'fehlt') btn = bt('In Akte legen', false, function () { addTplsTo(p, [t], null); });
     else if (st.s === 'offen') btn = bt('Unterschreiben', true, function () { openSign(p, d); });
@@ -196,9 +200,10 @@ function renderUnterlagen() {
     var wrap = btn;
     if (wd) { wrap = mk('span'); wrap.style.cssText = 'display:inline-flex; gap:6px; align-items:center; flex:none;'; var lb = mk('button', 'btn btn-secondary un-btn'); lb.type = 'button'; lb.title = 'Link senden'; lb.setAttribute('aria-label', 'Link senden'); lb.innerHTML = tvSvg('mail'); lb.firstChild.style.cssText = 'width:16px;height:16px;vertical-align:middle;'; lb.onclick = function (ev) { ev.stopPropagation(); docSend(ev, p, wd); }; wrap.appendChild(lb); wrap.appendChild(btn); }
     var offenS = st.s === 'offen' || st.s === 'offen2';
-    row(st.s === 'ok' ? 'ok' : offenS ? 'wait' : '', st.s === 'ok' ? '✓' : offenS ? '✎' : '–', t.name, (st.s === 'ok' ? (d.sig ? 'unterschrieben ' + dm(d.sig.ts) + (d.sig2 ? ' · Arzt ' + dm(d.sig2.ts) : '') : 'vom ' + dm(tsOf(d))) : st.s === 'offen' ? 'Unterschrift fehlt' : st.s === 'offen2' ? 'Patient hat unterschrieben · Unterschrift des Arztes fehlt' : 'noch nicht in der Akte') + wsub, wrap);
+    row(st.s === 'ok' ? 'ok' : offenS ? 'wait' : '', st.s === 'ok' ? '✓' : offenS ? '✎' : '–', t.name, (st.s === 'ok' ? (d.sig ? 'unterschrieben ' + dm(d.sig.ts) + (d.sig2 ? ' · Arzt ' + dm(d.sig2.ts) : '') : 'vom ' + dm(tsOf(d))) : st.s === 'offen' ? 'Unterschrift fehlt' : st.s === 'offen2' ? 'Patient hat unterschrieben · Unterschrift des Arztes fehlt' : 'noch nicht in der Akte') + wsub, wrap, 't' + t.id);
   });
   if (offen.children.length) { box.appendChild(mk('div', 'un-grp', 'Offen')); box.appendChild(offen); }
+  if (nHid) { var wb = mk('button', 'un-back', nHid + ' entfernte Vorschläge wieder anzeigen'); wb.type = 'button'; wb.onclick = function () { p.unAus = []; persist(); renderUnterlagen(); }; box.appendChild(wb); }
   if (erl.children.length) {
     var eh = mk('button', 'un-grp un-fold'); eh.type = 'button'; var zu = offen.children.length > 0;
     var setE = function () { eh.textContent = 'Erledigt (' + erl.children.length + ') ' + (zu ? '▸' : '▾'); erl.style.display = zu ? 'none' : 'block'; };
