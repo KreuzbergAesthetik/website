@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 // Akte → Anlagen → Dateien, Block „Formulare und Vorlagen“: Vorschläge (Patientenanmeldung, Anamnese, Terminerinnerung, Vorlagen …) lassen sich je Patient entfernen
-// (rotes Papierkorb-Symbol links) und über „… wieder anzeigen“ zurückholen. Die Dateien selbst bleiben. Erfundene Daten.
+// (rotes x links) und über „… wieder anzeigen“ zurückholen. Die Dateien selbst bleiben. Erfundene Daten.
 const base = process.env.APP_URL || 'http://127.0.0.1:4173/index.html';
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
 const pageErrors = [];
@@ -30,5 +30,5 @@ try {
   });
   for (const k of Object.keys(r)) assert.equal(r[k], true, 'Vorschläge entfernen: ' + k + ' ' + JSON.stringify(r));
   assert.deepEqual(pageErrors, [], 'JavaScript-Fehler im Browser');
-  console.log('Vorschläge entfernen OK (Papierkorb je Zeile, wieder anzeigen)');
+  console.log('Vorschläge entfernen OK (x je Zeile, wieder anzeigen)');
 } finally { await browser.close(); }
