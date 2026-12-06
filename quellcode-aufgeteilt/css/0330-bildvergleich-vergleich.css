@@ -166,4 +166,9 @@
 .tl-day.tl-all .tl-item { grid-template-columns:100px 1fr !important; }
 .tl-day.tl-all .tl-date { position:relative; padding-right:34px; }
 .tl-date .tl-ico { position:absolute; right:7px; top:1px; width:22px; height:22px; margin:0; }
+/* Zeile links: Symbol vor der Uhrzeit, beides auf der Höhe der Überschrift (Termin, E-Mail …) */
+.tl-day.tl-all .tl-date { display:flex; flex-direction:row-reverse; justify-content:flex-start; align-items:center; align-self:start; height:20px; gap:6px; padding-right:10px; margin-top:0; }
+.tl-day.tl-all .tl-date .tl-ico { position:static; flex:none; width:20px; height:20px; margin:0; }
+.tl-day.tl-all .tl-date span { line-height:1.1; }
+.tl-day.tl-all .tl-item:is(.tl-termin,.tl-doku) .tl-date { margin-top:2px; }
 /* Zeitleiste: Die senkrechte Linie bleibt überall durchgehend; waagerechte Trennlinien laufen hinter ihr durch (Aussparung an der Linie) */

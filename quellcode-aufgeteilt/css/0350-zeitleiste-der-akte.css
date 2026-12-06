@@ -8,6 +8,7 @@
 .tl-dg { margin:0 -12px; padding:0 12px; } .tl-dg2 { background:#e4ebfa; }
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }
 .tl-dh-t { padding:9px 0 3px; white-space:nowrap; }
+.tl-dh { position:relative; } .tl-dh::after { content:''; position:absolute; z-index:2; left:0; right:0; bottom:0; height:1px; background:#d3dcee; pointer-events:none; }
 .tl-dh-s { border-left:3px solid var(--tlc,#6abf69); margin-top:-2px; }
 .tl-dh { cursor:pointer; -webkit-tap-highlight-color:transparent; } .tl-dh:focus-visible { outline:2px solid #3b82f6; outline-offset:-2px; }
 .tl-dh-s { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 2px 0 10px; min-height:100%; }

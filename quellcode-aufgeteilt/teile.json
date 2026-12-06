@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "8b472f7f3b3d3011de77f487afaa541a8b1622772f13c345863d31861e8669dc",
+  "sha256": "7e98dc5a4343c5bb10efecde26254ea0b248214ae01ec3bfea8b8c7486028cff",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -232,720 +232,720 @@
       "art": "css",
       "titel": "Bildvergleich (vergleich",
       "ab_zeile": 1489,
-      "zeilen": 169
+      "zeilen": 174
     },
     {
       "datei": "css/0340-reiter-dateien-als-tabelle-wie-die-zeitleiste-de.css",
       "art": "css",
       "titel": "Reiter Dateien als Tabelle wie die Zeitleiste der Akte",
-      "ab_zeile": 1658,
+      "ab_zeile": 1663,
       "zeilen": 14
     },
     {
       "datei": "css/0350-zeitleiste-der-akte.css",
       "art": "css",
       "titel": "Zeitleiste der Akte",
-      "ab_zeile": 1672,
-      "zeilen": 30
+      "ab_zeile": 1677,
+      "zeilen": 31
     },
     {
       "datei": "css/0360-kopfzeile-im-querformat-wie-die-fusszeile.css",
       "art": "css",
       "titel": "Kopfzeile im Querformat wie die Fußzeile",
-      "ab_zeile": 1702,
+      "ab_zeile": 1708,
       "zeilen": 26
     },
     {
       "datei": "css/0370-handy-hochkant.css",
       "art": "css",
       "titel": "Handy hochkant",
-      "ab_zeile": 1728,
+      "ab_zeile": 1734,
       "zeilen": 19
     },
     {
       "datei": "html/0380-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 1747,
+      "ab_zeile": 1753,
       "zeilen": 7
     },
     {
       "datei": "js/0390-sperre-sofort-aktivieren.js",
       "art": "js",
       "titel": "sperre-sofort-aktivieren",
-      "ab_zeile": 1754,
+      "ab_zeile": 1760,
       "zeilen": 0
     },
     {
       "datei": "html/0400-oberflaeche-body-applock.html",
       "art": "html",
       "titel": "oberflaeche-body-applock",
-      "ab_zeile": 1754,
+      "ab_zeile": 1760,
       "zeilen": 13
     },
     {
       "datei": "js/0410-speicher-mit-verpflichtender-verschluesselung.js",
       "art": "js",
       "titel": "Speicher mit verpflichtender Verschlüsselung ",
-      "ab_zeile": 1767,
+      "ab_zeile": 1773,
       "zeilen": 339
     },
     {
       "datei": "html/0420-oberflaeche-header-btn-kalender.html",
       "art": "html",
       "titel": "oberflaeche-header-btn-kalender",
-      "ab_zeile": 2106,
+      "ab_zeile": 2112,
       "zeilen": 17
     },
     {
       "datei": "html/0430-handy-hochkant-hauptnavigation-unten-daumenreich.html",
       "art": "html",
       "titel": "Handy hochkant: Hauptnavigation unten (Daumenreichweite); Tablet und Querformat behalten die Reiter oben",
-      "ab_zeile": 2123,
+      "ab_zeile": 2129,
       "zeilen": 28
     },
     {
       "datei": "html/0440-seite-start.html",
       "art": "html",
       "titel": "seite START",
-      "ab_zeile": 2151,
+      "ab_zeile": 2157,
       "zeilen": 47
     },
     {
       "datei": "html/0450-seite-patienten.html",
       "art": "html",
       "titel": "seite PATIENTEN",
-      "ab_zeile": 2198,
+      "ab_zeile": 2204,
       "zeilen": 28
     },
     {
       "datei": "html/0460-seite-rechnungen.html",
       "art": "html",
       "titel": "seite RECHNUNGEN",
-      "ab_zeile": 2226,
+      "ab_zeile": 2232,
       "zeilen": 30
     },
     {
       "datei": "html/0470-seite-leistungen.html",
       "art": "html",
       "titel": "seite LEISTUNGEN",
-      "ab_zeile": 2256,
+      "ab_zeile": 2262,
       "zeilen": 29
     },
     {
       "datei": "html/0480-seite-dokumente.html",
       "art": "html",
       "titel": "seite DOKUMENTE",
-      "ab_zeile": 2285,
+      "ab_zeile": 2291,
       "zeilen": 19
     },
     {
       "datei": "html/0490-seite-zahlungen.html",
       "art": "html",
       "titel": "seite ZAHLUNGEN",
-      "ab_zeile": 2304,
+      "ab_zeile": 2310,
       "zeilen": 22
     },
     {
       "datei": "html/0500-seite-praxisdaten.html",
       "art": "html",
       "titel": "seite PRAXISDATEN",
-      "ab_zeile": 2326,
+      "ab_zeile": 2332,
       "zeilen": 47
     },
     {
       "datei": "html/0510-seite-nachrichtenvorlagen.html",
       "art": "html",
       "titel": "seite NACHRICHTENVORLAGEN",
-      "ab_zeile": 2373,
+      "ab_zeile": 2379,
       "zeilen": 15
     },
     {
       "datei": "html/0520-seite-webformulare.html",
       "art": "html",
       "titel": "seite WEBFORMULARE",
-      "ab_zeile": 2388,
+      "ab_zeile": 2394,
       "zeilen": 18
     },
     {
       "datei": "html/0530-seite-handy-verbindung-test.html",
       "art": "html",
       "titel": "seite HANDY-VERBINDUNG (Test)",
-      "ab_zeile": 2406,
+      "ab_zeile": 2412,
       "zeilen": 9
     },
     {
       "datei": "html/0540-seite-sicherung.html",
       "art": "html",
       "titel": "seite SICHERUNG",
-      "ab_zeile": 2415,
+      "ab_zeile": 2421,
       "zeilen": 19
     },
     {
       "datei": "html/0550-seite-geraete-abgleich.html",
       "art": "html",
       "titel": "seite GERÄTE-ABGLEICH",
-      "ab_zeile": 2434,
+      "ab_zeile": 2440,
       "zeilen": 64
     },
     {
       "datei": "html/0560-seite-textbausteine.html",
       "art": "html",
       "titel": "seite TEXTBAUSTEINE",
-      "ab_zeile": 2498,
+      "ab_zeile": 2504,
       "zeilen": 9
     },
     {
       "datei": "html/0570-seite-todos.html",
       "art": "html",
       "titel": "seite TODOS",
-      "ab_zeile": 2507,
+      "ab_zeile": 2513,
       "zeilen": 16
     },
     {
       "datei": "html/0580-seite-statistik.html",
       "art": "html",
       "titel": "seite STATISTIK",
-      "ab_zeile": 2523,
+      "ab_zeile": 2529,
       "zeilen": 34
     },
     {
       "datei": "html/0590-seite-lager.html",
       "art": "html",
       "titel": "seite LAGER",
-      "ab_zeile": 2557,
+      "ab_zeile": 2563,
       "zeilen": 20
     },
     {
       "datei": "html/0600-fenster-neuer-patient.html",
       "art": "html",
       "titel": "fenster NEUER PATIENT",
-      "ab_zeile": 2577,
+      "ab_zeile": 2583,
       "zeilen": 25
     },
     {
       "datei": "html/0610-fenster-neuer-termin.html",
       "art": "html",
       "titel": "fenster NEUER TERMIN",
-      "ab_zeile": 2602,
+      "ab_zeile": 2608,
       "zeilen": 43
     },
     {
       "datei": "html/0620-fenster-patientenakte.html",
       "art": "html",
       "titel": "fenster PATIENTENAKTE",
-      "ab_zeile": 2645,
+      "ab_zeile": 2651,
       "zeilen": 73
     },
     {
       "datei": "html/0630-schwebender-aktionsknopf-der-akte-eigene-ebene-v.html",
       "art": "html",
       "titel": "Schwebender Aktionsknopf der Akte (eigene Ebene, verschiebt das Layout nicht)",
-      "ab_zeile": 2718,
+      "ab_zeile": 2724,
       "zeilen": 10
     },
     {
       "datei": "html/0640-fenster-termin-ansehen.html",
       "art": "html",
       "titel": "fenster TERMIN ANSEHEN",
-      "ab_zeile": 2728,
+      "ab_zeile": 2734,
       "zeilen": 7
     },
     {
       "datei": "html/0650-fenster-rechnungen-importieren.html",
       "art": "html",
       "titel": "fenster RECHNUNGEN IMPORTIEREN",
-      "ab_zeile": 2735,
+      "ab_zeile": 2741,
       "zeilen": 17
     },
     {
       "datei": "html/0660-fenster-dokumentation-zu-termin.html",
       "art": "html",
       "titel": "fenster DOKUMENTATION ZU TERMIN",
-      "ab_zeile": 2752,
+      "ab_zeile": 2758,
       "zeilen": 10
     },
     {
       "datei": "html/0670-fenster-rezept.html",
       "art": "html",
       "titel": "fenster REZEPT",
-      "ab_zeile": 2762,
+      "ab_zeile": 2768,
       "zeilen": 23
     },
     {
       "datei": "html/0680-fenster-rechnung-erstellen.html",
       "art": "html",
       "titel": "fenster RECHNUNG ERSTELLEN",
-      "ab_zeile": 2785,
+      "ab_zeile": 2791,
       "zeilen": 54
     },
     {
       "datei": "html/0690-fenster-leistungskategorie.html",
       "art": "html",
       "titel": "fenster LEISTUNGSKATEGORIE",
-      "ab_zeile": 2839,
+      "ab_zeile": 2845,
       "zeilen": 27
     },
     {
       "datei": "html/0700-fenster-leistung.html",
       "art": "html",
       "titel": "fenster LEISTUNG",
-      "ab_zeile": 2866,
+      "ab_zeile": 2872,
       "zeilen": 31
     },
     {
       "datei": "html/0710-fenster-altsystem-import.html",
       "art": "html",
       "titel": "fenster ALTSYSTEM-IMPORT",
-      "ab_zeile": 2897,
+      "ab_zeile": 2903,
       "zeilen": 20
     },
     {
       "datei": "html/0720-fenster-unterschrift.html",
       "art": "html",
       "titel": "fenster UNTERSCHRIFT",
-      "ab_zeile": 2917,
+      "ab_zeile": 2923,
       "zeilen": 15
     },
     {
       "datei": "html/0730-fenster-ausgabe.html",
       "art": "html",
       "titel": "fenster AUSGABE",
-      "ab_zeile": 2932,
+      "ab_zeile": 2938,
       "zeilen": 18
     },
     {
       "datei": "html/0740-fenster-nachrichtenvorlage.html",
       "art": "html",
       "titel": "fenster NACHRICHTENVORLAGE",
-      "ab_zeile": 2950,
+      "ab_zeile": 2956,
       "zeilen": 37
     },
     {
       "datei": "html/0750-fenster-platzhalter.html",
       "art": "html",
       "titel": "fenster PLATZHALTER",
-      "ab_zeile": 2987,
+      "ab_zeile": 2993,
       "zeilen": 15
     },
     {
       "datei": "html/0760-fenster-anrede.html",
       "art": "html",
       "titel": "fenster ANREDE",
-      "ab_zeile": 3002,
+      "ab_zeile": 3008,
       "zeilen": 16
     },
     {
       "datei": "html/0770-fenster-textbaustein.html",
       "art": "html",
       "titel": "fenster TEXTBAUSTEIN",
-      "ab_zeile": 3018,
+      "ab_zeile": 3024,
       "zeilen": 15
     },
     {
       "datei": "html/0780-fenster-vorlage.html",
       "art": "html",
       "titel": "fenster VORLAGE",
-      "ab_zeile": 3033,
+      "ab_zeile": 3039,
       "zeilen": 52
     },
     {
       "datei": "html/0790-fenster-rechnungen-pruefen.html",
       "art": "html",
       "titel": "fenster RECHNUNGEN PRÜFEN",
-      "ab_zeile": 3085,
+      "ab_zeile": 3091,
       "zeilen": 9
     },
     {
       "datei": "html/0800-fenster-rechnung-ansehen.html",
       "art": "html",
       "titel": "fenster RECHNUNG ANSEHEN",
-      "ab_zeile": 3094,
+      "ab_zeile": 3100,
       "zeilen": 18
     },
     {
       "datei": "html/0810-fenster-zahlung.html",
       "art": "html",
       "titel": "fenster ZAHLUNG",
-      "ab_zeile": 3112,
+      "ab_zeile": 3118,
       "zeilen": 15
     },
     {
       "datei": "html/0820-fenster-sicherung.html",
       "art": "html",
       "titel": "fenster SICHERUNG",
-      "ab_zeile": 3127,
+      "ab_zeile": 3133,
       "zeilen": 15
     },
     {
       "datei": "html/0830-fenster-fortschritt.html",
       "art": "html",
       "titel": "fenster FORTSCHRITT",
-      "ab_zeile": 3142,
+      "ab_zeile": 3148,
       "zeilen": 11
     },
     {
       "datei": "html/0840-fenster-sicherung-entschluesseln.html",
       "art": "html",
       "titel": "fenster SICHERUNG ENTSCHLÜSSELN",
-      "ab_zeile": 3153,
+      "ab_zeile": 3159,
       "zeilen": 10
     },
     {
       "datei": "html/0850-fenster-dokumentation.html",
       "art": "html",
       "titel": "fenster DOKUMENTATION",
-      "ab_zeile": 3163,
+      "ab_zeile": 3169,
       "zeilen": 12
     },
     {
       "datei": "html/0860-fenster-todo.html",
       "art": "html",
       "titel": "fenster TODO",
-      "ab_zeile": 3175,
+      "ab_zeile": 3181,
       "zeilen": 19
     },
     {
       "datei": "html/0870-fenster-webformular-texte.html",
       "art": "html",
       "titel": "fenster WEBFORMULAR-TEXTE",
-      "ab_zeile": 3194,
+      "ab_zeile": 3200,
       "zeilen": 14
     },
     {
       "datei": "html/0880-fenster-webformular-felder.html",
       "art": "html",
       "titel": "fenster WEBFORMULAR-FELDER",
-      "ab_zeile": 3208,
+      "ab_zeile": 3214,
       "zeilen": 12
     },
     {
       "datei": "html/0890-fenster-webformular-visuell-bearbeiten.html",
       "art": "html",
       "titel": "fenster WEBFORMULAR VISUELL BEARBEITEN",
-      "ab_zeile": 3220,
+      "ab_zeile": 3226,
       "zeilen": 12
     },
     {
       "datei": "html/0900-fenster-produkt.html",
       "art": "html",
       "titel": "fenster PRODUKT",
-      "ab_zeile": 3232,
+      "ab_zeile": 3238,
       "zeilen": 48
     },
     {
       "datei": "html/0910-fenster-ausbuchen.html",
       "art": "html",
       "titel": "fenster AUSBUCHEN",
-      "ab_zeile": 3280,
+      "ab_zeile": 3286,
       "zeilen": 13
     },
     {
       "datei": "html/0920-fenster-wareneingang.html",
       "art": "html",
       "titel": "fenster WARENEINGANG",
-      "ab_zeile": 3293,
+      "ab_zeile": 3299,
       "zeilen": 20
     },
     {
       "datei": "html/0930-fenster-produkt-verwenden.html",
       "art": "html",
       "titel": "fenster PRODUKT VERWENDEN",
-      "ab_zeile": 3313,
+      "ab_zeile": 3319,
       "zeilen": 16
     },
     {
       "datei": "html/0940-fenster-akten-zusammenlegen.html",
       "art": "html",
       "titel": "fenster AKTEN ZUSAMMENLEGEN",
-      "ab_zeile": 3329,
+      "ab_zeile": 3335,
       "zeilen": 12
     },
     {
       "datei": "html/0950-fenster-datum-und-uhrzeit.html",
       "art": "html",
       "titel": "fenster DATUM UND UHRZEIT",
-      "ab_zeile": 3341,
+      "ab_zeile": 3347,
       "zeilen": 9
     },
     {
       "datei": "html/0960-fenster-produktbuchung-bearbeiten.html",
       "art": "html",
       "titel": "fenster PRODUKTBUCHUNG BEARBEITEN",
-      "ab_zeile": 3350,
+      "ab_zeile": 3356,
       "zeilen": 19
     },
     {
       "datei": "html/0970-fenster-e-mail.html",
       "art": "html",
       "titel": "fenster E-MAIL",
-      "ab_zeile": 3369,
+      "ab_zeile": 3375,
       "zeilen": 14
     },
     {
       "datei": "html/0980-fenster-bild-gross.html",
       "art": "html",
       "titel": "fenster BILD GROSS",
-      "ab_zeile": 3383,
+      "ab_zeile": 3389,
       "zeilen": 13
     },
     {
       "datei": "html/0990-fenster-zuordnen.html",
       "art": "html",
       "titel": "fenster ZUORDNEN",
-      "ab_zeile": 3396,
+      "ab_zeile": 3402,
       "zeilen": 10
     },
     {
       "datei": "js/1000-app-grundlagen-und-navigation.js",
       "art": "js",
       "titel": "app-grundlagen-und-navigation",
-      "ab_zeile": 3406,
+      "ab_zeile": 3412,
       "zeilen": 254
     },
     {
       "datei": "js/1010-hinweise-an-patienten.js",
       "art": "js",
       "titel": "Hinweise an Patienten",
-      "ab_zeile": 3660,
+      "ab_zeile": 3666,
       "zeilen": 358
     },
     {
       "datei": "js/1020-globale-suche-im-kopfbereich.js",
       "art": "js",
       "titel": "Globale Suche im Kopfbereich",
-      "ab_zeile": 4018,
+      "ab_zeile": 4024,
       "zeilen": 167
     },
     {
       "datei": "js/1030-kalender.js",
       "art": "js",
       "titel": "Kalender",
-      "ab_zeile": 4185,
+      "ab_zeile": 4191,
       "zeilen": 301
     },
     {
       "datei": "js/1040-startseite.js",
       "art": "js",
       "titel": "Startseite",
-      "ab_zeile": 4486,
+      "ab_zeile": 4492,
       "zeilen": 282
     },
     {
       "datei": "js/1050-patienten-termine-doku.js",
       "art": "js",
       "titel": "Patienten, Termine, Doku",
-      "ab_zeile": 4768,
+      "ab_zeile": 4774,
       "zeilen": 84
     },
     {
       "datei": "js/1060-dateispeicher.js",
       "art": "js",
       "titel": "Dateispeicher ",
-      "ab_zeile": 4852,
+      "ab_zeile": 4858,
       "zeilen": 60
     },
     {
       "datei": "js/1070-rechnungen.js",
       "art": "js",
       "titel": "Rechnungen",
-      "ab_zeile": 4912,
+      "ab_zeile": 4918,
       "zeilen": 54
     },
     {
       "datei": "js/1080-leistungskategorien.js",
       "art": "js",
       "titel": "Leistungskategorien ",
-      "ab_zeile": 4966,
+      "ab_zeile": 4972,
       "zeilen": 145
     },
     {
       "datei": "js/1090-goae.js",
       "art": "js",
       "titel": "GOÄ",
-      "ab_zeile": 5111,
+      "ab_zeile": 5117,
       "zeilen": 832
     },
     {
       "datei": "js/1100-alle-tabellen.js",
       "art": "js",
       "titel": "Alle Tabellen",
-      "ab_zeile": 5943,
+      "ab_zeile": 5949,
       "zeilen": 160
     },
     {
       "datei": "js/1110-aufraeum-version.js",
       "art": "js",
       "titel": "AUFRÄUM-VERSION ",
-      "ab_zeile": 6103,
+      "ab_zeile": 6109,
       "zeilen": 120
     },
     {
       "datei": "js/1120-pdf-erzeugung.js",
       "art": "js",
       "titel": "PDF-Erzeugung ",
-      "ab_zeile": 6223,
+      "ab_zeile": 6229,
       "zeilen": 48
     },
     {
       "datei": "js/1130-qr-code-erzeugung.js",
       "art": "js",
       "titel": "QR-Code-Erzeugung ",
-      "ab_zeile": 6271,
+      "ab_zeile": 6277,
       "zeilen": 280
     },
     {
       "datei": "js/1140-briefumschlag-c6.js",
       "art": "js",
       "titel": "Briefumschlag C6 ",
-      "ab_zeile": 6551,
+      "ab_zeile": 6557,
       "zeilen": 545
     },
     {
       "datei": "js/1150-doppelte-akten-zusammenlegen.js",
       "art": "js",
       "titel": "Doppelte Akten zusammenlegen",
-      "ab_zeile": 7096,
+      "ab_zeile": 7102,
       "zeilen": 737
     },
     {
       "datei": "js/1160-dokumentation-eines-termins.js",
       "art": "js",
       "titel": "Dokumentation eines Termins ",
-      "ab_zeile": 7833,
+      "ab_zeile": 7839,
       "zeilen": 269
     },
     {
       "datei": "js/1170-statistik.js",
       "art": "js",
       "titel": "Statistik",
-      "ab_zeile": 8102,
+      "ab_zeile": 8108,
       "zeilen": 74
     },
     {
       "datei": "js/1180-zahlungen-und-ausgaben.js",
       "art": "js",
       "titel": "Zahlungen und Ausgaben",
-      "ab_zeile": 8176,
+      "ab_zeile": 8182,
       "zeilen": 108
     },
     {
       "datei": "js/1190-nachrichtenvorlagen-und-textbausteine.js",
       "art": "js",
       "titel": "Nachrichtenvorlagen und Textbausteine",
-      "ab_zeile": 8284,
+      "ab_zeile": 8290,
       "zeilen": 359
     },
     {
       "datei": "js/1200-kategorien-und-vorlagen.js",
       "art": "js",
       "titel": "Kategorien und Vorlagen",
-      "ab_zeile": 8643,
+      "ab_zeile": 8649,
       "zeilen": 345
     },
     {
       "datei": "js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js",
       "art": "js",
       "titel": "Unterschrift am Tablet, in die Original-PDF gestempelt",
-      "ab_zeile": 8988,
+      "ab_zeile": 8994,
       "zeilen": 240
     },
     {
       "datei": "js/1220-medien.js",
       "art": "js",
       "titel": "Medien",
-      "ab_zeile": 9228,
+      "ab_zeile": 9234,
       "zeilen": 491
     },
     {
       "datei": "js/1230-webformulare.js",
       "art": "js",
       "titel": "Webformulare",
-      "ab_zeile": 9719,
+      "ab_zeile": 9725,
       "zeilen": 278
     },
     {
       "datei": "js/1240-rechnungen-aus-pdf-importieren.js",
       "art": "js",
       "titel": "Rechnungen aus PDF importieren ",
-      "ab_zeile": 9997,
+      "ab_zeile": 10003,
       "zeilen": 198
     },
     {
       "datei": "js/1250-produktlager.js",
       "art": "js",
       "titel": "Produktlager",
-      "ab_zeile": 10195,
+      "ab_zeile": 10201,
       "zeilen": 549
     },
     {
       "datei": "js/1260-import-von-patienten-zips-aus-dem-altsystem.js",
       "art": "js",
       "titel": "Import von Patienten-ZIPs aus dem Altsystem ",
-      "ab_zeile": 10744,
+      "ab_zeile": 10750,
       "zeilen": 242
     },
     {
       "datei": "js/1270-sicherung.js",
       "art": "js",
       "titel": "Sicherung ",
-      "ab_zeile": 10986,
+      "ab_zeile": 10992,
       "zeilen": 219
     },
     {
       "datei": "js/1280-sicherung-als-zip.js",
       "art": "js",
       "titel": "Sicherung als ZIP",
-      "ab_zeile": 11205,
+      "ab_zeile": 11211,
       "zeilen": 319
     },
     {
       "datei": "js/1290-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 11524,
+      "ab_zeile": 11530,
       "zeilen": 256
     },
     {
       "datei": "js/1300-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 11780,
+      "ab_zeile": 11786,
       "zeilen": 140
     },
     {
       "datei": "html/1310-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 11920,
+      "ab_zeile": 11926,
       "zeilen": 1
     },
     {
       "datei": "js/1320-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 11921,
+      "ab_zeile": 11927,
       "zeilen": 0
     },
     {
       "datei": "html/1330-oberflaeche-bk-bar.html",
       "art": "html",
       "titel": "oberflaeche-bk-bar",
-      "ab_zeile": 11921,
+      "ab_zeile": 11927,
       "zeilen": 8
     },
     {
       "datei": "js/1340-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 11929,
+      "ab_zeile": 11935,
       "zeilen": 12
     },
     {
       "datei": "html/1350-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 11941,
+      "ab_zeile": 11947,
       "zeilen": 2
     }
   ]

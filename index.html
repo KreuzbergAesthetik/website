@@ -268,7 +268,7 @@ textarea.form-control { font-size:15px; }
 .md-sig { flex:none; width:30px; height:30px; border-radius:8px; border:none; background:var(--pf-navy); color:#fff; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; } .md-sig svg { width:17px; height:17px; }
 .md-sig.on { background:#16a34a; cursor:default; }
 .md-dots { flex:none; border:none; background:none; color:#94a3b8; font-size:20px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; } .md-dots:hover { background:#f1f5f9; color:#475569; }
-.media { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:6px; margin-bottom:8px; }
+.media { display:grid; grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); gap:5px; margin-bottom:8px; }
 .media img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid #e2e8f0; display:block; }
 .x-btn { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px; }
 .add-row { color:#94a3b8; font-size:13px; padding:7px 8px; border:1px dashed #cbd5e1; border-radius:6px; cursor:pointer; margin-top:6px; text-align:center; }
@@ -392,7 +392,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .tl-day .tl-item.tl-notiz .tl-body, .tl-day .tl-item.tl-mail .tl-body, .tl-day .tl-item.tl-med .tl-body, .tl-day .tl-item.tl-rezept .tl-body, .tl-day .tl-item.tl-rechnung .tl-body, .tl-day .tl-item.tl-verbrauch .tl-body, .tl-day .tl-item.tl-angelegt .tl-body { padding-left:8px; line-height:1.25; }
 .tl-day .tl-item.tl-notiz .tl-label, .tl-day .tl-item.tl-mail .tl-label, .tl-day .tl-item.tl-med .tl-label, .tl-day .tl-item.tl-rezept .tl-label, .tl-day .tl-item.tl-rechnung .tl-label, .tl-day .tl-item.tl-verbrauch .tl-label, .tl-day .tl-item.tl-angelegt .tl-label { font-size:10.5px; margin:0; }
 .tl-day .tl-item.tl-termin .tl-first { font-weight:400 !important; color:#0f172a; font-size:13.5px !important; line-height:1.35; margin-bottom:2px; }
-.tl-day .tl-item.tl-termin .tl-label { font-weight:700; font-size:12px; }
+.tl-day .tl-item.tl-termin .tl-label { font-weight:600; font-size:10.5px; }
 /* Verlauf: Der farbige Strich zwischen Uhrzeit und Text läuft über alle Einträge eines Tages ohne Lücke durch; nur die Farbe wechselt.
    Dafür füllt der Textbereich die volle Zeilenhöhe (bei den umrahmten Terminen und Dokumentationen reicht er bis zur Außenkante der Umrandung, die Karten grenzen ohne Abstand an die Nachbarn),
    die Trennlinien zwischen Zeilen sparen den Strich aus, und alle Striche liegen in derselben Spalte. */
@@ -1654,6 +1654,11 @@ body.pe-open { overflow:hidden; }
 .tl-day.tl-all .tl-item { grid-template-columns:100px 1fr !important; }
 .tl-day.tl-all .tl-date { position:relative; padding-right:34px; }
 .tl-date .tl-ico { position:absolute; right:7px; top:1px; width:22px; height:22px; margin:0; }
+/* Zeile links: Symbol vor der Uhrzeit, beides auf der Höhe der Überschrift (Termin, E-Mail …) */
+.tl-day.tl-all .tl-date { display:flex; flex-direction:row-reverse; justify-content:flex-start; align-items:center; align-self:start; height:20px; gap:6px; padding-right:10px; margin-top:0; }
+.tl-day.tl-all .tl-date .tl-ico { position:static; flex:none; width:20px; height:20px; margin:0; }
+.tl-day.tl-all .tl-date span { line-height:1.1; }
+.tl-day.tl-all .tl-item:is(.tl-termin,.tl-doku) .tl-date { margin-top:2px; }
 /* Zeitleiste: Die senkrechte Linie bleibt überall durchgehend; waagerechte Trennlinien laufen hinter ihr durch (Aussparung an der Linie) */
 /* Reiter Dateien als Tabelle wie die Zeitleiste der Akte: eine runde Karte, Datum | durchgehender farbiger Strich | Name mit Aktionen | Vorschau */
 #md-list.md-tab { background:#f2f5fc; border:1px solid #dbe3f0; border-radius:12px; padding:0; overflow:hidden; }
@@ -1679,6 +1684,7 @@ body.pe-open { overflow:hidden; }
 .tl-dg { margin:0 -12px; padding:0 12px; } .tl-dg2 { background:#e4ebfa; }
 .tl-dh { display:grid; grid-template-columns:100px 1fr; margin:0 -12px; padding:0 12px; border-top:2px solid #dbe3f0; font-size:14px; font-weight:800; color:#0f172a; letter-spacing:.02em; }
 .tl-dh-t { padding:9px 0 3px; white-space:nowrap; }
+.tl-dh { position:relative; } .tl-dh::after { content:''; position:absolute; z-index:2; left:0; right:0; bottom:0; height:1px; background:#d3dcee; pointer-events:none; }
 .tl-dh-s { border-left:3px solid var(--tlc,#6abf69); margin-top:-2px; }
 .tl-dh { cursor:pointer; -webkit-tap-highlight-color:transparent; } .tl-dh:focus-visible { outline:2px solid #3b82f6; outline-offset:-2px; }
 .tl-dh-s { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 2px 0 10px; min-height:100%; }
@@ -2669,7 +2675,7 @@ function kaStart() {
   <div class="a-pane">
   <div id="at-akte">
   <div class="card">
-    <div class="ak-h" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;">Zeitleiste<span id="a-audit-filter"></span></div>
+    <div class="ak-h" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;"><span id="a-audit-filter"></span></div>
     <div id="a-dok-pick" class="pick-box" style="display:none;">
       <div class="pick-h">Datei hinzufügen</div>
       <button type="button" class="btn btn-secondary" style="width:100%;" onclick="zuNext = null; document.getElementById('a-doc-in').click()">Datei aus dem Gerät wählen</button>
@@ -3405,7 +3411,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-05-a';
+var KA_V = '2026-12-05-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
