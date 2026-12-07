@@ -245,7 +245,7 @@ async function formularImport(entries) {
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anmeldeformular übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'erinnerung') {
       setIf('email', q.email);
-      addNote(d.einwilligung === 'ja' ? 'Terminerinnerung per E-Mail: Einwilligung erteilt am ' + new Date().toLocaleDateString('de-DE') : 'Terminerinnerung: keine Einwilligung (' + new Date().toLocaleDateString('de-DE') + ')');
+      p.erinnerung = { ok: d.einwilligung === 'ja', datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: 'Formular' };
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Einwilligung Terminerinnerung übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'aufklaerung') {
       var dk = d.dokument || {}; formMark(p, 'doc:' + dk.id, 'got');

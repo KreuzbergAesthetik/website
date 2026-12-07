@@ -38,10 +38,10 @@ function bkNudge(force) {
     bar.style.display = 'flex'; bar.dataset.slot = slot;
   } catch (x) {}
 }
-/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse); Versand bestätigst Du je Patient */
+/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse und Einwilligung im Feld „Terminerinnerung“); Versand bestätigst Du je Patient */
 function rmDue() {
   var out = [], fm = flagsMap();
-  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email) out.push({ p: p, e: f.rem }); });
+  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email && (remConsent(p) || {}).ok === true) out.push({ p: p, e: f.rem }); });
   return out.sort(function (a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? -1 : 1; });
 }
 function rmNudge(force) {

@@ -409,8 +409,20 @@ function renderHead() {
   var tAl = txtTile('allergien', 'Allergien', (hasWarn(p) ? 'a-warn ' : '') + 'a-allergy', 'Keine Angabe'), tAd = txtTile('adresse', 'Anschrift', 'a-half a-adr', 'Keine Anschrift');
   tiles.appendChild(tAl); tiles.appendChild(tAd);
   tiles.appendChild(txtTile('diagnosen', 'Erkrankungen / Diagnosen', '', 'Keine Angabe'));
+  tiles.appendChild(tileBox('erinnerung', 'Terminerinnerung', '', function (t, ed) {
+    var c = remConsent(p);
+    if (!ed) { var tx = mk('div', 'a-txt', 'Per E-Mail: ' + remConsentText(c)); if (!c || !c.ok) tx.style.color = '#94a3b8'; t.appendChild(tx); return; }
+    var sel = mk('select', 'form-control'); sel.id = 'a-tile-in';
+    [['ja', 'Einwilligung erteilt'], ['nein', 'Keine Einwilligung']].forEach(function (o) { var op = mk('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = c && !c.ok ? 'nein' : 'ja'; t.appendChild(sel);
+    var fb = mk('div', 'foot-bar'); fb.style.cssText = 'margin-top:10px; padding-top:10px;';
+    var rm = mk('button', 'btn btn-cancel', 'Entfernen'); rm.type = 'button'; rm.style.marginRight = 'auto'; rm.onclick = function () { tileEdit = ''; setRemConsent(p, null); };
+    var cb = mk('button', 'btn btn-cancel', 'Abbrechen'); cb.type = 'button'; cb.onclick = function () { tileEdit = ''; renderHead(); };
+    var sv = mk('button', 'btn btn-save', 'Speichern'); sv.type = 'button'; sv.onclick = function () { tileEdit = ''; setRemConsent(p, sel.value === 'ja', 'Praxis'); };
+    if (c) fb.appendChild(rm); fb.appendChild(cb); fb.appendChild(sv); t.appendChild(fb);
+  }));
   /* Leere Kacheln werden ausgeblendet; über das „+“ unten rechts lassen sie sich wieder anlegen */
-  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()]], fehlend = [];
+  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()], [7, 'erinnerung', 'Terminerinnerung', !remConsent(p)]], fehlend = [];
   KT.forEach(function (k) { var el = tiles.children[k[0]]; if (k[3] && tileEdit !== k[1] && el) { el.style.display = 'none'; fehlend.push(k); } });
   if (tAd.style.display === 'none') { kt.classList.remove('a-half'); }   /* ohne Anschrift steht Kontakt in voller Breite */
   tiles.setAttribute('data-n', [].filter.call(tiles.children, function (c) { return c.style.display !== 'none'; }).length);

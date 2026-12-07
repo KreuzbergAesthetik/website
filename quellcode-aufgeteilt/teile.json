@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "425b40afa8756a75af8108cafbff189dc8c432921d84cbbfd99a5e059300298e",
+  "sha256": "7817c7c99f508289b81e909d8f6752b1ac02f82709ab2baaf8dc54696b3d57e2",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -708,244 +708,244 @@
       "art": "js",
       "titel": "Hinweise an Patienten",
       "ab_zeile": 3676,
-      "zeilen": 358
+      "zeilen": 378
     },
     {
       "datei": "js/1020-globale-suche-im-kopfbereich.js",
       "art": "js",
       "titel": "Globale Suche im Kopfbereich",
-      "ab_zeile": 4034,
+      "ab_zeile": 4054,
       "zeilen": 167
     },
     {
       "datei": "js/1030-kalender.js",
       "art": "js",
       "titel": "Kalender",
-      "ab_zeile": 4201,
+      "ab_zeile": 4221,
       "zeilen": 301
     },
     {
       "datei": "js/1040-startseite.js",
       "art": "js",
       "titel": "Startseite",
-      "ab_zeile": 4502,
+      "ab_zeile": 4522,
       "zeilen": 282
     },
     {
       "datei": "js/1050-patienten-termine-doku.js",
       "art": "js",
       "titel": "Patienten, Termine, Doku",
-      "ab_zeile": 4784,
+      "ab_zeile": 4804,
       "zeilen": 84
     },
     {
       "datei": "js/1060-dateispeicher.js",
       "art": "js",
       "titel": "Dateispeicher ",
-      "ab_zeile": 4868,
+      "ab_zeile": 4888,
       "zeilen": 60
     },
     {
       "datei": "js/1070-rechnungen.js",
       "art": "js",
       "titel": "Rechnungen",
-      "ab_zeile": 4928,
+      "ab_zeile": 4948,
       "zeilen": 54
     },
     {
       "datei": "js/1080-leistungskategorien.js",
       "art": "js",
       "titel": "Leistungskategorien ",
-      "ab_zeile": 4982,
+      "ab_zeile": 5002,
       "zeilen": 145
     },
     {
       "datei": "js/1090-goae.js",
       "art": "js",
       "titel": "GOÄ",
-      "ab_zeile": 5127,
+      "ab_zeile": 5147,
       "zeilen": 832
     },
     {
       "datei": "js/1100-alle-tabellen.js",
       "art": "js",
       "titel": "Alle Tabellen",
-      "ab_zeile": 5959,
+      "ab_zeile": 5979,
       "zeilen": 160
     },
     {
       "datei": "js/1110-aufraeum-version.js",
       "art": "js",
       "titel": "AUFRÄUM-VERSION ",
-      "ab_zeile": 6119,
+      "ab_zeile": 6139,
       "zeilen": 120
     },
     {
       "datei": "js/1120-pdf-erzeugung.js",
       "art": "js",
       "titel": "PDF-Erzeugung ",
-      "ab_zeile": 6239,
+      "ab_zeile": 6259,
       "zeilen": 48
     },
     {
       "datei": "js/1130-qr-code-erzeugung.js",
       "art": "js",
       "titel": "QR-Code-Erzeugung ",
-      "ab_zeile": 6287,
+      "ab_zeile": 6307,
       "zeilen": 280
     },
     {
       "datei": "js/1140-briefumschlag-c6.js",
       "art": "js",
       "titel": "Briefumschlag C6 ",
-      "ab_zeile": 6567,
-      "zeilen": 547
+      "ab_zeile": 6587,
+      "zeilen": 559
     },
     {
       "datei": "js/1150-doppelte-akten-zusammenlegen.js",
       "art": "js",
       "titel": "Doppelte Akten zusammenlegen",
-      "ab_zeile": 7114,
+      "ab_zeile": 7146,
       "zeilen": 737
     },
     {
       "datei": "js/1160-dokumentation-eines-termins.js",
       "art": "js",
       "titel": "Dokumentation eines Termins ",
-      "ab_zeile": 7851,
+      "ab_zeile": 7883,
       "zeilen": 269
     },
     {
       "datei": "js/1170-statistik.js",
       "art": "js",
       "titel": "Statistik",
-      "ab_zeile": 8120,
+      "ab_zeile": 8152,
       "zeilen": 74
     },
     {
       "datei": "js/1180-zahlungen-und-ausgaben.js",
       "art": "js",
       "titel": "Zahlungen und Ausgaben",
-      "ab_zeile": 8194,
+      "ab_zeile": 8226,
       "zeilen": 108
     },
     {
       "datei": "js/1190-nachrichtenvorlagen-und-textbausteine.js",
       "art": "js",
       "titel": "Nachrichtenvorlagen und Textbausteine",
-      "ab_zeile": 8302,
+      "ab_zeile": 8334,
       "zeilen": 359
     },
     {
       "datei": "js/1200-kategorien-und-vorlagen.js",
       "art": "js",
       "titel": "Kategorien und Vorlagen",
-      "ab_zeile": 8661,
+      "ab_zeile": 8693,
       "zeilen": 345
     },
     {
       "datei": "js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js",
       "art": "js",
       "titel": "Unterschrift am Tablet, in die Original-PDF gestempelt",
-      "ab_zeile": 9006,
+      "ab_zeile": 9038,
       "zeilen": 240
     },
     {
       "datei": "js/1220-medien.js",
       "art": "js",
       "titel": "Medien",
-      "ab_zeile": 9246,
+      "ab_zeile": 9278,
       "zeilen": 491
     },
     {
       "datei": "js/1230-webformulare.js",
       "art": "js",
       "titel": "Webformulare",
-      "ab_zeile": 9737,
+      "ab_zeile": 9769,
       "zeilen": 278
     },
     {
       "datei": "js/1240-rechnungen-aus-pdf-importieren.js",
       "art": "js",
       "titel": "Rechnungen aus PDF importieren ",
-      "ab_zeile": 10015,
+      "ab_zeile": 10047,
       "zeilen": 198
     },
     {
       "datei": "js/1250-produktlager.js",
       "art": "js",
       "titel": "Produktlager",
-      "ab_zeile": 10213,
+      "ab_zeile": 10245,
       "zeilen": 549
     },
     {
       "datei": "js/1260-import-von-patienten-zips-aus-dem-altsystem.js",
       "art": "js",
       "titel": "Import von Patienten-ZIPs aus dem Altsystem ",
-      "ab_zeile": 10762,
+      "ab_zeile": 10794,
       "zeilen": 242
     },
     {
       "datei": "js/1270-sicherung.js",
       "art": "js",
       "titel": "Sicherung ",
-      "ab_zeile": 11004,
+      "ab_zeile": 11036,
       "zeilen": 219
     },
     {
       "datei": "js/1280-sicherung-als-zip.js",
       "art": "js",
       "titel": "Sicherung als ZIP",
-      "ab_zeile": 11223,
+      "ab_zeile": 11255,
       "zeilen": 319
     },
     {
       "datei": "js/1290-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 11542,
+      "ab_zeile": 11574,
       "zeilen": 288
     },
     {
       "datei": "js/1300-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 11830,
+      "ab_zeile": 11862,
       "zeilen": 140
     },
     {
       "datei": "html/1310-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 11970,
+      "ab_zeile": 12002,
       "zeilen": 1
     },
     {
       "datei": "js/1320-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 11971,
+      "ab_zeile": 12003,
       "zeilen": 0
     },
     {
       "datei": "html/1330-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 11971,
+      "ab_zeile": 12003,
       "zeilen": 9
     },
     {
       "datei": "js/1340-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 11980,
+      "ab_zeile": 12012,
       "zeilen": 12
     },
     {
       "datei": "html/1350-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 11992,
+      "ab_zeile": 12024,
       "zeilen": 2
     }
   ]

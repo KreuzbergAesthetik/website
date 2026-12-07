@@ -15,7 +15,7 @@ try {
   await page.waitForFunction(() => window.KA && KA.booted === true && !document.documentElement.classList.contains('locked'), null, { timeout: 15000 });
   const r = await page.evaluate(async () => {
     const out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.alert = () => {}; document.querySelectorAll('.toast,#bk-bar,#cu-tag').forEach(x => x.remove());
-    const now = Date.now(), D = 864e5, mkp = (id, vn, email) => ({ id, nr: 1, anrede: 'Frau', vorname: vn, nachname: 'Erinnerung' + id, dob: '01.02.1990', email, medikation: [], doku: [], bilder: [], erstellt: now - 9 * D, log: [], dokumente: [] });
+    const now = Date.now(), D = 864e5, mkp = (id, vn, email) => ({ id, nr: 1, anrede: 'Frau', vorname: vn, nachname: 'Erinnerung' + id, dob: '01.02.1990', email, erinnerung: { ok: true, datum: '01.11.2026', via: 'Formular' }, medikation: [], doku: [], bilder: [], erstellt: now - 9 * D, log: [], dokumente: [] });
     const ev = (id, pid, n) => ({ id, patientId: pid, patient: 'x', date: iso(new Date(now + n * D)), time: '14:00', dur: 30, title: 'Behandlung', typ: 'Behandlung' });
     patients.length = 0; patients.push(mkp('r1', 'Anna', 'anna@example.org'), mkp('r2', 'Berta', ''), mkp('r3', 'Clara', 'clara@example.org'));
     events.length = 0; events.push(ev(1, 'r1', 1), ev(2, 'r2', 1), ev(3, 'r3', 5)); persist();

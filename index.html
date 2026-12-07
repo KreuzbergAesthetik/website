@@ -3421,7 +3421,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-07-c';
+var KA_V = '2026-12-07-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3700,7 +3700,7 @@ function flagsMap() {
     var t = new Date(e.date + 'T' + e.time + ':00').getTime(); if (!(t >= now)) return;
     var q = m.byId[p.id]; if (!q.next || t < q.nextT) { q.next = e; q.nextT = t; }
   });
-  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
+  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && (remConsent(patients.filter(function (x) { return String(x.id) === k; })[0] || {}) || {}).ok !== false && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
   /* Wiedervorstellung: ab dem empfohlenen Datum erinnern, solange kein zukünftiger Termin gebucht ist. */
   Object.keys(m.byId).forEach(function (k) {
     var q = m.byId[k], p = patients.filter(function (x) { return String(x.id) === k; })[0];
@@ -3721,6 +3721,26 @@ function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.stat
 function anamConfirm(p) {
   bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
+}
+/* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
+   Ältere Akten haben sie nur als Zeile in der Notiz (aus dem Formular); die wird gelesen, solange das Feld fehlt. */
+function remConsent(p) {
+  if (p && p.erinnerung && typeof p.erinnerung.ok === 'boolean') return p.erinnerung;
+  if (p && p.erinnerung && p.erinnerung.via === 'entfernt') return null;
+  var n = String(p && p.notizen || ''), m = n.match(/Terminerinnerung per E-Mail: Einwilligung erteilt am (\d\d?\.\d\d?\.\d{4})/g), k = n.match(/Terminerinnerung: keine Einwilligung \((\d\d?\.\d\d?\.\d{4})\)/g);
+  var last = function (arr, re) { if (!arr) return null; var x = re.exec(arr[arr.length - 1]); return x ? x[1] : null; };
+  var dj = last(m, /(\d\d?\.\d\d?\.\d{4})/), dn = last(k, /(\d\d?\.\d\d?\.\d{4})/);
+  var toN = function (d) { var a = d.split('.'); return +a[2] * 10000 + +a[1] * 100 + +a[0]; };
+  if (dj && (!dn || toN(dj) >= toN(dn))) return { ok: true, datum: dj, via: 'Notiz' };
+  if (dn) return { ok: false, datum: dn, via: 'Notiz' };
+  return null;
+}
+function remConsentText(c) { return !c ? 'Keine Angabe' : c.ok ? 'Einwilligung erteilt' + (c.datum ? ' am ' + c.datum : '') + (c.via === 'Formular' ? ' (Formular)' : '') : 'Keine Einwilligung' + (c.datum ? ' (' + c.datum + ')' : ''); }
+function setRemConsent(p, ok, via) {
+  var old = remConsent(p), v = ok === null ? null : { ok: !!ok, datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: via || 'Praxis' };
+  p.erinnerung = v || { ok: null, via: 'entfernt' };   /* „entfernt“ verdeckt auch eine ältere Zeile in der Notiz */
+  auditOne(p, 'Stammdaten', 'Terminerinnerung per E-Mail', remConsentText(old), v ? remConsentText(v) : '[entfernt]');
+  persist(); if (curP === p) { renderHead(); renderFlags(); } renderPatients();
 }
 function setWiedervorstellung(p, date) {
   var old = p.wiedervorstellung || '', v = String(date || '').trim();
@@ -6975,8 +6995,20 @@ function renderHead() {
   var tAl = txtTile('allergien', 'Allergien', (hasWarn(p) ? 'a-warn ' : '') + 'a-allergy', 'Keine Angabe'), tAd = txtTile('adresse', 'Anschrift', 'a-half a-adr', 'Keine Anschrift');
   tiles.appendChild(tAl); tiles.appendChild(tAd);
   tiles.appendChild(txtTile('diagnosen', 'Erkrankungen / Diagnosen', '', 'Keine Angabe'));
+  tiles.appendChild(tileBox('erinnerung', 'Terminerinnerung', '', function (t, ed) {
+    var c = remConsent(p);
+    if (!ed) { var tx = mk('div', 'a-txt', 'Per E-Mail: ' + remConsentText(c)); if (!c || !c.ok) tx.style.color = '#94a3b8'; t.appendChild(tx); return; }
+    var sel = mk('select', 'form-control'); sel.id = 'a-tile-in';
+    [['ja', 'Einwilligung erteilt'], ['nein', 'Keine Einwilligung']].forEach(function (o) { var op = mk('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = c && !c.ok ? 'nein' : 'ja'; t.appendChild(sel);
+    var fb = mk('div', 'foot-bar'); fb.style.cssText = 'margin-top:10px; padding-top:10px;';
+    var rm = mk('button', 'btn btn-cancel', 'Entfernen'); rm.type = 'button'; rm.style.marginRight = 'auto'; rm.onclick = function () { tileEdit = ''; setRemConsent(p, null); };
+    var cb = mk('button', 'btn btn-cancel', 'Abbrechen'); cb.type = 'button'; cb.onclick = function () { tileEdit = ''; renderHead(); };
+    var sv = mk('button', 'btn btn-save', 'Speichern'); sv.type = 'button'; sv.onclick = function () { tileEdit = ''; setRemConsent(p, sel.value === 'ja', 'Praxis'); };
+    if (c) fb.appendChild(rm); fb.appendChild(cb); fb.appendChild(sv); t.appendChild(fb);
+  }));
   /* Leere Kacheln werden ausgeblendet; über das „+“ unten rechts lassen sie sich wieder anlegen */
-  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()]], fehlend = [];
+  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()], [7, 'erinnerung', 'Terminerinnerung', !remConsent(p)]], fehlend = [];
   KT.forEach(function (k) { var el = tiles.children[k[0]]; if (k[3] && tileEdit !== k[1] && el) { el.style.display = 'none'; fehlend.push(k); } });
   if (tAd.style.display === 'none') { kt.classList.remove('a-half'); }   /* ohne Anschrift steht Kontakt in voller Breite */
   tiles.setAttribute('data-n', [].filter.call(tiles.children, function (c) { return c.style.display !== 'none'; }).length);
@@ -9981,7 +10013,7 @@ async function formularImport(entries) {
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anmeldeformular übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'erinnerung') {
       setIf('email', q.email);
-      addNote(d.einwilligung === 'ja' ? 'Terminerinnerung per E-Mail: Einwilligung erteilt am ' + new Date().toLocaleDateString('de-DE') : 'Terminerinnerung: keine Einwilligung (' + new Date().toLocaleDateString('de-DE') + ')');
+      p.erinnerung = { ok: d.einwilligung === 'ja', datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: 'Formular' };
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Einwilligung Terminerinnerung übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'aufklaerung') {
       var dk = d.dokument || {}; formMark(p, 'doc:' + dk.id, 'got');
@@ -11579,10 +11611,10 @@ function bkNudge(force) {
     bar.style.display = 'flex'; bar.dataset.slot = slot;
   } catch (x) {}
 }
-/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse); Versand bestätigst Du je Patient */
+/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse und Einwilligung im Feld „Terminerinnerung“); Versand bestätigst Du je Patient */
 function rmDue() {
   var out = [], fm = flagsMap();
-  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email) out.push({ p: p, e: f.rem }); });
+  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email && (remConsent(p) || {}).ok === true) out.push({ p: p, e: f.rem }); });
   return out.sort(function (a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? -1 : 1; });
 }
 function rmNudge(force) {
