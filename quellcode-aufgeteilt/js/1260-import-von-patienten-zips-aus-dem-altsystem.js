@@ -237,6 +237,7 @@ async function saveTermin() {
   persist(); renderCal();
   closeTermin();
   offerVorlagen(ev);
+  if (editId) bestAbgleich(); else bestPlan(ev, Date.now() + 30 * 60000);
 }
 
 /* Backup: Export und Import */

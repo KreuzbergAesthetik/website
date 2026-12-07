@@ -179,7 +179,7 @@ function tvBestaetigung(p, e) {
 }
 async function tvCancel(e, p) {
   if (!await kaConfirm('Termin am ' + fmtD(e.date) + ' um ' + e.time + ' absagen? Er bleibt als abgesagt im Kalender stehen.')) return;
-  e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview');
+  e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich();
   if (p && p.email && await kaConfirm('Absagebestätigung per E-Mail an ' + nameKey(p) + ' vorbereiten?')) { setTimeout(function () { phEvent = e; try { tvMail(p, 'Bestätigung Terminabsage (E-Mail)', ['Bestätigung Deiner Terminabsage', '{AnredeInformell},\n\nDein Termin am {TerminDatum} um {Uhrzeit} Uhr wurde erfolgreich abgesagt.\n\nManuel von Kreuzberg Ästhetik']); } finally { phEvent = null; } }, 100); }
 }
 function openTerminView(id, keep) {
@@ -249,7 +249,7 @@ function openTerminView(id, keep) {
   }
   /* Fuß: nur Löschen */
   var ft = mk('div', 'tv-foot');
-  var del = mk('button', 'tv-fbtn tv-fdel'); del.type = 'button'; del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Löschen</span>'; del.title = 'Termin löschen'; del.setAttribute('aria-label', 'Termin löschen'); del.type = 'button'; del.onclick = async function () { if (!await kaConfirm('Termin wirklich löschen?')) return; events = events.filter(function (x) { return x.id !== id; }); persist(); renderCal(); closeModal('modal-tview'); }; ft.appendChild(del);
+  var del = mk('button', 'tv-fbtn tv-fdel'); del.type = 'button'; del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Löschen</span>'; del.title = 'Termin löschen'; del.setAttribute('aria-label', 'Termin löschen'); del.type = 'button'; del.onclick = async function () { if (!await kaConfirm('Termin wirklich löschen?')) return; events = events.filter(function (x) { return x.id !== id; }); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich(); }; ft.appendChild(del);
   ft.appendChild(del);
   var fsp = mk('span'); fsp.style.flex = '1'; ft.appendChild(fsp);
   var fb = function (k, t, fn, lb) { var b = tvIcon(k, t, fn); b.className = 'tv-fbtn tf-' + k; b.innerHTML = tvSvg(k) + '<span>' + lb + '</span>'; ft.appendChild(b); };

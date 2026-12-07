@@ -38,6 +38,10 @@
       </div></details><details class="settings-section"><summary>Terminerinnerung</summary><div class="settings-content">
     <div class="form-group" style="max-width:220px"><label>Erinnerung fällig ab (Tage vor dem Termin)</label><input type="text" id="s-remdays" class="form-control" inputmode="numeric" placeholder="2"></div>
     <div style="font-size:12px; color:#64748b;">Leer lassen = 2 Tage. 0 = erst am Tag des Termins.</div>
+    <label style="display:flex; gap:8px; align-items:flex-start; margin-top:14px; font-size:14px;"><input type="checkbox" id="s-autobest" style="margin-top:3px;"> <span>Terminbestätigung automatisch senden: 30 Minuten nach dem Anlegen, als geschützte PDF über den Server. Nur bei Einwilligung im Feld „Terminerinnerung“.</span></label>
+    <div style="font-size:12px; color:#64748b; margin:4px 0 10px;">Passwort der PDF: Geburtsdatum (TTMMJJJJ) + PLZ + letzte 4 Ziffern der Handynummer. Braucht den Geräte-Abgleich und das neue Mail-Snippet auf dem Server.</div>
+    <div style="font-weight:600; font-size:13px; margin:8px 0 4px;">Geplante Mails</div>
+    <div id="s-mailq"></div>
     </div></details><details class="settings-section"><summary>Namensdarstellung</summary><div class="settings-content">
       <div style="font-size:12px; color:#64748b; margin-bottom:8px;">Akademische Titel stehen im eigenen Feld „Titel“, nicht mehr im Namen. Falls die Umstellung etwas durcheinandergebracht hat, kannst Du sie hier zurücknehmen.</div>
       <button type="button" class="btn btn-cancel" onclick="titelRueckgaengig()">Umstellung rückgängig machen</button>

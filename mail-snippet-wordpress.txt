@@ -1,11 +1,20 @@
 /*
- * Zusatz-Snippet für Kreuzberg Ästhetik: Text-E-Mails direkt aus der Praxis-App senden.
+ * Zusatz-Snippet für Kreuzberg Ästhetik: E-Mails direkt aus der Praxis-App senden (Version 2).
  * Das ist ein EIGENES kleines Snippet in WPCode (PHP-Snippet, überall ausführen). Das bisherige große Snippet bleibt unverändert.
+ * Version 2 ersetzt Version 1 vollständig: den alten Inhalt dieses Snippets löschen und diesen hier einfügen.
  *
- * - Nur Text, ein Empfänger, keine Anhänge. Der Text läuft per HTTPS über diesen Server und wird nicht gespeichert.
+ * - Ein Empfänger, Text, optional EIN Anhang. Anhänge werden nur als passwortgeschützte PDF (AES-256) angenommen,
+ *   alles andere lehnt der Server ab. Das Passwort kennt der Server nicht.
+ * - Geplanter Versand (Terminbestätigung 30 Minuten nach dem Anlegen): Text und geschützte PDF liegen bis zum Versand
+ *   in wp-content/ka-daten/mailq (höchstens 40 Minuten im Voraus) und werden nach dem Versand sofort gelöscht.
+ *   Danach bleibt nur ein Vermerk „gesendet/Fehler“ ohne Inhalt, der nach 3 Tagen gelöscht wird.
  * - Die App weist sich mit dem Zugangsschlüssel des Geräte-Abgleichs aus. Ohne eingerichteten Abgleich wird nichts gesendet.
- * - Adresse: https://www.kreuzberg-aesthetik.de/wp-json/ka/v1/mail
- * - Ausschalten: 'AN' auf false setzen oder das Snippet deaktivieren.
+ *   Geplante Mails kann nur das Gerät mit demselben Zugangsschlüssel zurücknehmen oder abfragen.
+ * - Adressen: …/wp-json/ka/v1/mail, …/mail/storno, …/mail/status
+ * - Ausschalten: 'AN' auf false setzen oder das Snippet deaktivieren (geplante Mails werden dann nicht mehr gesendet).
+ * - Der Versand zum geplanten Zeitpunkt läuft über WP-Cron und zusätzlich bei jedem Aufruf der App (Abgleich, Mail).
+ *   Auf Seiten mit wenig Besuch kann sich der Versand dadurch um einige Minuten verzögern; nach 2 Stunden ohne
+ *   erfolgreichen Versand wird die Mail verworfen.
  */
 if (!function_exists('ka_mailsend')) {
     function ka_mailcfg() {
@@ -13,39 +22,145 @@ if (!function_exists('ka_mailsend')) {
             'AN'            => true,
             'ABSENDER'      => 'info@kreuzberg-aesthetik.de',   // muss vom Webhoster versendet werden dürfen
             'ABSENDER_NAME' => 'Kreuzberg Ästhetik',
-            'PRO_TAG'       => 40,                               // höchstens so viele E-Mails pro Tag
+            'PRO_TAG'       => 40,                               // höchstens so viele E-Mails pro Tag (sofort + geplant)
+            'MAX_VORAUS'    => 2400,                             // geplanter Versand höchstens so viele Sekunden im Voraus (40 Minuten)
+            'MAX_PDF'       => 3145728,                          // Anhang höchstens 3 MB
             'ERLAUBT'       => array('https://kreuzbergaesthetik.github.io', 'https://fellamanuel-arch.github.io'),
         );
     }
-    function ka_mailsend($req) {
+    function ka_mq_dir() {
+        $d = WP_CONTENT_DIR . '/ka-daten/mailq';
+        if (!is_dir($d)) { wp_mkdir_p($d); @file_put_contents($d . '/.htaccess', "Require all denied\nDeny from all\n"); @file_put_contents($d . '/index.html', ''); }
+        return $d;
+    }
+    function ka_mq_fail($code, $msg) { return new WP_REST_Response(array('ok' => false, 'error' => $msg), $code); }
+    /* gemeinsame Prüfung: an, Herkunft, Zugangsschlüssel; gibt den Hash des Schlüssels zurück oder eine Fehlerantwort */
+    function ka_mq_auth($req) {
         $c = ka_mailcfg();
-        $fail = function ($code, $msg) { return new WP_REST_Response(array('ok' => false, 'error' => $msg), $code); };
-        if (empty($c['AN'])) return $fail(403, 'Der Mailversand ist im Server-Skript ausgeschaltet.');
+        if (empty($c['AN'])) return ka_mq_fail(403, 'Der Mailversand ist im Server-Skript ausgeschaltet.');
         $origin = (string) $req->get_header('origin');
-        if ($origin && !in_array($origin, $c['ERLAUBT'], true)) return $fail(403, 'Nicht erlaubt.');
+        if ($origin && !in_array($origin, $c['ERLAUBT'], true)) return ka_mq_fail(403, 'Nicht erlaubt.');
         $ipKey = 'ka_mf_' . md5(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'x');
-        if ((int) get_transient($ipKey) >= 40) return $fail(429, 'Zu viele Fehlversuche. Bitte in einer Stunde noch einmal versuchen.');
+        if ((int) get_transient($ipKey) >= 40) return ka_mq_fail(429, 'Zu viele Fehlversuche. Bitte in einer Stunde noch einmal versuchen.');
         $t = strtolower((string) $req->get_param('t'));
         if (!preg_match('/^[0-9a-f]{64}$/', $t) || !is_dir(WP_CONTENT_DIR . '/ka-daten/v/' . hash('sha256', $t))) {
             set_transient($ipKey, (int) get_transient($ipKey) + 1, HOUR_IN_SECONDS);
-            return $fail(403, 'Dieses Gerät ist nicht für den Server angemeldet. Bitte unter Geräte-Abgleich einrichten.');
+            return ka_mq_fail(403, 'Dieses Gerät ist nicht für den Server angemeldet. Bitte unter Geräte-Abgleich einrichten.');
         }
+        return hash('sha256', 'mailq|' . $t);
+    }
+    function ka_mq_headers() {
+        $c = ka_mailcfg(); $von = (string) $c['ABSENDER'];
+        return array('Content-Type: text/plain; charset=UTF-8', 'From: ' . $c['ABSENDER_NAME'] . ' <' . $von . '>', 'Reply-To: ' . $von);
+    }
+    function ka_mq_count_ok() {
+        $c = ka_mailcfg(); $dayKey = 'ka_mail_' . current_time('Ymd'); $n = (int) get_transient($dayKey);
+        return $n < (int) $c['PRO_TAG'] ? $n : false;
+    }
+    function ka_mq_count_add() { $dayKey = 'ka_mail_' . current_time('Ymd'); set_transient($dayKey, (int) get_transient($dayKey) + 1, DAY_IN_SECONDS); }
+    /* Versand mit Anhang: Kopie unter lesbarem Namen im temporären Ordner, danach gelöscht */
+    function ka_mq_send($an, $b, $x, $pdfPath, $pdfName) {
+        $att = array(); $tmpDir = '';
+        if ($pdfPath && is_file($pdfPath)) {
+            $tmpDir = trailingslashit(get_temp_dir()) . 'ka-' . bin2hex(random_bytes(8));
+            wp_mkdir_p($tmpDir); $att[] = $tmpDir . '/' . $pdfName; @copy($pdfPath, $att[0]);
+        }
+        $ok = wp_mail($an, $b, $x, ka_mq_headers(), $att);
+        if ($tmpDir) { foreach ($att as $f) @unlink($f); @rmdir($tmpDir); }
+        return $ok;
+    }
+    function ka_mq_pdfname($n) {
+        $n = preg_replace('/[^A-Za-z0-9_.-]+/', '_', (string) $n);
+        if (!preg_match('/\.pdf$/i', $n)) $n .= '.pdf';
+        return substr($n, 0, 80);
+    }
+    /* fällige geplante Mails senden; abgelaufene Vermerke löschen */
+    function ka_mq_run() {
+        if (get_transient('ka_mq_lock')) return; set_transient('ka_mq_lock', 1, 60);
+        $d = ka_mq_dir(); $now = time();
+        foreach (glob($d . '/*.json') ?: array() as $f) {
+            $j = json_decode((string) @file_get_contents($f), true); $id = basename($f, '.json');
+            if (!is_array($j)) { @unlink($f); continue; }
+            if ((int) $j['um'] > $now) continue;
+            $pdf = $d . '/' . $id . '.pdf';
+            $ok = false;
+            if (ka_mq_count_ok() !== false) { $ok = ka_mq_send($j['an'], $j['b'], $j['x'], is_file($pdf) ? $pdf : '', $j['name']); if ($ok) ka_mq_count_add(); }
+            if ($ok || $now - (int) $j['um'] > 7200) {
+                @unlink($f); @unlink($pdf);
+                @file_put_contents($d . '/' . $id . '.done', wp_json_encode(array('o' => $j['o'], 's' => $ok ? 'gesendet' : 'fehler', 'ts' => $now)));
+            }
+        }
+        foreach (glob($d . '/*.done') ?: array() as $f) { if ($now - filemtime($f) > 3 * DAY_IN_SECONDS) @unlink($f); }
+        delete_transient('ka_mq_lock');
+    }
+    add_action('ka_mailq_run', 'ka_mq_run');
+    add_action('init', function () { if (!get_transient('ka_mq_tick')) { set_transient('ka_mq_tick', 1, 60); if (is_dir(WP_CONTENT_DIR . '/ka-daten/mailq')) ka_mq_run(); } });
+
+    function ka_mailsend($req) {
+        $o = ka_mq_auth($req); if ($o instanceof WP_REST_Response) return $o;
+        $c = ka_mailcfg();
         $an = trim((string) $req->get_param('an'));
         $b  = trim(preg_replace('/[\r\n\t]+/', ' ', (string) $req->get_param('b')));
         $x  = str_replace("\r\n", "\n", (string) $req->get_param('x'));
-        if ($an === '' || !is_email($an) || preg_match('/[,;<>\s]/', $an)) return $fail(400, 'Die Empfängeradresse ist ungültig.');
-        if ($b === '' || strlen($b) > 250) return $fail(400, 'Bitte einen Betreff mit höchstens 250 Zeichen angeben.');
-        if (strlen($x) > 20000) return $fail(400, 'Der Text ist zu lang (höchstens 20.000 Zeichen).');
-        $dayKey = 'ka_mail_' . current_time('Ymd'); $n = (int) get_transient($dayKey);
-        if ($n >= (int) $c['PRO_TAG']) return $fail(429, 'Heute wurden schon ' . $n . ' E-Mails aus der App gesendet (Grenze PRO_TAG im Snippet).');
-        $von = (string) $c['ABSENDER'];
-        if (!is_email($von)) return $fail(500, 'Im Snippet ist kein gültiger ABSENDER eingetragen.');
-        $headers = array('Content-Type: text/plain; charset=UTF-8', 'From: ' . $c['ABSENDER_NAME'] . ' <' . $von . '>', 'Reply-To: ' . $von);
-        if (!wp_mail($an, $b, $x, $headers)) return $fail(502, 'Der Server konnte die E-Mail nicht senden. Bitte den Mailversand beim Webhoster bzw. im SMTP-Plugin prüfen.');
-        set_transient($dayKey, $n + 1, DAY_IN_SECONDS);
-        return new WP_REST_Response(array('ok' => true, 'von' => $von, 'heute' => $n + 1), 200);
+        if ($an === '' || !is_email($an) || preg_match('/[,;<>\s]/', $an)) return ka_mq_fail(400, 'Die Empfängeradresse ist ungültig.');
+        if ($b === '' || strlen($b) > 250) return ka_mq_fail(400, 'Bitte einen Betreff mit höchstens 250 Zeichen angeben.');
+        if (strlen($x) > 20000) return ka_mq_fail(400, 'Der Text ist zu lang (höchstens 20.000 Zeichen).');
+        if (!is_email((string) $c['ABSENDER'])) return ka_mq_fail(500, 'Im Snippet ist kein gültiger ABSENDER eingetragen.');
+        /* Anhang: nur passwortgeschützte PDF (AES-256) */
+        $files = $req->get_file_params(); $pdfTmp = ''; $pdfName = '';
+        if (!empty($files['a']) && !empty($files['a']['tmp_name'])) {
+            $fa = $files['a'];
+            if (!empty($fa['error']) || !is_uploaded_file($fa['tmp_name'])) return ka_mq_fail(400, 'Der Anhang ist nicht angekommen.');
+            if ((int) $fa['size'] > (int) $c['MAX_PDF']) return ka_mq_fail(400, 'Der Anhang ist zu groß.');
+            $raw = (string) file_get_contents($fa['tmp_name']);
+            if (strncmp($raw, '%PDF-', 5) !== 0 || strpos($raw, '/Encrypt') === false || strpos($raw, '/AESV3') === false)
+                return ka_mq_fail(400, 'Es werden nur passwortgeschützte PDF-Dateien versendet.');
+            $pdfTmp = $fa['tmp_name']; $pdfName = ka_mq_pdfname(isset($fa['name']) ? $fa['name'] : 'Dokument.pdf');
+        }
+        $um = (int) $req->get_param('um'); $now = time();
+        if ($um > $now + 30) {
+            if ($um > $now + (int) $c['MAX_VORAUS']) return ka_mq_fail(400, 'Geplanter Versand liegt zu weit in der Zukunft.');
+            $d = ka_mq_dir(); $id = bin2hex(random_bytes(12));
+            if ($pdfTmp && !@move_uploaded_file($pdfTmp, $d . '/' . $id . '.pdf')) return ka_mq_fail(500, 'Der Anhang konnte nicht abgelegt werden.');
+            if (!@file_put_contents($d . '/' . $id . '.json', wp_json_encode(array('o' => $o, 'an' => $an, 'b' => $b, 'x' => $x, 'um' => $um, 'name' => $pdfName)))) { @unlink($d . '/' . $id . '.pdf'); return ka_mq_fail(500, 'Die Mail konnte nicht geplant werden.'); }
+            wp_schedule_single_event($um, 'ka_mailq_run');
+            return new WP_REST_Response(array('ok' => true, 'v2' => true, 'id' => $id, 'um' => $um, 'von' => $c['ABSENDER']), 200);
+        }
+        $n = ka_mq_count_ok();
+        if ($n === false) return ka_mq_fail(429, 'Heute wurden schon zu viele E-Mails aus der App gesendet (Grenze PRO_TAG im Snippet).');
+        if (!ka_mq_send($an, $b, $x, $pdfTmp, $pdfName)) return ka_mq_fail(502, 'Der Server konnte die E-Mail nicht senden. Bitte den Mailversand beim Webhoster bzw. im SMTP-Plugin prüfen.');
+        ka_mq_count_add();
+        return new WP_REST_Response(array('ok' => true, 'v2' => true, 'von' => $c['ABSENDER'], 'heute' => $n + 1), 200);
+    }
+    function ka_mailstorno($req) {
+        $o = ka_mq_auth($req); if ($o instanceof WP_REST_Response) return $o;
+        $id = (string) $req->get_param('id'); if (!preg_match('/^[0-9a-f]{24}$/', $id)) return ka_mq_fail(400, 'Ungültige Anfrage.');
+        $d = ka_mq_dir(); $f = $d . '/' . $id . '.json';
+        if (!is_file($f)) return new WP_REST_Response(array('ok' => true, 'v2' => true, 's' => is_file($d . '/' . $id . '.done') ? 'schon_gesendet' : 'unbekannt'), 200);
+        $j = json_decode((string) @file_get_contents($f), true);
+        if (!is_array($j) || !hash_equals((string) $j['o'], $o)) return ka_mq_fail(403, 'Nicht erlaubt.');
+        @unlink($f); @unlink($d . '/' . $id . '.pdf');
+        return new WP_REST_Response(array('ok' => true, 'v2' => true, 's' => 'zurueckgenommen'), 200);
+    }
+    function ka_mailstatus($req) {
+        $o = ka_mq_auth($req); if ($o instanceof WP_REST_Response) return $o;
+        ka_mq_run();
+        $d = ka_mq_dir(); $out = array();
+        foreach (array_slice(explode(',', (string) $req->get_param('ids')), 0, 100) as $id) {
+            if (!preg_match('/^[0-9a-f]{24}$/', $id)) continue;
+            $s = 'unbekannt';
+            foreach (array('json' => 'geplant', 'done' => '') as $ext => $st) {
+                $f = $d . '/' . $id . '.' . $ext; if (!is_file($f)) continue;
+                $j = json_decode((string) @file_get_contents($f), true);
+                if (is_array($j) && hash_equals((string) $j['o'], $o)) $s = $st ? $st : (string) $j['s'];
+            }
+            $out[$id] = $s;
+        }
+        return new WP_REST_Response(array('ok' => true, 'v2' => true, 'status' => $out), 200);
     }
     add_action('rest_api_init', function () {
         register_rest_route('ka/v1', '/mail', array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'ka_mailsend'));
+        register_rest_route('ka/v1', '/mail/storno', array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'ka_mailstorno'));
+        register_rest_route('ka/v1', '/mail/status', array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'ka_mailstatus'));
     });
 }
