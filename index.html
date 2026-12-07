@@ -1558,6 +1558,9 @@ body.pe-open { overflow:hidden; }
 .tl-docp { display:flex; align-items:center; gap:10px; margin-top:6px; cursor:pointer; }
 .tl-docp .md-ic { width:34px; height:44px; } .tl-docp .tl-docn { font-size:13px; font-weight:600; color:#0f172a; min-width:0; overflow-wrap:anywhere; } .tl-docp .tl-docs { font-size:11.5px; color:#64748b; }
 /* Update-Hinweis: Später-Knopf auf dunklem Grund gut lesbar */
+#rm-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:87; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; border-left:5px solid #f59e0b; } #rm-bar span { flex:1; } #rm-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
+@media (max-width:699px) and (orientation:portrait) { #rm-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
+.rm-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #e2e8f0; } .rm-row:first-child { border-top:0; } .rm-row .rm-t { flex:1; min-width:0; } .rm-row .rm-t b { display:block; font-size:14px; } .rm-row .rm-t span { font-size:12px; color:#64748b; }
 #bk-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:88; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; } #bk-bar span { flex:1; } #bk-bar.bk-warn { border-left:5px solid #f97316; } #bk-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
 @media (max-width:699px) and (orientation:portrait) { #bk-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
 .bk-dot { position:relative; } .bk-dot::after { content:''; position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:#eab308; box-shadow:0 0 0 2px #fff; } .bk-dot2::after { background:#ef4444; }
@@ -3374,6 +3377,12 @@ function kaStart() {
 </div>
 
 <!-- MODAL: E-MAIL -->
+<div id="modal-rem" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header"><strong>Terminerinnerungen</strong><button type="button" class="close-btn" onclick="closeModal('modal-rem')">&times;</button></div>
+    <div id="rm-list"></div>
+  </div>
+</div>
 <div id="modal-mail" class="modal-overlay">
   <div class="modal-box">
     <div class="modal-header"><strong>E-Mail senden</strong><button type="button" class="close-btn" onclick="closeModal('modal-mail')">&times;</button></div>
@@ -3412,7 +3421,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-07-b';
+var KA_V = '2026-12-07-c';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -11570,6 +11579,38 @@ function bkNudge(force) {
     bar.style.display = 'flex'; bar.dataset.slot = slot;
   } catch (x) {}
 }
+/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse); Versand bestätigst Du je Patient */
+function rmDue() {
+  var out = [], fm = flagsMap();
+  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email) out.push({ p: p, e: f.rem }); });
+  return out.sort(function (a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? -1 : 1; });
+}
+function rmNudge(force) {
+  try {
+    var bar = document.getElementById('rm-bar'); if (!bar) return;
+    var n = rmDue().length, bk = document.getElementById('bk-bar');
+    if (!n || document.hidden || document.documentElement.classList.contains('locked')) { if (!n) bar.style.display = 'none'; return; }
+    if (bk && bk.style.display !== 'none') return;
+    var slot = iso(new Date()) + (new Date().getHours() >= 16 ? 'b' : 'a') + n, seen = null; try { seen = kaGet('ka_rmnudge'); } catch (x) {}
+    if (!force && seen === slot) return;
+    document.getElementById('rm-bar-t').textContent = n === 1 ? '1 Terminerinnerung bereit.' : n + ' Terminerinnerungen bereit.';
+    bar.style.display = 'flex'; bar.dataset.slot = slot;
+  } catch (x) {}
+}
+function rmLater() { var bar = document.getElementById('rm-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_rmnudge', bar.dataset.slot || ''); } catch (x) {} } }
+function rmOpen() {
+  rmLater(); var box = document.getElementById('rm-list'); box.innerHTML = ''; var l = rmDue();
+  if (!l.length) box.appendChild(mk('div', 'hm-empty', 'Keine Terminerinnerung fällig.'));
+  l.forEach(function (x) {
+    var it = flagItems(x.p).filter(function (i) { return /^Terminerinnerung: /.test(i.label); })[0]; if (!it) return;
+    var r = mk('div', 'rm-row'), t = mk('div', 'rm-t'); t.appendChild(mk('b', '', dnP(x.p))); t.appendChild(mk('span', '', fmtTermin(x.e)));
+    var sb = mk('button', 'btn btn-save', 'Senden'); sb.type = 'button'; sb.onclick = function () { closeModal('modal-rem'); setTimeout(it.menu[0][1], 0); };
+    var db = mk('button', 'btn btn-cancel', 'Schon erinnert'); db.type = 'button'; db.onclick = function () { it.menu[1][1](); rmOpen(); };
+    r.appendChild(t); r.appendChild(db); r.appendChild(sb); box.appendChild(r);
+  });
+  openModal('modal-rem');
+}
+setTimeout(rmNudge, 3500); setInterval(rmNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(rmNudge, 700); });
 function bkLater() { var bar = document.getElementById('bk-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_bknudge', bar.dataset.slot || ''); } catch (x) {} } }
 function bkNow() { bkLater(); exportData(); }
 setTimeout(bkNudge, 2500); setInterval(bkNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(bkNudge, 400); });
@@ -11928,6 +11969,7 @@ try { KS.init(); } catch (x) {}
 
 </script>
 <script>kaStart();</script>
+<div id="rm-bar" style="display:none"><span id="rm-bar-t"></span><button type="button" class="btn btn-cancel" onclick="rmLater()">Später</button><button type="button" class="btn btn-save" onclick="rmOpen()">Ansehen</button></div>
 <div id="bk-bar" style="display:none"><span id="bk-bar-t"></span><button type="button" class="btn btn-cancel" onclick="bkLater()">Später</button><button type="button" class="btn btn-save" onclick="bkNow()">Jetzt sichern</button></div>
 <div id="ks-bar" style="display:none; position:fixed; left:12px; right:12px; bottom:12px; z-index:89; background:#0f172a; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; justify-content:space-between"><span id="ks-bar-t" style="font-size:14px"></span><button type="button" class="btn btn-save btn-sm" onclick="KS.abrufen()">Abrufen</button></div>
 <div id="upd-bar" style="display:none; position:fixed; left:12px; right:12px; bottom:12px; z-index:90; background:#0f172a; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35);">

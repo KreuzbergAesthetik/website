@@ -38,6 +38,38 @@ function bkNudge(force) {
     bar.style.display = 'flex'; bar.dataset.slot = slot;
   } catch (x) {}
 }
+/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse); Versand bestätigst Du je Patient */
+function rmDue() {
+  var out = [], fm = flagsMap();
+  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email) out.push({ p: p, e: f.rem }); });
+  return out.sort(function (a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? -1 : 1; });
+}
+function rmNudge(force) {
+  try {
+    var bar = document.getElementById('rm-bar'); if (!bar) return;
+    var n = rmDue().length, bk = document.getElementById('bk-bar');
+    if (!n || document.hidden || document.documentElement.classList.contains('locked')) { if (!n) bar.style.display = 'none'; return; }
+    if (bk && bk.style.display !== 'none') return;
+    var slot = iso(new Date()) + (new Date().getHours() >= 16 ? 'b' : 'a') + n, seen = null; try { seen = kaGet('ka_rmnudge'); } catch (x) {}
+    if (!force && seen === slot) return;
+    document.getElementById('rm-bar-t').textContent = n === 1 ? '1 Terminerinnerung bereit.' : n + ' Terminerinnerungen bereit.';
+    bar.style.display = 'flex'; bar.dataset.slot = slot;
+  } catch (x) {}
+}
+function rmLater() { var bar = document.getElementById('rm-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_rmnudge', bar.dataset.slot || ''); } catch (x) {} } }
+function rmOpen() {
+  rmLater(); var box = document.getElementById('rm-list'); box.innerHTML = ''; var l = rmDue();
+  if (!l.length) box.appendChild(mk('div', 'hm-empty', 'Keine Terminerinnerung fällig.'));
+  l.forEach(function (x) {
+    var it = flagItems(x.p).filter(function (i) { return /^Terminerinnerung: /.test(i.label); })[0]; if (!it) return;
+    var r = mk('div', 'rm-row'), t = mk('div', 'rm-t'); t.appendChild(mk('b', '', dnP(x.p))); t.appendChild(mk('span', '', fmtTermin(x.e)));
+    var sb = mk('button', 'btn btn-save', 'Senden'); sb.type = 'button'; sb.onclick = function () { closeModal('modal-rem'); setTimeout(it.menu[0][1], 0); };
+    var db = mk('button', 'btn btn-cancel', 'Schon erinnert'); db.type = 'button'; db.onclick = function () { it.menu[1][1](); rmOpen(); };
+    r.appendChild(t); r.appendChild(db); r.appendChild(sb); box.appendChild(r);
+  });
+  openModal('modal-rem');
+}
+setTimeout(rmNudge, 3500); setInterval(rmNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(rmNudge, 700); });
 function bkLater() { var bar = document.getElementById('bk-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_bknudge', bar.dataset.slot || ''); } catch (x) {} } }
 function bkNow() { bkLater(); exportData(); }
 setTimeout(bkNudge, 2500); setInterval(bkNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(bkNudge, 400); });
