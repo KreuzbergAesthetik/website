@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `e9baa38a4d7de86b…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `22dbc981b50cce65…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (33 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (37 Teile)
