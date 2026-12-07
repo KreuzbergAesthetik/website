@@ -16,7 +16,7 @@ function schutzFehlt(p, auto) {
 async function schutzMail(p, e, art) {
   var a = SCHUTZ_ART[art], v = schutzVorl(a.vorl), pw = KaSchutz.passwort(p); if (pw.fehlt.length) throw new Error('Es fehlt: ' + pw.fehlt.join(', '));
   var inhalt; phEvent = e; try { inhalt = fillPlatzhalter(v ? v.text : '', p); } finally { phEvent = null; }
-  var blob = await vlPdf(v ? v.betreff : a.was.replace(/^Deine /, ''), [inhalt]);
+  var blob = await vlPdf(v ? v.betreff : a.was.replace(/^Deine /, ''), [inhalt], false, true);
   var pdf = new Blob([await KaSchutz.encryptPdf(blob, pw.pw)], { type: 'application/pdf' });
   return { an: String(p.email).trim(), betreff: a.was, text: fillPlatzhalter(SCHUTZ_TXT.replace('{Was}', a.was), p), pdf: pdf, pdfName: a.datei };
 }

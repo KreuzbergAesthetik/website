@@ -3426,7 +3426,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-07-e';
+var KA_V = '2026-12-07-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -8971,14 +8971,26 @@ var VL_VER = 5;
 var AUFKL_KOPF = 'Patient/in: ______________________________   Geboren am: ________________\nBehandelter Bereich / Präparat: ________________________________________\nDatum: ________________   Behandelnder Arzt: Manuel Fella';
 
 function tbText(n) { var t = TB_STD.filter(function (x) { return x.name === n; })[0]; return t ? t.text : ''; }
-async function vlPdf(titel, blocks, sig) {
+async function vlPdf(titel, blocks, sig, rkopf) {
   var L = await loadPdfLib(), doc = await L.PDFDocument.create(), f = await doc.embedFont(L.StandardFonts.Helvetica), fb = await doc.embedFont(L.StandardFonts.HelveticaBold);
   var W = 595.28, H = 841.89, M = 56, y = 0, page = null, gray = L.rgb(0.4, 0.45, 0.5), black = L.rgb(0.06, 0.09, 0.16);
   var add = function () { page = doc.addPage([W, H]); y = H - M; };
   var line = function (t, o) { o = o || {}; var sz = o.size || 10.5, ft = o.bold ? fb : f; if (y < M + sz * 2) add(); page.drawText(rxSafe(t), { x: M + (o.x || 0), y: y - sz, size: sz, font: ft, color: o.color || black }); y -= sz * 1.5; };
   var wrap = function (t, sz, ft, maxW) { var out = [], cur = ''; rxSafe(t).split(/\s+/).forEach(function (w) { var c = cur ? cur + ' ' + w : w; if (cur && ft.widthOfTextAtSize(c, sz) > maxW) { out.push(cur); cur = w; } else cur = c; }); if (cur) out.push(cur); return out; };
   add();
-  line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  if (rkopf) {
+    /* Kopf wie auf den Rechnungen: Logo links, Praxisname mittig (Times), Anschrift rechts */
+    var ft3 = await doc.embedFont(L.StandardFonts.TimesRoman), lg = getLogoJpeg(), kx = 60, rx = 543, tt = PRAXIS.kopf.split(' - '), dk = L.rgb(0.1, 0.1, 0.1), g2 = L.rgb(0.2, 0.2, 0.2);
+    if (lg) { var im = await doc.embedJpg(lg.bytes); page.drawImage(im, { x: kx, y: H - 56 - 56, width: 56, height: 56 }); }
+    var tw = function (t, sz, ft) { return ft.widthOfTextAtSize(rxSafe(t), sz); };
+    page.drawText(rxSafe(tt[0]), { x: W / 2 - tw(tt[0], 20, ft3) / 2, y: H - 80, size: 20, font: ft3, color: dk });
+    if (tt[1]) page.drawText(rxSafe(tt[1]), { x: W / 2 - tw(tt[1], 10, ft3) / 2, y: H - 95, size: 10, font: ft3, color: dk });
+    [PRAXIS.strasse, PRAXIS.ort, 'Tel. ' + PRAXIS.tel].forEach(function (t, i) { page.drawText(rxSafe(t), { x: rx - tw(t, 9, f), y: H - (68 + i * 12.5), size: 9, font: f, color: g2 }); });
+    if (settings.ustid) { var u = 'UID: ' + settings.ustid; page.drawText(rxSafe(u), { x: rx - tw(u, 9, fb), y: H - 105.5, size: 9, font: fb, color: dk }); }
+    y = H - 150;
+  } else {
+    line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  }
   line(titel, { bold: true, size: 15 }); y -= 8;
   blocks.forEach(function (b) {
     String(b).split('\n').forEach(function (l) {
@@ -11638,7 +11650,7 @@ function schutzFehlt(p, auto) {
 async function schutzMail(p, e, art) {
   var a = SCHUTZ_ART[art], v = schutzVorl(a.vorl), pw = KaSchutz.passwort(p); if (pw.fehlt.length) throw new Error('Es fehlt: ' + pw.fehlt.join(', '));
   var inhalt; phEvent = e; try { inhalt = fillPlatzhalter(v ? v.text : '', p); } finally { phEvent = null; }
-  var blob = await vlPdf(v ? v.betreff : a.was.replace(/^Deine /, ''), [inhalt]);
+  var blob = await vlPdf(v ? v.betreff : a.was.replace(/^Deine /, ''), [inhalt], false, true);
   var pdf = new Blob([await KaSchutz.encryptPdf(blob, pw.pw)], { type: 'application/pdf' });
   return { an: String(p.email).trim(), betreff: a.was, text: fillPlatzhalter(SCHUTZ_TXT.replace('{Was}', a.was), p), pdf: pdf, pdfName: a.datei };
 }

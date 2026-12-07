@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "f6c0096c226db7a0422ee907c30a1b457c618cdf4299b148c65422a4a8c7cb28",
+  "sha256": "e9baa38a4d7de86ba06efc138adcea2bd26619b8f47af0cc19feccece2ae45bc",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -841,118 +841,118 @@
       "art": "js",
       "titel": "Kategorien und Vorlagen",
       "ab_zeile": 8701,
-      "zeilen": 345
+      "zeilen": 357
     },
     {
       "datei": "js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js",
       "art": "js",
       "titel": "Unterschrift am Tablet, in die Original-PDF gestempelt",
-      "ab_zeile": 9046,
+      "ab_zeile": 9058,
       "zeilen": 240
     },
     {
       "datei": "js/1220-medien.js",
       "art": "js",
       "titel": "Medien",
-      "ab_zeile": 9286,
+      "ab_zeile": 9298,
       "zeilen": 491
     },
     {
       "datei": "js/1230-webformulare.js",
       "art": "js",
       "titel": "Webformulare",
-      "ab_zeile": 9777,
+      "ab_zeile": 9789,
       "zeilen": 278
     },
     {
       "datei": "js/1240-rechnungen-aus-pdf-importieren.js",
       "art": "js",
       "titel": "Rechnungen aus PDF importieren ",
-      "ab_zeile": 10055,
+      "ab_zeile": 10067,
       "zeilen": 198
     },
     {
       "datei": "js/1250-produktlager.js",
       "art": "js",
       "titel": "Produktlager",
-      "ab_zeile": 10253,
+      "ab_zeile": 10265,
       "zeilen": 549
     },
     {
       "datei": "js/1260-import-von-patienten-zips-aus-dem-altsystem.js",
       "art": "js",
       "titel": "Import von Patienten-ZIPs aus dem Altsystem ",
-      "ab_zeile": 10802,
+      "ab_zeile": 10814,
       "zeilen": 243
     },
     {
       "datei": "js/1270-sicherung.js",
       "art": "js",
       "titel": "Sicherung ",
-      "ab_zeile": 11045,
+      "ab_zeile": 11057,
       "zeilen": 219
     },
     {
       "datei": "js/1280-sicherung-als-zip.js",
       "art": "js",
       "titel": "Sicherung als ZIP",
-      "ab_zeile": 11264,
+      "ab_zeile": 11276,
       "zeilen": 319
     },
     {
       "datei": "js/1290-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 11583,
+      "ab_zeile": 11595,
       "zeilen": 40
     },
     {
       "datei": "js/1300-geschuetzte-pdf-per-e-mail.js",
       "art": "js",
       "titel": "Geschützte PDF per E-Mail ",
-      "ab_zeile": 11623,
+      "ab_zeile": 11635,
       "zeilen": 344
     },
     {
       "datei": "js/1310-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 11967,
+      "ab_zeile": 11979,
       "zeilen": 140
     },
     {
       "datei": "html/1320-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 12107,
+      "ab_zeile": 12119,
       "zeilen": 1
     },
     {
       "datei": "js/1330-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 12108,
+      "ab_zeile": 12120,
       "zeilen": 0
     },
     {
       "datei": "html/1340-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 12108,
+      "ab_zeile": 12120,
       "zeilen": 9
     },
     {
       "datei": "js/1350-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 12117,
+      "ab_zeile": 12129,
       "zeilen": 12
     },
     {
       "datei": "html/1360-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 12129,
+      "ab_zeile": 12141,
       "zeilen": 2
     }
   ]

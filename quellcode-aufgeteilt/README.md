@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `f6c0096c226db7a0…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `e9baa38a4d7de86b…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (33 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (37 Teile)
@@ -140,20 +140,20 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1170-statistik.js` | Statistik | 8160 | 74 |
 | `js/1180-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8234 | 108 |
 | `js/1190-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8342 | 359 |
-| `js/1200-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8701 | 345 |
-| `js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 9046 | 240 |
-| `js/1220-medien.js` | Medien | 9286 | 491 |
-| `js/1230-webformulare.js` | Webformulare | 9777 | 278 |
-| `js/1240-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10055 | 198 |
-| `js/1250-produktlager.js` | Produktlager | 10253 | 549 |
-| `js/1260-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10802 | 243 |
-| `js/1270-sicherung.js` | Sicherung  | 11045 | 219 |
-| `js/1280-sicherung-als-zip.js` | Sicherung als ZIP | 11264 | 319 |
-| `js/1290-geraete-abgleich.js` | Geräte-Abgleich | 11583 | 40 |
-| `js/1300-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11623 | 344 |
-| `js/1310-eingangskorb.js` | Eingangskorb | 11967 | 140 |
-| `html/1320-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12107 | 1 |
-| `js/1330-app-start.js` | app-start | 12108 | 0 |
-| `html/1340-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12108 | 9 |
-| `js/1350-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12117 | 12 |
-| `html/1360-dokument-ende.html` | dokument-ende | 12129 | 2 |
+| `js/1200-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8701 | 357 |
+| `js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 9058 | 240 |
+| `js/1220-medien.js` | Medien | 9298 | 491 |
+| `js/1230-webformulare.js` | Webformulare | 9789 | 278 |
+| `js/1240-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10067 | 198 |
+| `js/1250-produktlager.js` | Produktlager | 10265 | 549 |
+| `js/1260-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10814 | 243 |
+| `js/1270-sicherung.js` | Sicherung  | 11057 | 219 |
+| `js/1280-sicherung-als-zip.js` | Sicherung als ZIP | 11276 | 319 |
+| `js/1290-geraete-abgleich.js` | Geräte-Abgleich | 11595 | 40 |
+| `js/1300-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11635 | 344 |
+| `js/1310-eingangskorb.js` | Eingangskorb | 11979 | 140 |
+| `html/1320-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12119 | 1 |
+| `js/1330-app-start.js` | app-start | 12120 | 0 |
+| `html/1340-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12120 | 9 |
+| `js/1350-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12129 | 12 |
+| `html/1360-dokument-ende.html` | dokument-ende | 12141 | 2 |
