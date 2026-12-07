@@ -269,6 +269,7 @@ textarea.form-control { font-size:15px; }
 .md-sig.on { background:#16a34a; cursor:default; }
 .md-dots { flex:none; border:none; background:none; color:#94a3b8; font-size:20px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; } .md-dots:hover { background:#f1f5f9; color:#475569; }
 .media { display:grid; grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); gap:5px; margin-bottom:8px; }
+#md-list .media { grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:6px; }   /* Foto-Übersicht: Bilder groß; in der Zeitleiste klein */
 .media img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid #e2e8f0; display:block; }
 .x-btn { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px; }
 .add-row { color:#94a3b8; font-size:13px; padding:7px 8px; border:1px dashed #cbd5e1; border-radius:6px; cursor:pointer; margin-top:6px; text-align:center; }
@@ -1557,6 +1558,9 @@ body.pe-open { overflow:hidden; }
 .tl-docp { display:flex; align-items:center; gap:10px; margin-top:6px; cursor:pointer; }
 .tl-docp .md-ic { width:34px; height:44px; } .tl-docp .tl-docn { font-size:13px; font-weight:600; color:#0f172a; min-width:0; overflow-wrap:anywhere; } .tl-docp .tl-docs { font-size:11.5px; color:#64748b; }
 /* Update-Hinweis: Später-Knopf auf dunklem Grund gut lesbar */
+#rm-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:87; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; border-left:5px solid #f59e0b; } #rm-bar span { flex:1; } #rm-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
+@media (max-width:699px) and (orientation:portrait) { #rm-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
+.rm-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #e2e8f0; } .rm-row:first-child { border-top:0; } .rm-row .rm-t { flex:1; min-width:0; } .rm-row .rm-t b { display:block; font-size:14px; } .rm-row .rm-t span { font-size:12px; color:#64748b; }
 #bk-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:88; background:#0f172a; color:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; font-size:14px; } #bk-bar span { flex:1; } #bk-bar.bk-warn { border-left:5px solid #f97316; } #bk-bar .btn-cancel { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); }
 @media (max-width:699px) and (orientation:portrait) { #bk-bar { bottom:calc(76px + env(safe-area-inset-bottom)); } }
 .bk-dot { position:relative; } .bk-dot::after { content:''; position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:#eab308; box-shadow:0 0 0 2px #fff; } .bk-dot2::after { background:#ef4444; }
@@ -1753,6 +1757,7 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
+<script src="pdfschutz.js"></script>
 <script src="sync.js"></script>
 <script src="extcal.js"></script>
 <script src="pdfedit.js"></script>
@@ -2369,6 +2374,10 @@ function kaStart() {
       </div></details><details class="settings-section"><summary>Terminerinnerung</summary><div class="settings-content">
     <div class="form-group" style="max-width:220px"><label>Erinnerung fällig ab (Tage vor dem Termin)</label><input type="text" id="s-remdays" class="form-control" inputmode="numeric" placeholder="2"></div>
     <div style="font-size:12px; color:#64748b;">Leer lassen = 2 Tage. 0 = erst am Tag des Termins.</div>
+    <label style="display:flex; gap:8px; align-items:flex-start; margin-top:14px; font-size:14px;"><input type="checkbox" id="s-autobest" style="margin-top:3px;"> <span>Terminbestätigung automatisch senden: 30 Minuten nach dem Anlegen, als geschützte PDF über den Server. Nur bei Einwilligung im Feld „Terminerinnerung“.</span></label>
+    <div style="font-size:12px; color:#64748b; margin:4px 0 10px;">Passwort der PDF: Geburtsdatum (TTMMJJJJ) + PLZ + letzte 4 Ziffern der Handynummer. Braucht den Geräte-Abgleich und das neue Mail-Snippet auf dem Server.</div>
+    <div style="font-weight:600; font-size:13px; margin:8px 0 4px;">Geplante Mails</div>
+    <div id="s-mailq"></div>
     </div></details><details class="settings-section"><summary>Namensdarstellung</summary><div class="settings-content">
       <div style="font-size:12px; color:#64748b; margin-bottom:8px;">Akademische Titel stehen im eigenen Feld „Titel“, nicht mehr im Namen. Falls die Umstellung etwas durcheinandergebracht hat, kannst Du sie hier zurücknehmen.</div>
       <button type="button" class="btn btn-cancel" onclick="titelRueckgaengig()">Umstellung rückgängig machen</button>
@@ -3373,6 +3382,12 @@ function kaStart() {
 </div>
 
 <!-- MODAL: E-MAIL -->
+<div id="modal-rem" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header"><strong>Terminerinnerungen</strong><button type="button" class="close-btn" onclick="closeModal('modal-rem')">&times;</button></div>
+    <div id="rm-list"></div>
+  </div>
+</div>
 <div id="modal-mail" class="modal-overlay">
   <div class="modal-box">
     <div class="modal-header"><strong>E-Mail senden</strong><button type="button" class="close-btn" onclick="closeModal('modal-mail')">&times;</button></div>
@@ -3411,7 +3426,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-05-b';
+var KA_V = '2026-12-07-i';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3690,7 +3705,7 @@ function flagsMap() {
     var t = new Date(e.date + 'T' + e.time + ':00').getTime(); if (!(t >= now)) return;
     var q = m.byId[p.id]; if (!q.next || t < q.nextT) { q.next = e; q.nextT = t; }
   });
-  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
+  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && (remConsent(patients.filter(function (x) { return String(x.id) === k; })[0] || {}) || {}).ok !== false && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
   /* Wiedervorstellung: ab dem empfohlenen Datum erinnern, solange kein zukünftiger Termin gebucht ist. */
   Object.keys(m.byId).forEach(function (k) {
     var q = m.byId[k], p = patients.filter(function (x) { return String(x.id) === k; })[0];
@@ -3711,6 +3726,26 @@ function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.stat
 function anamConfirm(p) {
   bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
+}
+/* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
+   Ältere Akten haben sie nur als Zeile in der Notiz (aus dem Formular); die wird gelesen, solange das Feld fehlt. */
+function remConsent(p) {
+  if (p && p.erinnerung && typeof p.erinnerung.ok === 'boolean') return p.erinnerung;
+  if (p && p.erinnerung && p.erinnerung.via === 'entfernt') return null;
+  var n = String(p && p.notizen || ''), m = n.match(/Terminerinnerung per E-Mail: Einwilligung erteilt am (\d\d?\.\d\d?\.\d{4})/g), k = n.match(/Terminerinnerung: keine Einwilligung \((\d\d?\.\d\d?\.\d{4})\)/g);
+  var last = function (arr, re) { if (!arr) return null; var x = re.exec(arr[arr.length - 1]); return x ? x[1] : null; };
+  var dj = last(m, /(\d\d?\.\d\d?\.\d{4})/), dn = last(k, /(\d\d?\.\d\d?\.\d{4})/);
+  var toN = function (d) { var a = d.split('.'); return +a[2] * 10000 + +a[1] * 100 + +a[0]; };
+  if (dj && (!dn || toN(dj) >= toN(dn))) return { ok: true, datum: dj, via: 'Notiz' };
+  if (dn) return { ok: false, datum: dn, via: 'Notiz' };
+  return null;
+}
+function remConsentText(c) { return !c ? 'Keine Angabe' : c.ok ? 'Einwilligung erteilt' + (c.datum ? ' am ' + c.datum : '') + (c.via === 'Formular' ? ' (Formular)' : '') : 'Keine Einwilligung' + (c.datum ? ' (' + c.datum + ')' : ''); }
+function setRemConsent(p, ok, via) {
+  var old = remConsent(p), v = ok === null ? null : { ok: !!ok, datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: via || 'Praxis' };
+  p.erinnerung = v || { ok: null, via: 'entfernt' };   /* „entfernt“ verdeckt auch eine ältere Zeile in der Notiz */
+  auditOne(p, 'Stammdaten', 'Terminerinnerung per E-Mail', remConsentText(old), v ? remConsentText(v) : '[entfernt]');
+  persist(); if (curP === p) { renderHead(); renderFlags(); } renderPatients();
 }
 function setWiedervorstellung(p, date) {
   var old = p.wiedervorstellung || '', v = String(date || '').trim();
@@ -3737,8 +3772,8 @@ function flagItems(p) {
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
     var re = f.rem, rtx = fillPlatzhalter('{AnredeInformell},\n\nich erinnere Dich an Deinen Termin am ' + fmtD(re.date) + ' um ' + re.time + ' Uhr bei Kreuzberg Ästhetik.\n\nSolltest Du den Termin nicht wahrnehmen können, gib mir bitte rechtzeitig Bescheid.\n\nManuel - Kreuzberg Ästhetik', p);
-    var rmark = function () { bestAdd(p, 'termin:' + re.id, 'sent'); p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Terminerinnerung gesendet für ' + fmtTermin(re) }]); persist(); if (curP === p) { renderVerlauf(); renderHead(); } };
-    out.push({ cls: 'fl-orange', label: 'Terminerinnerung: ' + fmtTermin(re), menu: [['Per E-Mail senden', function () { rmark(); tvMail(p, '', ['Terminerinnerung', rtx]); }], ['Schon erinnert (vor Ort oder telefonisch)', rmark]] });
+    var rmark = function (via) { bestAdd(p, 'termin:' + re.id, 'sent'); p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Terminerinnerung gesendet für ' + fmtTermin(re) + (typeof via === 'string' ? ' (geschützte PDF, ' + via + ')' : '') }]); persist(); if (curP === p) { renderVerlauf(); renderHead(); } };
+    out.push({ cls: 'fl-orange', label: 'Terminerinnerung: ' + fmtTermin(re), menu: [['Per E-Mail senden (geschützte PDF)', function () { return schutzSenden(p, re, 'erin', rmark); }], ['Schon erinnert (vor Ort oder telefonisch)', rmark]] });
   }
   else if (f.next && f.next.date <= iso(new Date(Date.now() + (settings.remDays == null ? 2 : +settings.remDays) * 86400000)) && bestLast(p, 'termin:' + f.next.id, 'sent')) {
     var ue = f.next;
@@ -4430,6 +4465,7 @@ async function deleteTermin() {
   events = events.filter(function (x) { return x.id !== editId; });
   persist(); renderCal();
   closeTermin();
+  bestAbgleich();
 }
 /* Termine per Antippen und Halten verschieben */
 var drag = null, noClick = false;
@@ -4670,7 +4706,7 @@ function tvBestaetigung(p, e) {
 }
 async function tvCancel(e, p) {
   if (!await kaConfirm('Termin am ' + fmtD(e.date) + ' um ' + e.time + ' absagen? Er bleibt als abgesagt im Kalender stehen.')) return;
-  e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview');
+  e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich();
   if (p && p.email && await kaConfirm('Absagebestätigung per E-Mail an ' + nameKey(p) + ' vorbereiten?')) { setTimeout(function () { phEvent = e; try { tvMail(p, 'Bestätigung Terminabsage (E-Mail)', ['Bestätigung Deiner Terminabsage', '{AnredeInformell},\n\nDein Termin am {TerminDatum} um {Uhrzeit} Uhr wurde erfolgreich abgesagt.\n\nManuel von Kreuzberg Ästhetik']); } finally { phEvent = null; } }, 100); }
 }
 function openTerminView(id, keep) {
@@ -4740,7 +4776,7 @@ function openTerminView(id, keep) {
   }
   /* Fuß: nur Löschen */
   var ft = mk('div', 'tv-foot');
-  var del = mk('button', 'tv-fbtn tv-fdel'); del.type = 'button'; del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Löschen</span>'; del.title = 'Termin löschen'; del.setAttribute('aria-label', 'Termin löschen'); del.type = 'button'; del.onclick = async function () { if (!await kaConfirm('Termin wirklich löschen?')) return; events = events.filter(function (x) { return x.id !== id; }); persist(); renderCal(); closeModal('modal-tview'); }; ft.appendChild(del);
+  var del = mk('button', 'tv-fbtn tv-fdel'); del.type = 'button'; del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Löschen</span>'; del.title = 'Termin löschen'; del.setAttribute('aria-label', 'Termin löschen'); del.type = 'button'; del.onclick = async function () { if (!await kaConfirm('Termin wirklich löschen?')) return; events = events.filter(function (x) { return x.id !== id; }); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich(); }; ft.appendChild(del);
   ft.appendChild(del);
   var fsp = mk('span'); fsp.style.flex = '1'; ft.appendChild(fsp);
   var fb = function (k, t, fn, lb) { var b = tvIcon(k, t, fn); b.className = 'tv-fbtn tf-' + k; b.innerHTML = tvSvg(k) + '<span>' + lb + '</span>'; ft.appendChild(b); };
@@ -5289,6 +5325,7 @@ function openSettings() {
   var m = { 's-steuernr': 'steuernr', 's-ustid': 'ustid', 's-inhaber': 'inhaber', 's-bank': 'bank', 's-bic': 'bic', 's-iban': 'iban', 's-paypal': 'paypal', 's-hinweis': 'hinweis', 's-zahlung': 'zahlung', 's-ustva': 'ustva', 's-ziel': 'zahlungsziel', 's-mailurl': 'mailUrl', 's-mailtoken': 'mailToken' };
   Object.keys(m).forEach(function (id) { document.getElementById(id).value = settings[m[id]] || ''; });
   document.getElementById('s-remdays').value = settings.remDays == null ? '' : settings.remDays;
+  document.getElementById('s-autobest').checked = !!settings.autoBest; try { mailQRender(); } catch (x) {}
   if (!settings.ustva) document.getElementById('s-ustva').value = 'quartal'; if (!settings.zahlungsziel) document.getElementById('s-ziel').value = '14';
   alUi();
 }
@@ -5297,6 +5334,7 @@ function saveSettings() {
   Object.keys(m).forEach(function (id) { settings[m[id]] = document.getElementById(id).value.trim(); });
   var rd = document.getElementById('s-remdays').value.trim();
   if (/^\d{1,2}$/.test(rd)) settings.remDays = Math.min(30, +rd); else delete settings.remDays;
+  settings.autoBest = document.getElementById('s-autobest').checked;
   persist(); refreshLeistungen();
   var sb = document.getElementById('s-save'); if (sb) { sb.textContent = 'Gespeichert ✓'; setTimeout(function () { sb.textContent = 'Speichern'; }, 1800); }
 }
@@ -6634,7 +6672,7 @@ async function sendDokument(p, rec) {
     catch (x) { if (!x || x.name !== 'AbortError') alert('Das Teilen ist fehlgeschlagen. Bitte die Datei über „Öffnen“ speichern und von Hand anhängen.'); return false; }
   }
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.appendChild(a); a.click(); a.remove();
-  if (p.email) window.location.href = 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+  if (p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
   if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nAls gesendet vermerken?', { ok: 'Als gesendet vermerken', cancel: 'Nicht vermerken', danger: false })) { done('Mailprogramm'); return true; }
   return false;
 }
@@ -6656,7 +6694,7 @@ async function sendInvoice() {
   }
   /* Computer: PDF laden und Mail vorbereiten, Anhang hängt der Nutzer selbst an */
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  if (p && p.email) window.location.href = 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+  if (p && p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
   if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nRechnung jetzt als versendet markieren?')) done('Mailprogramm');
 }
 function invFile(inv) { var dr = DRAFT[inv.kind]; return dr ? dr.datei + '-' + String(inv.name || '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_') + '-' + inv.date + '.pdf' : 'Rechnung-' + inv.nr + '.pdf'; }
@@ -6686,13 +6724,15 @@ async function mailServerTest() {
   try { var j = await KS.mail({ an: an, betreff: 'Test aus der Praxis-App', text: 'Diese Test-E-Mail wurde direkt über den Praxis-Server gesendet.\n\nWenn sie angekommen ist, funktioniert der Mailversand aus der App.' }); if (j && j.von) { settings.mailVon = j.von; persist(); } st.textContent = 'Gesendet an ' + an + ' (Absender ' + ((j && j.von) || '?') + '). Bitte im Postfach nachsehen, auch im Spam-Ordner.'; st.style.color = '#15803d'; }
   catch (e) { st.textContent = 'Nicht gesendet: ' + (e && e.message ? e.message : 'Fehler'); st.style.color = '#b91c1c'; }
 }
+/* Adresse im mailto: ohne %40 – manche Mailprogramme (Android) füllen das Feld „An“ sonst nicht aus */
+function mailAdr(a) { return encodeURIComponent(String(a || '').trim()).replace(/%40/g, '@').replace(/%2C/gi, ','); }
 function mailtoOpen(mail) {
   var url = (settings.mailUrl || '').trim();
   if (url) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: settings.mailToken || '', an: mail.an, betreff: mail.betreff, text: mail.text }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Fehler ' + r.status); return { via: 'server' }; }); });
   }
-  var href = 'mailto:' + encodeURIComponent(mail.an) + '?subject=' + encodeURIComponent(mail.betreff) + '&body=' + encodeURIComponent(mail.text);
+  var href = 'mailto:' + mailAdr(mail.an) + '?subject=' + encodeURIComponent(mail.betreff) + '&body=' + encodeURIComponent(mail.text);
   if (href.length > 1800) return Promise.reject(new Error('Der Text ist für das Mailprogramm zu lang. Bitte kürzen oder den Mailversand in den Praxisdaten einrichten.'));
   window.location.href = href;
   return Promise.resolve({ via: 'mailto' });
@@ -6963,8 +7003,20 @@ function renderHead() {
   var tAl = txtTile('allergien', 'Allergien', (hasWarn(p) ? 'a-warn ' : '') + 'a-allergy', 'Keine Angabe'), tAd = txtTile('adresse', 'Anschrift', 'a-half a-adr', 'Keine Anschrift');
   tiles.appendChild(tAl); tiles.appendChild(tAd);
   tiles.appendChild(txtTile('diagnosen', 'Erkrankungen / Diagnosen', '', 'Keine Angabe'));
+  tiles.appendChild(tileBox('erinnerung', 'Terminerinnerung', '', function (t, ed) {
+    var c = remConsent(p);
+    if (!ed) { var tx = mk('div', 'a-txt', 'Per E-Mail: ' + remConsentText(c)); if (!c || !c.ok) tx.style.color = '#94a3b8'; t.appendChild(tx); return; }
+    var sel = mk('select', 'form-control'); sel.id = 'a-tile-in';
+    [['ja', 'Einwilligung erteilt'], ['nein', 'Keine Einwilligung']].forEach(function (o) { var op = mk('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = c && !c.ok ? 'nein' : 'ja'; t.appendChild(sel);
+    var fb = mk('div', 'foot-bar'); fb.style.cssText = 'margin-top:10px; padding-top:10px;';
+    var rm = mk('button', 'btn btn-cancel', 'Entfernen'); rm.type = 'button'; rm.style.marginRight = 'auto'; rm.onclick = function () { tileEdit = ''; setRemConsent(p, null); };
+    var cb = mk('button', 'btn btn-cancel', 'Abbrechen'); cb.type = 'button'; cb.onclick = function () { tileEdit = ''; renderHead(); };
+    var sv = mk('button', 'btn btn-save', 'Speichern'); sv.type = 'button'; sv.onclick = function () { tileEdit = ''; setRemConsent(p, sel.value === 'ja', 'Praxis'); };
+    if (c) fb.appendChild(rm); fb.appendChild(cb); fb.appendChild(sv); t.appendChild(fb);
+  }));
   /* Leere Kacheln werden ausgeblendet; über das „+“ unten rechts lassen sie sich wieder anlegen */
-  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()]], fehlend = [];
+  var KT = [[1, 'wiedervorstellung', 'Wiedervorstellung', !p.wiedervorstellung], [2, 'notizen', 'Notiz', !(String(p.notizen || '').trim() || p.titel)], [3, 'med', 'Medikation', !(p.medikation || []).length], [4, 'allergien', 'Allergien', !String(p.allergien || '').trim()], [5, 'adresse', 'Anschrift', !String(p.adresse || '').trim()], [6, 'diagnosen', 'Erkrankungen / Diagnosen', !String(p.diagnosen || '').trim()], [7, 'erinnerung', 'Terminerinnerung', !remConsent(p)]], fehlend = [];
   KT.forEach(function (k) { var el = tiles.children[k[0]]; if (k[3] && tileEdit !== k[1] && el) { el.style.display = 'none'; fehlend.push(k); } });
   if (tAd.style.display === 'none') { kt.classList.remove('a-half'); }   /* ohne Anschrift steht Kontakt in voller Breite */
   tiles.setAttribute('data-n', [].filter.call(tiles.children, function (c) { return c.style.display !== 'none'; }).length);
@@ -8919,14 +8971,25 @@ var VL_VER = 5;
 var AUFKL_KOPF = 'Patient/in: ______________________________   Geboren am: ________________\nBehandelter Bereich / Präparat: ________________________________________\nDatum: ________________   Behandelnder Arzt: Manuel Fella';
 
 function tbText(n) { var t = TB_STD.filter(function (x) { return x.name === n; })[0]; return t ? t.text : ''; }
-async function vlPdf(titel, blocks, sig) {
+async function vlPdf(titel, blocks, sig, rkopf) {
   var L = await loadPdfLib(), doc = await L.PDFDocument.create(), f = await doc.embedFont(L.StandardFonts.Helvetica), fb = await doc.embedFont(L.StandardFonts.HelveticaBold);
   var W = 595.28, H = 841.89, M = 56, y = 0, page = null, gray = L.rgb(0.4, 0.45, 0.5), black = L.rgb(0.06, 0.09, 0.16);
   var add = function () { page = doc.addPage([W, H]); y = H - M; };
   var line = function (t, o) { o = o || {}; var sz = o.size || 10.5, ft = o.bold ? fb : f; if (y < M + sz * 2) add(); page.drawText(rxSafe(t), { x: M + (o.x || 0), y: y - sz, size: sz, font: ft, color: o.color || black }); y -= sz * 1.5; };
   var wrap = function (t, sz, ft, maxW) { var out = [], cur = ''; rxSafe(t).split(/\s+/).forEach(function (w) { var c = cur ? cur + ' ' + w : w; if (cur && ft.widthOfTextAtSize(c, sz) > maxW) { out.push(cur); cur = w; } else cur = c; }); if (cur) out.push(cur); return out; };
   add();
-  line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  if (rkopf) {
+    /* Kopf wie auf den Rechnungen: Logo links, Praxisname mittig (Times), Anschrift rechts */
+    var ft3 = await doc.embedFont(L.StandardFonts.TimesRoman), lg = getLogoJpeg(), kx = 60, rx = 543, tt = PRAXIS.kopf.split(' - '), dk = L.rgb(0.1, 0.1, 0.1), g2 = L.rgb(0.2, 0.2, 0.2);
+    if (lg) { var im = await doc.embedJpg(lg.bytes); page.drawImage(im, { x: kx, y: H - 56 - 56, width: 56, height: 56 }); }
+    var tw = function (t, sz, ft) { return ft.widthOfTextAtSize(rxSafe(t), sz); };
+    page.drawText(rxSafe(tt[0]), { x: W / 2 - tw(tt[0], 20, ft3) / 2, y: H - 80, size: 20, font: ft3, color: dk });
+    if (tt[1]) page.drawText(rxSafe(tt[1]), { x: W / 2 - tw(tt[1], 10, ft3) / 2, y: H - 95, size: 10, font: ft3, color: dk });
+    [PRAXIS.strasse, PRAXIS.ort, 'Tel. ' + PRAXIS.tel].forEach(function (t, i) { page.drawText(rxSafe(t), { x: rx - tw(t, 9, f), y: H - (68 + i * 12.5), size: 9, font: f, color: g2 }); });
+    y = H - 150;
+  } else {
+    line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  }
   line(titel, { bold: true, size: 15 }); y -= 8;
   blocks.forEach(function (b) {
     String(b).split('\n').forEach(function (l) {
@@ -8945,6 +9008,11 @@ async function vlPdf(titel, blocks, sig) {
     page.drawText('Unterschrift Patient/in', { x: W * 0.55, y: ly - 22, size: 8, font: f, color: gray });
     page.drawLine({ start: { x: M, y: ly }, end: { x: M + 170, y: ly }, thickness: 0.7, color: black });
     page.drawText('Ort, Datum', { x: M, y: ly - 22, size: 8, font: f, color: gray });
+  }
+  if (rkopf) {
+    /* Fußzeile auf jeder Seite: E-Mail-Adresse und Website, mittig, klein und grau */
+    var fz = [PRAXIS.mail, String(PRAXIS.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '')].filter(Boolean).join('  ·  '), fw = f.widthOfTextAtSize(rxSafe(fz), 8);
+    doc.getPages().forEach(function (pg) { pg.drawText(rxSafe(fz), { x: W / 2 - fw / 2, y: 30, size: 8, font: f, color: L.rgb(0.55, 0.58, 0.62) }); });
   }
   var bytes = await doc.save(); return new Blob([bytes], { type: 'application/pdf' });
 }
@@ -9969,7 +10037,7 @@ async function formularImport(entries) {
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anmeldeformular übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'erinnerung') {
       setIf('email', q.email);
-      addNote(d.einwilligung === 'ja' ? 'Terminerinnerung per E-Mail: Einwilligung erteilt am ' + new Date().toLocaleDateString('de-DE') : 'Terminerinnerung: keine Einwilligung (' + new Date().toLocaleDateString('de-DE') + ')');
+      p.erinnerung = { ok: d.einwilligung === 'ja', datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: 'Formular' };
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Einwilligung Terminerinnerung übernommen' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'aufklaerung') {
       var dk = d.dokument || {}; formMark(p, 'doc:' + dk.id, 'got');
@@ -10986,6 +11054,7 @@ async function saveTermin() {
   persist(); renderCal();
   closeTermin();
   offerVorlagen(ev);
+  if (editId) bestAbgleich(); else bestPlan(ev, Date.now() + 30 * 60000);
 }
 
 /* Backup: Export und Import */
@@ -11567,6 +11636,134 @@ function bkNudge(force) {
     bar.style.display = 'flex'; bar.dataset.slot = slot;
   } catch (x) {}
 }
+/* ===== Geschützte PDF per E-Mail (Terminbestätigung, Terminerinnerung) =====
+   Inhalt (Name, Termin, Ort) nur in der PDF; die PDF ist mit Geburtsdatum (TTMMJJJJ) + PLZ + letzten 4 Ziffern der Handynummer verschlüsselt (pdfschutz.js).
+   Mailtext nur mit Vornamen. Terminbestätigung: automatisch 30 Minuten nach dem Anlegen über den Server (Schalter in den Einstellungen, Einwilligung im Feld „Terminerinnerung“).
+   Terminerinnerung: auf Bestätigung (Hinweisleiste, Senden). */
+var SCHUTZ_TXT = '{AnredeInformell},\n\nanbei {Was} als PDF. Zum Öffnen brauchst Du ein Passwort: Dein Geburtsdatum (TTMMJJJJ), Deine Postleitzahl und die letzten vier Ziffern Deiner Handynummer, ohne Leerzeichen.\nBeispiel: geboren am 01.02.1990, PLZ 10999, Handynummer endet auf 1234: 01021990109991234\n\nManuel - Kreuzberg Ästhetik';
+var SCHUTZ_ART = { best: { vorl: 'Terminbestätigung (E-Mail)', was: 'Deine Terminbestätigung', datei: 'Terminbestaetigung.pdf' }, erin: { vorl: 'Terminerinnerung (E-Mail)', was: 'Deine Terminerinnerung', datei: 'Terminerinnerung.pdf' } };
+function schutzVorl(name) { return (settings.nachrichten || []).filter(function (x) { return x.name === name; })[0] || NV_SCREENSHOTS_20261105.filter(function (x) { return x.name === name; })[0]; }
+function schutzFehlt(p, auto) {
+  var f = [];
+  if (!p) return ['Akte'];
+  if (!String(p.email || '').trim()) f.push('E-Mail-Adresse');
+  if ((remConsent(p) || {}).ok !== true) f.push('Einwilligung (Feld Terminerinnerung)');
+  if (auto && !(window.KS && KS.cfg && KS.cfg())) f.push('Geräte-Abgleich mit dem Server');
+  return f.concat(window.KaSchutz ? KaSchutz.passwort(p).fehlt : ['PDF-Schutz']);
+}
+async function schutzMail(p, e, art) {
+  var a = SCHUTZ_ART[art], v = schutzVorl(a.vorl), pw = KaSchutz.passwort(p); if (pw.fehlt.length) throw new Error('Es fehlt: ' + pw.fehlt.join(', '));
+  var inhalt; phEvent = e; try { inhalt = fillPlatzhalter(v ? v.text : '', p); } finally { phEvent = null; }
+  var blob = await vlPdf(v ? v.betreff : a.was.replace(/^Deine /, ''), [inhalt], false, true);
+  var pdf = new Blob([await KaSchutz.encryptPdf(blob, pw.pw)], { type: 'application/pdf' });
+  return { an: String(p.email).trim(), betreff: a.was, text: fillPlatzhalter(SCHUTZ_TXT.replace('{Was}', a.was), p), pdf: pdf, pdfName: a.datei };
+}
+/* Senden auf Bestätigung: über den Server (Schalter „direkt über den Server“), sonst Teilen-Menü bzw. Datei + Mailprogramm */
+async function schutzSenden(p, e, art, done) {
+  var f = schutzFehlt(p, false); if (f.length) { alert('Die geschützte PDF kann nicht gesendet werden. In der Akte fehlt: ' + f.join(', ') + '.'); return false; }
+  var m; try { m = await schutzMail(p, e, art); } catch (x) { alert('Die geschützte PDF konnte nicht erstellt werden: ' + (x && x.message || x)); return false; }
+  if (mailServerOn()) {
+    if (!await kaConfirm(m.betreff + ' als geschützte PDF an ' + m.an + ' senden?', { ok: 'Senden', cancel: 'Abbrechen', danger: false })) return false;
+    try { await KS.mail(m); } catch (x) { alert('Nicht gesendet: ' + (x && x.message || x)); return false; }
+    done('Server'); alert('Gesendet an ' + m.an + '.'); return true;
+  }
+  var file = new File([m.pdf], m.pdfName, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: m.betreff, text: m.text }); } catch (x) { if (!x || x.name !== 'AbortError') alert('Das Teilen ist fehlgeschlagen.'); return false; }
+  } else {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = m.pdfName; document.body.appendChild(a); a.click(); a.remove();
+    try { window.location.href = 'mailto:' + mailAdr(m.an) + '?subject=' + encodeURIComponent(m.betreff) + '&body=' + encodeURIComponent(m.text); } catch (x) {}
+  }
+  if (await kaConfirm('Die geschützte PDF wurde bereitgestellt. Bitte im Mailprogramm anhängen (falls nicht schon geschehen) und an ' + m.an + ' senden.\n\nAls gesendet vermerken?', { ok: 'Als gesendet vermerken', cancel: 'Nicht vermerken', danger: false })) { done('Mailprogramm'); return true; }
+  return false;
+}
+/* Terminbestätigung automatisch: beim Anlegen planen (Versand 30 Minuten später über den Server); Änderung oder Absage vorher nimmt sie zurück */
+function bestSig(e) { return [e.date, e.time, e.patientId, e.phase || ''].join('|'); }
+async function bestPlan(e, um) {
+  if (!settings.autoBest || !e) return false;
+  var p = eventPatient(e); if (!p || e.phase === 'Abgesagt') return false;
+  if (!(new Date(e.date + 'T' + e.time + ':00').getTime() > Date.now())) return false;
+  var f = schutzFehlt(p, true);
+  if (f.length) { alert('Keine automatische Terminbestätigung für ' + nameKey(p) + '. Es fehlt: ' + f.join(', ') + '.'); return false; }
+  var j; try { var m = await schutzMail(p, e, 'best'); m.um = um; j = await KS.mail(m); } catch (x) { alert('Die Terminbestätigung für ' + nameKey(p) + ' konnte nicht geplant werden: ' + (x && x.message || x)); return false; }
+  var at = j.um ? j.um * 1000 : um;
+  settings.mailQ = (settings.mailQ || []).concat([{ id: j.id, eid: e.id, pid: p.id, um: at, sig: bestSig(e), art: 'best', ts: Date.now() }]);
+  p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Terminbestätigung für ' + fmtTermin(e) + ' geplant (geschützte PDF, Versand um ' + pad(new Date(at).getHours()) + ':' + pad(new Date(at).getMinutes()) + ' über den Server)' }]);
+  persist(); if (curP === p) { try { renderVerlauf(); } catch (x) {} }
+  return true;
+}
+var bestBusy = false;
+async function bestAbgleich() {
+  if (bestBusy || !(settings.mailQ || []).length || !(window.KS && KS.cfg && KS.cfg())) return; bestBusy = true;
+  try {
+    var now = Date.now(), weg = [], neu = [];
+    for (var i = 0; i < settings.mailQ.length; i++) {
+      var q = settings.mailQ[i]; if (!(q.um > now) || q.s) continue;
+      var e = events.filter(function (x) { return x.id === q.eid; })[0];
+      if (e && e.phase !== 'Abgesagt' && bestSig(e) === q.sig) continue;
+      try { await KS.mailStorno(q.id); } catch (x) { continue; }
+      weg.push(q.id); var p = patients.filter(function (x) { return x.id === q.pid; })[0];
+      if (p) p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Geplante Terminbestätigung zurückgenommen (Termin ' + (e ? (e.phase === 'Abgesagt' ? 'abgesagt' : 'geändert') : 'gelöscht') + ')' }]);
+      if (e && e.phase !== 'Abgesagt') neu.push([e, Math.max(q.um, now + 60000)]);
+    }
+    if (weg.length) { settings.mailQ = settings.mailQ.filter(function (x) { return weg.indexOf(x.id) < 0; }); persist(); }
+    for (var k = 0; k < neu.length; k++) await bestPlan(neu[k][0], neu[k][1]);
+    var alt = Date.now() - 7 * 864e5, vorher = settings.mailQ.length; settings.mailQ = settings.mailQ.filter(function (x) { return x.um > alt; }); if (settings.mailQ.length !== vorher) persist();
+  } finally { bestBusy = false; }
+}
+setInterval(function () { try { bestAbgleich(); } catch (x) {} }, 60000);
+/* Liste „Geplante Mails“ in den Einstellungen: Stand vom Server, Zurücknehmen */
+var mailQLauf = 0;
+async function mailQRender() {
+  var box = document.getElementById('s-mailq'), lauf = ++mailQLauf; if (!box) return; box.innerHTML = '';
+  var l = (settings.mailQ || []).slice().sort(function (a, b) { return b.um - a.um; });
+  if (!l.length) { box.appendChild(mk('div', 'hm-empty', 'Keine geplanten Mails.')); return; }
+  var st = {}, fe = ''; try { st = (await KS.mailStatus(l.map(function (x) { return x.id; }))).status || {}; } catch (x) { fe = 'Stand vom Server nicht abrufbar: ' + (x && x.message || x); }
+  if (lauf !== mailQLauf) return; if (fe) box.appendChild(mk('div', 'hm-empty', fe));
+  l.forEach(function (q) {
+    var p = patients.filter(function (x) { return x.id === q.pid; })[0], e = events.filter(function (x) { return x.id === q.eid; })[0], s0 = st[q.id] || (q.um > Date.now() ? 'geplant' : 'unbekannt');
+    var r = mk('div', 'rm-row'), t = mk('div', 'rm-t');
+    t.appendChild(mk('b', '', (p ? dnP(p) : 'Patient') + ' · Terminbestätigung'));
+    t.appendChild(mk('span', '', (e ? 'Termin ' + fmtTermin(e) + ' · ' : '') + { geplant: 'Versand um ', gesendet: 'gesendet (geplant ', fehler: 'nicht gesendet (geplant ', unbekannt: 'Stand unbekannt (geplant ' }[s0] + pad(new Date(q.um).getHours()) + ':' + pad(new Date(q.um).getMinutes()) + (s0 === 'geplant' ? '' : ')')));
+    r.appendChild(t);
+    if (s0 === 'geplant') { var x = mk('button', 'un-x'); x.type = 'button'; x.title = 'Zurücknehmen'; x.setAttribute('aria-label', 'Geplante Mail zurücknehmen'); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      x.onclick = async function () { if (!await kaConfirm('Geplante Terminbestätigung zurücknehmen? Sie wird dann nicht gesendet.')) return; try { await KS.mailStorno(q.id); } catch (y) { alert('Nicht zurückgenommen: ' + (y && y.message || y)); return; } settings.mailQ = settings.mailQ.filter(function (z) { return z.id !== q.id; }); if (p) p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Geplante Terminbestätigung zurückgenommen (von Hand)' }]); persist(); mailQRender(); };
+      r.insertBefore(x, t); }
+    box.appendChild(r);
+  });
+}
+/* Aufforderung zur Terminerinnerung: Hinweisleiste, wenn Erinnerungen fällig sind (ab settings.remDays Tage vor dem Termin, Patient mit E-Mail-Adresse und Einwilligung im Feld „Terminerinnerung“); Versand bestätigst Du je Patient */
+function rmDue() {
+  var out = [], fm = flagsMap();
+  patients.forEach(function (p) { var f = fm.get(p); if (f && f.rem && p.email && (remConsent(p) || {}).ok === true) out.push({ p: p, e: f.rem }); });
+  return out.sort(function (a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? -1 : 1; });
+}
+function rmNudge(force) {
+  try {
+    var bar = document.getElementById('rm-bar'); if (!bar) return;
+    var n = rmDue().length, bk = document.getElementById('bk-bar');
+    if (!n || document.hidden || document.documentElement.classList.contains('locked')) { if (!n) bar.style.display = 'none'; return; }
+    if (bk && bk.style.display !== 'none') return;
+    var slot = iso(new Date()) + (new Date().getHours() >= 16 ? 'b' : 'a') + n, seen = null; try { seen = kaGet('ka_rmnudge'); } catch (x) {}
+    if (!force && seen === slot) return;
+    document.getElementById('rm-bar-t').textContent = n === 1 ? '1 Terminerinnerung bereit.' : n + ' Terminerinnerungen bereit.';
+    bar.style.display = 'flex'; bar.dataset.slot = slot;
+  } catch (x) {}
+}
+function rmLater() { var bar = document.getElementById('rm-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_rmnudge', bar.dataset.slot || ''); } catch (x) {} } }
+function rmOpen() {
+  rmLater(); var box = document.getElementById('rm-list'); box.innerHTML = ''; var l = rmDue();
+  if (!l.length) box.appendChild(mk('div', 'hm-empty', 'Keine Terminerinnerung fällig.'));
+  l.forEach(function (x) {
+    var it = flagItems(x.p).filter(function (i) { return /^Terminerinnerung: /.test(i.label); })[0]; if (!it) return;
+    var r = mk('div', 'rm-row'), t = mk('div', 'rm-t'); t.appendChild(mk('b', '', dnP(x.p))); t.appendChild(mk('span', '', fmtTermin(x.e)));
+    var sb = mk('button', 'btn btn-save', 'Senden'); sb.type = 'button'; sb.onclick = function () { closeModal('modal-rem'); setTimeout(it.menu[0][1], 0); };
+    var db = mk('button', 'btn btn-cancel', 'Schon erinnert'); db.type = 'button'; db.onclick = function () { it.menu[1][1](); rmOpen(); };
+    r.appendChild(t); r.appendChild(db); r.appendChild(sb); box.appendChild(r);
+  });
+  openModal('modal-rem');
+}
+setTimeout(rmNudge, 3500); setInterval(rmNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(rmNudge, 700); });
 function bkLater() { var bar = document.getElementById('bk-bar'); if (bar) { bar.style.display = 'none'; try { kaSet('ka_bknudge', bar.dataset.slot || ''); } catch (x) {} } }
 function bkNow() { bkLater(); exportData(); }
 setTimeout(bkNudge, 2500); setInterval(bkNudge, 600000); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(bkNudge, 400); });
@@ -11925,6 +12122,7 @@ try { KS.init(); } catch (x) {}
 
 </script>
 <script>kaStart();</script>
+<div id="rm-bar" style="display:none"><span id="rm-bar-t"></span><button type="button" class="btn btn-cancel" onclick="rmLater()">Später</button><button type="button" class="btn btn-save" onclick="rmOpen()">Ansehen</button></div>
 <div id="bk-bar" style="display:none"><span id="bk-bar-t"></span><button type="button" class="btn btn-cancel" onclick="bkLater()">Später</button><button type="button" class="btn btn-save" onclick="bkNow()">Jetzt sichern</button></div>
 <div id="ks-bar" style="display:none; position:fixed; left:12px; right:12px; bottom:12px; z-index:89; background:#0f172a; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35); align-items:center; gap:10px; justify-content:space-between"><span id="ks-bar-t" style="font-size:14px"></span><button type="button" class="btn btn-save btn-sm" onclick="KS.abrufen()">Abrufen</button></div>
 <div id="upd-bar" style="display:none; position:fixed; left:12px; right:12px; bottom:12px; z-index:90; background:#0f172a; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(15,23,42,.35);">

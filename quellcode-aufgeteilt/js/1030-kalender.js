@@ -240,6 +240,7 @@ async function deleteTermin() {
   events = events.filter(function (x) { return x.id !== editId; });
   persist(); renderCal();
   closeTermin();
+  bestAbgleich();
 }
 /* Termine per Antippen und Halten verschieben */
 var drag = null, noClick = false;

@@ -107,6 +107,7 @@
 .md-sig.on { background:#16a34a; cursor:default; }
 .md-dots { flex:none; border:none; background:none; color:#94a3b8; font-size:20px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; } .md-dots:hover { background:#f1f5f9; color:#475569; }
 .media { display:grid; grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); gap:5px; margin-bottom:8px; }
+#md-list .media { grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:6px; }   /* Foto-Übersicht: Bilder groß; in der Zeitleiste klein */
 .media img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid #e2e8f0; display:block; }
 .x-btn { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px; }
 .add-row { color:#94a3b8; font-size:13px; padding:7px 8px; border:1px dashed #cbd5e1; border-radius:6px; cursor:pointer; margin-top:6px; text-align:center; }

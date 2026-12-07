@@ -25,7 +25,7 @@ function flagsMap() {
     var t = new Date(e.date + 'T' + e.time + ':00').getTime(); if (!(t >= now)) return;
     var q = m.byId[p.id]; if (!q.next || t < q.nextT) { q.next = e; q.nextT = t; }
   });
-  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
+  Object.keys(m.byId).forEach(function (k) { var q = m.byId[k]; if (q.next && q.next.date <= remLim && (remConsent(patients.filter(function (x) { return String(x.id) === k; })[0] || {}) || {}).ok !== false && !bestLast(patients.filter(function (x) { return String(x.id) === k; })[0] || {}, 'termin:' + q.next.id, 'sent')) q.rem = q.next; });
   /* Wiedervorstellung: ab dem empfohlenen Datum erinnern, solange kein zukünftiger Termin gebucht ist. */
   Object.keys(m.byId).forEach(function (k) {
     var q = m.byId[k], p = patients.filter(function (x) { return String(x.id) === k; })[0];
@@ -46,6 +46,26 @@ function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.stat
 function anamConfirm(p) {
   bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
+}
+/* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
+   Ältere Akten haben sie nur als Zeile in der Notiz (aus dem Formular); die wird gelesen, solange das Feld fehlt. */
+function remConsent(p) {
+  if (p && p.erinnerung && typeof p.erinnerung.ok === 'boolean') return p.erinnerung;
+  if (p && p.erinnerung && p.erinnerung.via === 'entfernt') return null;
+  var n = String(p && p.notizen || ''), m = n.match(/Terminerinnerung per E-Mail: Einwilligung erteilt am (\d\d?\.\d\d?\.\d{4})/g), k = n.match(/Terminerinnerung: keine Einwilligung \((\d\d?\.\d\d?\.\d{4})\)/g);
+  var last = function (arr, re) { if (!arr) return null; var x = re.exec(arr[arr.length - 1]); return x ? x[1] : null; };
+  var dj = last(m, /(\d\d?\.\d\d?\.\d{4})/), dn = last(k, /(\d\d?\.\d\d?\.\d{4})/);
+  var toN = function (d) { var a = d.split('.'); return +a[2] * 10000 + +a[1] * 100 + +a[0]; };
+  if (dj && (!dn || toN(dj) >= toN(dn))) return { ok: true, datum: dj, via: 'Notiz' };
+  if (dn) return { ok: false, datum: dn, via: 'Notiz' };
+  return null;
+}
+function remConsentText(c) { return !c ? 'Keine Angabe' : c.ok ? 'Einwilligung erteilt' + (c.datum ? ' am ' + c.datum : '') + (c.via === 'Formular' ? ' (Formular)' : '') : 'Keine Einwilligung' + (c.datum ? ' (' + c.datum + ')' : ''); }
+function setRemConsent(p, ok, via) {
+  var old = remConsent(p), v = ok === null ? null : { ok: !!ok, datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), via: via || 'Praxis' };
+  p.erinnerung = v || { ok: null, via: 'entfernt' };   /* „entfernt“ verdeckt auch eine ältere Zeile in der Notiz */
+  auditOne(p, 'Stammdaten', 'Terminerinnerung per E-Mail', remConsentText(old), v ? remConsentText(v) : '[entfernt]');
+  persist(); if (curP === p) { renderHead(); renderFlags(); } renderPatients();
 }
 function setWiedervorstellung(p, date) {
   var old = p.wiedervorstellung || '', v = String(date || '').trim();
@@ -72,8 +92,8 @@ function flagItems(p) {
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
     var re = f.rem, rtx = fillPlatzhalter('{AnredeInformell},\n\nich erinnere Dich an Deinen Termin am ' + fmtD(re.date) + ' um ' + re.time + ' Uhr bei Kreuzberg Ästhetik.\n\nSolltest Du den Termin nicht wahrnehmen können, gib mir bitte rechtzeitig Bescheid.\n\nManuel - Kreuzberg Ästhetik', p);
-    var rmark = function () { bestAdd(p, 'termin:' + re.id, 'sent'); p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Terminerinnerung gesendet für ' + fmtTermin(re) }]); persist(); if (curP === p) { renderVerlauf(); renderHead(); } };
-    out.push({ cls: 'fl-orange', label: 'Terminerinnerung: ' + fmtTermin(re), menu: [['Per E-Mail senden', function () { rmark(); tvMail(p, '', ['Terminerinnerung', rtx]); }], ['Schon erinnert (vor Ort oder telefonisch)', rmark]] });
+    var rmark = function (via) { bestAdd(p, 'termin:' + re.id, 'sent'); p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: 'Terminerinnerung gesendet für ' + fmtTermin(re) + (typeof via === 'string' ? ' (geschützte PDF, ' + via + ')' : '') }]); persist(); if (curP === p) { renderVerlauf(); renderHead(); } };
+    out.push({ cls: 'fl-orange', label: 'Terminerinnerung: ' + fmtTermin(re), menu: [['Per E-Mail senden (geschützte PDF)', function () { return schutzSenden(p, re, 'erin', rmark); }], ['Schon erinnert (vor Ort oder telefonisch)', rmark]] });
   }
   else if (f.next && f.next.date <= iso(new Date(Date.now() + (settings.remDays == null ? 2 : +settings.remDays) * 86400000)) && bestLast(p, 'termin:' + f.next.id, 'sent')) {
     var ue = f.next;

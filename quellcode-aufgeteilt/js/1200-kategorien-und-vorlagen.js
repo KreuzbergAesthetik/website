@@ -271,14 +271,25 @@ var VL_VER = 5;
 var AUFKL_KOPF = 'Patient/in: ______________________________   Geboren am: ________________\nBehandelter Bereich / Präparat: ________________________________________\nDatum: ________________   Behandelnder Arzt: Manuel Fella';
 
 function tbText(n) { var t = TB_STD.filter(function (x) { return x.name === n; })[0]; return t ? t.text : ''; }
-async function vlPdf(titel, blocks, sig) {
+async function vlPdf(titel, blocks, sig, rkopf) {
   var L = await loadPdfLib(), doc = await L.PDFDocument.create(), f = await doc.embedFont(L.StandardFonts.Helvetica), fb = await doc.embedFont(L.StandardFonts.HelveticaBold);
   var W = 595.28, H = 841.89, M = 56, y = 0, page = null, gray = L.rgb(0.4, 0.45, 0.5), black = L.rgb(0.06, 0.09, 0.16);
   var add = function () { page = doc.addPage([W, H]); y = H - M; };
   var line = function (t, o) { o = o || {}; var sz = o.size || 10.5, ft = o.bold ? fb : f; if (y < M + sz * 2) add(); page.drawText(rxSafe(t), { x: M + (o.x || 0), y: y - sz, size: sz, font: ft, color: o.color || black }); y -= sz * 1.5; };
   var wrap = function (t, sz, ft, maxW) { var out = [], cur = ''; rxSafe(t).split(/\s+/).forEach(function (w) { var c = cur ? cur + ' ' + w : w; if (cur && ft.widthOfTextAtSize(c, sz) > maxW) { out.push(cur); cur = w; } else cur = c; }); if (cur) out.push(cur); return out; };
   add();
-  line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  if (rkopf) {
+    /* Kopf wie auf den Rechnungen: Logo links, Praxisname mittig (Times), Anschrift rechts */
+    var ft3 = await doc.embedFont(L.StandardFonts.TimesRoman), lg = getLogoJpeg(), kx = 60, rx = 543, tt = PRAXIS.kopf.split(' - '), dk = L.rgb(0.1, 0.1, 0.1), g2 = L.rgb(0.2, 0.2, 0.2);
+    if (lg) { var im = await doc.embedJpg(lg.bytes); page.drawImage(im, { x: kx, y: H - 56 - 56, width: 56, height: 56 }); }
+    var tw = function (t, sz, ft) { return ft.widthOfTextAtSize(rxSafe(t), sz); };
+    page.drawText(rxSafe(tt[0]), { x: W / 2 - tw(tt[0], 20, ft3) / 2, y: H - 80, size: 20, font: ft3, color: dk });
+    if (tt[1]) page.drawText(rxSafe(tt[1]), { x: W / 2 - tw(tt[1], 10, ft3) / 2, y: H - 95, size: 10, font: ft3, color: dk });
+    [PRAXIS.strasse, PRAXIS.ort, 'Tel. ' + PRAXIS.tel].forEach(function (t, i) { page.drawText(rxSafe(t), { x: rx - tw(t, 9, f), y: H - (68 + i * 12.5), size: 9, font: f, color: g2 }); });
+    y = H - 150;
+  } else {
+    line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
+  }
   line(titel, { bold: true, size: 15 }); y -= 8;
   blocks.forEach(function (b) {
     String(b).split('\n').forEach(function (l) {
@@ -297,6 +308,11 @@ async function vlPdf(titel, blocks, sig) {
     page.drawText('Unterschrift Patient/in', { x: W * 0.55, y: ly - 22, size: 8, font: f, color: gray });
     page.drawLine({ start: { x: M, y: ly }, end: { x: M + 170, y: ly }, thickness: 0.7, color: black });
     page.drawText('Ort, Datum', { x: M, y: ly - 22, size: 8, font: f, color: gray });
+  }
+  if (rkopf) {
+    /* Fußzeile auf jeder Seite: E-Mail-Adresse und Website, mittig, klein und grau */
+    var fz = [PRAXIS.mail, String(PRAXIS.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '')].filter(Boolean).join('  ·  '), fw = f.widthOfTextAtSize(rxSafe(fz), 8);
+    doc.getPages().forEach(function (pg) { pg.drawText(rxSafe(fz), { x: W / 2 - fw / 2, y: 30, size: 8, font: f, color: L.rgb(0.55, 0.58, 0.62) }); });
   }
   var bytes = await doc.save(); return new Blob([bytes], { type: 'application/pdf' });
 }

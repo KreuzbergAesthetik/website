@@ -406,11 +406,21 @@ var KS = (function () {
   async function mail(m) {
     var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.');
     var fd = new FormData(); fd.append('t', c.tok); fd.append('an', String(m.an || '')); fd.append('b', String(m.betreff || '')); fd.append('x', String(m.text || ''));
-    var r; try { r = await fetch(EP.replace(/\/abgleich$/, '/mail'), { method: 'POST', body: fd, cache: 'no-store' }); } catch (x) { throw new Error('Keine Verbindung zum Server.'); }
+    /* Anhang nur als geschützte PDF (der Server nimmt nichts anderes an); um = geplanter Versand (Sekunden), höchstens 40 Minuten voraus */
+    if (m.pdf) { fd.append('a', m.pdf, String(m.pdfName || 'Dokument.pdf')); }
+    if (m.um) fd.append('um', String(Math.round(m.um / 1000)));
+    return mailPost('/mail', fd, !!(m.pdf || m.um));
+  }
+  async function mailPost(pfad, fd, neu) {
+    var r; try { r = await fetch(EP.replace(/\/abgleich$/, pfad), { method: 'POST', body: fd, cache: 'no-store' }); } catch (x) { throw new Error('Keine Verbindung zum Server.'); }
     var j = null; try { j = await r.json(); } catch (x) {}
-    if (!j || !j.ok) throw new Error(r.status === 404 ? 'Auf dem Server fehlt das Zusatz-Snippet für den Mailversand (siehe mail-snippet-wordpress.txt).' : ((j && (j.error || j.message)) || 'Fehler ' + r.status));
+    if (!j || !j.ok) throw new Error(r.status === 404 ? (neu || pfad !== '/mail' ? 'Auf dem Server fehlt das neue Zusatz-Snippet für den Mailversand mit geschützter PDF (siehe mail-snippet-wordpress.txt).' : 'Auf dem Server fehlt das Zusatz-Snippet für den Mailversand (siehe mail-snippet-wordpress.txt).') : ((j && (j.error || j.message)) || 'Fehler ' + r.status));
+    if (neu && pfad === '/mail' && !j.v2) throw new Error('Auf dem Server läuft noch das alte Mail-Snippet ohne Anhänge. Bitte das neue aus mail-snippet-wordpress.txt einspielen.');
     return j;
   }
+  /* geplante Mail auf dem Server zurücknehmen bzw. Stand abfragen (nur eigene, über den Zugangsschlüssel) */
+  async function mailStorno(id) { var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.'); var fd = new FormData(); fd.append('t', c.tok); fd.append('id', String(id)); return mailPost('/mail/storno', fd, true); }
+  async function mailStatus(ids) { var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.'); var fd = new FormData(); fd.append('t', c.tok); fd.append('ids', (ids || []).join(',')); return mailPost('/mail/status', fd, true); }
   function setMode(m) { settings.syncMode = (m === 'auto' || m === 'manuell') ? m : 'taeglich'; persist(); ui(); if (settings.syncMode === 'auto') run(false); }
-  return { mail: mail, diagnose: diagnose, setMode: setMode, mode: syncMode, extFetch: extFetch, calOn: calOn, calOff: calOff, calPush: calPush, calUrl: calUrl, calBuild: calBuild, txtset: txtset, init: init, run: run, touch: touch, setup: setup, connect: connect, disconnect: disconnect, changePw: changePw, abrufen: abrufen, ui: ui, backups: backups, restoreBackup: restoreBackup, state: S, cfg: cfg, base: base };
+  return { mail: mail, mailStorno: mailStorno, mailStatus: mailStatus, diagnose: diagnose, setMode: setMode, mode: syncMode, extFetch: extFetch, calOn: calOn, calOff: calOff, calPush: calPush, calUrl: calUrl, calBuild: calBuild, txtset: txtset, init: init, run: run, touch: touch, setup: setup, connect: connect, disconnect: disconnect, changePw: changePw, abrufen: abrufen, ui: ui, backups: backups, restoreBackup: restoreBackup, state: S, cfg: cfg, base: base };
 })();
