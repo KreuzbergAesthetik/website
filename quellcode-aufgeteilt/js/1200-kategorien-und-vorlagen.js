@@ -286,7 +286,6 @@ async function vlPdf(titel, blocks, sig, rkopf) {
     page.drawText(rxSafe(tt[0]), { x: W / 2 - tw(tt[0], 20, ft3) / 2, y: H - 80, size: 20, font: ft3, color: dk });
     if (tt[1]) page.drawText(rxSafe(tt[1]), { x: W / 2 - tw(tt[1], 10, ft3) / 2, y: H - 95, size: 10, font: ft3, color: dk });
     [PRAXIS.strasse, PRAXIS.ort, 'Tel. ' + PRAXIS.tel].forEach(function (t, i) { page.drawText(rxSafe(t), { x: rx - tw(t, 9, f), y: H - (68 + i * 12.5), size: 9, font: f, color: g2 }); });
-    if (settings.ustid) { var u = 'UID: ' + settings.ustid; page.drawText(rxSafe(u), { x: rx - tw(u, 9, fb), y: H - 105.5, size: 9, font: fb, color: dk }); }
     y = H - 150;
   } else {
     line(PRAXIS.kopf.replace(' - ', ' · '), { bold: true, size: 12 }); line(PRAXIS.strasse + ' · ' + PRAXIS.ort + ' · ' + PRAXIS.web, { size: 9, color: gray }); y -= 16;
