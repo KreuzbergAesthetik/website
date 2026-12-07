@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `408123164008e3fd…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `74b8e3bbc8b33828…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (33 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (36 Teile)
@@ -134,25 +134,25 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1110-aufraeum-version.js` | AUFRÄUM-VERSION  | 6110 | 120 |
 | `js/1120-pdf-erzeugung.js` | PDF-Erzeugung  | 6230 | 48 |
 | `js/1130-qr-code-erzeugung.js` | QR-Code-Erzeugung  | 6278 | 280 |
-| `js/1140-briefumschlag-c6.js` | Briefumschlag C6  | 6558 | 545 |
-| `js/1150-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7103 | 737 |
-| `js/1160-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 7840 | 269 |
-| `js/1170-statistik.js` | Statistik | 8109 | 74 |
-| `js/1180-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8183 | 108 |
-| `js/1190-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8291 | 359 |
-| `js/1200-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8650 | 345 |
-| `js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 8995 | 240 |
-| `js/1220-medien.js` | Medien | 9235 | 491 |
-| `js/1230-webformulare.js` | Webformulare | 9726 | 278 |
-| `js/1240-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10004 | 198 |
-| `js/1250-produktlager.js` | Produktlager | 10202 | 549 |
-| `js/1260-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10751 | 242 |
-| `js/1270-sicherung.js` | Sicherung  | 10993 | 219 |
-| `js/1280-sicherung-als-zip.js` | Sicherung als ZIP | 11212 | 319 |
-| `js/1290-geraete-abgleich.js` | Geräte-Abgleich | 11531 | 256 |
-| `js/1300-eingangskorb.js` | Eingangskorb | 11787 | 140 |
-| `html/1310-oberflaeche-rahmen.html` | oberflaeche-rahmen | 11927 | 1 |
-| `js/1320-app-start.js` | app-start | 11928 | 0 |
-| `html/1330-oberflaeche-bk-bar.html` | oberflaeche-bk-bar | 11928 | 8 |
-| `js/1340-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 11936 | 12 |
-| `html/1350-dokument-ende.html` | dokument-ende | 11948 | 2 |
+| `js/1140-briefumschlag-c6.js` | Briefumschlag C6  | 6558 | 547 |
+| `js/1150-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7105 | 737 |
+| `js/1160-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 7842 | 269 |
+| `js/1170-statistik.js` | Statistik | 8111 | 74 |
+| `js/1180-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8185 | 108 |
+| `js/1190-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8293 | 359 |
+| `js/1200-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8652 | 345 |
+| `js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 8997 | 240 |
+| `js/1220-medien.js` | Medien | 9237 | 491 |
+| `js/1230-webformulare.js` | Webformulare | 9728 | 278 |
+| `js/1240-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10006 | 198 |
+| `js/1250-produktlager.js` | Produktlager | 10204 | 549 |
+| `js/1260-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 10753 | 242 |
+| `js/1270-sicherung.js` | Sicherung  | 10995 | 219 |
+| `js/1280-sicherung-als-zip.js` | Sicherung als ZIP | 11214 | 319 |
+| `js/1290-geraete-abgleich.js` | Geräte-Abgleich | 11533 | 256 |
+| `js/1300-eingangskorb.js` | Eingangskorb | 11789 | 140 |
+| `html/1310-oberflaeche-rahmen.html` | oberflaeche-rahmen | 11929 | 1 |
+| `js/1320-app-start.js` | app-start | 11930 | 0 |
+| `html/1330-oberflaeche-bk-bar.html` | oberflaeche-bk-bar | 11930 | 8 |
+| `js/1340-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 11938 | 12 |
+| `html/1350-dokument-ende.html` | dokument-ende | 11950 | 2 |

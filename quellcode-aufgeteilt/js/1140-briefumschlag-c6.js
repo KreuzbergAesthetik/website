@@ -78,7 +78,7 @@ async function sendDokument(p, rec) {
     catch (x) { if (!x || x.name !== 'AbortError') alert('Das Teilen ist fehlgeschlagen. Bitte die Datei über „Öffnen“ speichern und von Hand anhängen.'); return false; }
   }
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.appendChild(a); a.click(); a.remove();
-  if (p.email) window.location.href = 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+  if (p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
   if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nAls gesendet vermerken?', { ok: 'Als gesendet vermerken', cancel: 'Nicht vermerken', danger: false })) { done('Mailprogramm'); return true; }
   return false;
 }
@@ -100,7 +100,7 @@ async function sendInvoice() {
   }
   /* Computer: PDF laden und Mail vorbereiten, Anhang hängt der Nutzer selbst an */
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  if (p && p.email) window.location.href = 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+  if (p && p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
   if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nRechnung jetzt als versendet markieren?')) done('Mailprogramm');
 }
 function invFile(inv) { var dr = DRAFT[inv.kind]; return dr ? dr.datei + '-' + String(inv.name || '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_') + '-' + inv.date + '.pdf' : 'Rechnung-' + inv.nr + '.pdf'; }
@@ -130,13 +130,15 @@ async function mailServerTest() {
   try { var j = await KS.mail({ an: an, betreff: 'Test aus der Praxis-App', text: 'Diese Test-E-Mail wurde direkt über den Praxis-Server gesendet.\n\nWenn sie angekommen ist, funktioniert der Mailversand aus der App.' }); if (j && j.von) { settings.mailVon = j.von; persist(); } st.textContent = 'Gesendet an ' + an + ' (Absender ' + ((j && j.von) || '?') + '). Bitte im Postfach nachsehen, auch im Spam-Ordner.'; st.style.color = '#15803d'; }
   catch (e) { st.textContent = 'Nicht gesendet: ' + (e && e.message ? e.message : 'Fehler'); st.style.color = '#b91c1c'; }
 }
+/* Adresse im mailto: ohne %40 – manche Mailprogramme (Android) füllen das Feld „An“ sonst nicht aus */
+function mailAdr(a) { return encodeURIComponent(String(a || '').trim()).replace(/%40/g, '@').replace(/%2C/gi, ','); }
 function mailtoOpen(mail) {
   var url = (settings.mailUrl || '').trim();
   if (url) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: settings.mailToken || '', an: mail.an, betreff: mail.betreff, text: mail.text }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Fehler ' + r.status); return { via: 'server' }; }); });
   }
-  var href = 'mailto:' + encodeURIComponent(mail.an) + '?subject=' + encodeURIComponent(mail.betreff) + '&body=' + encodeURIComponent(mail.text);
+  var href = 'mailto:' + mailAdr(mail.an) + '?subject=' + encodeURIComponent(mail.betreff) + '&body=' + encodeURIComponent(mail.text);
   if (href.length > 1800) return Promise.reject(new Error('Der Text ist für das Mailprogramm zu lang. Bitte kürzen oder den Mailversand in den Praxisdaten einrichten.'));
   window.location.href = href;
   return Promise.resolve({ via: 'mailto' });

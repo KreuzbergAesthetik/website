@@ -27,6 +27,8 @@ try {
     const p = { id: 'ms1', nr: 1, vorname: 'Mia', nachname: 'Mail', email: 'mia@example.org', erstellt: Date.now(), medikation: [], bilder: [], dokumente: [], doku: [], log: [] };
     patients.length = 0; patients.push(p); FLC = null; persist(); viewAkte(p);
   });
+  // Adresse im mailto: bleibt lesbar (kein %40), Sonderzeichen werden kodiert
+  const adr = await page.evaluate(() => [mailAdr('mia@example.org'), mailAdr(' a b@x.de '), mailAdr('')]); assert.deepEqual(adr, ['mia@example.org', 'a%20b@x.de', '']);
   // Ohne Schalter: Mailprogramm (kein Serveraufruf)
   const ohne = await page.evaluate(async () => { const r = await sendViaServer({ an: 'mia@example.org', betreff: 'x', text: 'y' }).catch(e => ({ fehler: e.message })); return r; });
   assert.equal(ohne.via, 'mailto'); assert.equal(gesendet.length, 0, 'Ohne Schalter darf nichts an den Server gehen');
