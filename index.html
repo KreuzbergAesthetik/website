@@ -2214,7 +2214,7 @@ function kaStart() {
         <button type="button" class="btn btn-sm btn-secondary" style="margin-left:auto" onclick="mgOpen()" title="Doppelte Akten finden und zusammenlegen" aria-label="Doppelte Akten zusammenlegen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/></svg></button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="var l=document.getElementById('pt-leg'); l.style.display = l.style.display === 'none' ? 'flex' : 'none';" title="Legende der Punkte" aria-label="Legende der Punkte">ⓘ</button>
         <button type="button" class="btn btn-sm btn-secondary" id="pt-abrufen" style="display:none" onclick="KS.abrufen()" title="Neue Formulare aus dem Postfach holen">Abrufen</button>
-        <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('pimp-file').click()" title="Patienten, Rechnungen oder ausgefüllte Formulare einlesen">Import</button>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('pimp-file').click()" title="Patienten (ZIP oder Akte als PDF), Rechnungen oder ausgefüllte Formulare einlesen">Import</button>
         <input type="file" id="pimp-file" multiple style="display:none" onchange="importPatienten(this)">
         <button type="button" class="btn btn-sm" onclick="openModal('modal-patient')" title="Neuer Patient" aria-label="Neuer Patient"><svg class="np-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/></svg><span class="np-t">+ Patient</span></button>
       </div>
@@ -3426,7 +3426,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-07-i';
+var KA_V = '2026-12-10-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -10843,14 +10843,18 @@ function storageChars() { var n = 0; try { for (var i = 0; i < localStorage.leng
 function biLog(t, bad) { var l = document.getElementById('bi-log'); l.style.display = 'block'; var d = mk('div', '', t); if (bad) d.style.color = '#b91c1c'; l.appendChild(d); l.scrollTop = l.scrollHeight; }
 function biOpen(files) {
   bi = { files: files, running: false, cancel: false };
-  document.getElementById('bi-info').textContent = files.length + (files.length === 1 ? ' ZIP-Datei ausgewählt.' : ' ZIP-Dateien ausgewählt.') + ' Jede ZIP gehört zu einem Patienten und soll die Akte als PDF (Nachname, Vorname.pdf) enthalten. Die Daten bleiben auf diesem Gerät.';
+  document.getElementById('bi-info').textContent = files.length + (files[0] && files[0].loose ? (files.length === 1 ? ' Akte ausgewählt.' : ' Akten ausgewählt.') : (files.length === 1 ? ' ZIP-Datei ausgewählt.' : ' ZIP-Dateien ausgewählt.')) + (files[0] && files[0].loose ? ' Jede Akte (Nachname, Vorname.pdf) gehört zu einem Patienten; ausgewählte Bilder und Dokumente werden mit eingelesen. Die Daten bleiben auf diesem Gerät.' : ' Jede ZIP gehört zu einem Patienten und soll die Akte als PDF (Nachname, Vorname.pdf) enthalten. Die Daten bleiben auf diesem Gerät.');
   document.getElementById('bi-bar').style.width = '0'; document.getElementById('bi-status').textContent = ''; var l = document.getElementById('bi-log'); l.innerHTML = ''; l.style.display = 'none';
   document.getElementById('bi-go').disabled = false; document.getElementById('bi-go').style.display = ''; document.getElementById('bi-opts').style.display = '';
   document.getElementById('bi-cancel').textContent = 'Abbrechen'; openModal('modal-bimp');
 }
 function biClose() { if (bi.running) { bi.cancel = true; document.getElementById('bi-status').textContent = 'Wird nach der aktuellen Datei beendet...'; return; } closeModal('modal-bimp'); }
+/* Lose Dateien (nicht gezippt) wie den Inhalt einer ZIP behandeln */
+function looseMap(fl) { var m = {}; fl.forEach(function (f) { m[f.name] = f.type ? f : new Blob([f], { type: mimeOf(f.name) }); }); return m; }
+var AKTE_RX = /^[^,]+,\s*[^,]+\.pdf$/i;
+function akteName(f) { return String(f.name).replace(/^\d+_/, ''); }
 async function biOne(file, o) {
-  var map = await readZip(file), keys = Object.keys(map).filter(function (k) { return !/\/$/.test(k); });
+  var map = file.loose ? looseMap(file.loose) : await readZip(file), keys = Object.keys(map).filter(function (k) { return !/\/$/.test(k); });
   var mfk = keys.filter(function (k) { return /(^|\/)manifest\.json$/.test(k); })[0];
   if (mfk) { var d = JSON.parse(await map[mfk].text()), fm = {}; keys.forEach(function (k) { fm[k] = map[k]; }); var cnt = await doImportPatienten(d, fm, o); return { ok: true, text: file.name + ': ' + (cnt ? cnt.added : 0) + ' Patient(en) im eigenen Format' }; }
   var files = keys.map(function (k) { var base = k.split('/').pop(), m = /^(\d+)_(.*)$/.exec(base); return { id: m ? +m[1] : 0, name: m ? m[2] : base, blob: map[k] }; });
@@ -10925,7 +10929,14 @@ function importPatienten2(inp, fl) {
   var fail = function (e) { alert('Die Datei konnte nicht gelesen werden.' + (e && e.message ? ' (' + e.message + ')' : '')); inp.value = ''; };
   var zip = fl.filter(function (f) { return /\.zip$/i.test(f.name); })[0];
   var mf = zip ? null : fl.filter(function (f) { return /\.json$/i.test(f.name); })[0];
-  if (!zip && !mf) { alert('Bitte die ZIP-Datei wählen, oder die Datei manifest.json zusammen mit den zugehörigen Dateien.'); inp.value = ''; return; }
+  var akten = zip || mf ? [] : fl.filter(function (f) { return AKTE_RX.test(akteName(f)); });
+  if (akten.length) {
+    /* Akte-PDF (Nachname, Vorname.pdf) ohne ZIP: ein Patient, die übrigen ausgewählten Dateien gehören dazu. Bei mehreren Akten wird jede einzeln eingelesen, ohne Zusatzdateien. */
+    inp.value = ''; var rest = fl.filter(function (f) { return akten.indexOf(f) < 0; });
+    if (akten.length > 1 && rest.length) alert('Es sind mehrere Akten ausgewählt. Jede Akte wird einzeln eingelesen, die übrigen Dateien (' + rest.length + ') werden nicht zugeordnet. Für Akten mit Dateien bitte je Patient einzeln einlesen.');
+    biOpen(akten.length === 1 ? [{ name: akten[0].name, loose: fl }] : akten.map(function (a) { return { name: a.name, loose: [a] }; })); return;
+  }
+  if (!zip && !mf) { alert('Bitte die ZIP-Datei wählen, die Akte als PDF (Nachname, Vorname.pdf, auch mit den zugehörigen Dateien) oder die Datei manifest.json zusammen mit den zugehörigen Dateien.'); inp.value = ''; return; }
   var zips = fl.filter(function (f) { return /\.zip$/i.test(f.name); });
   if (zips.length > 1) { inp.value = ''; biOpen(zips); return; }
   var done = function (o) { inp.value = ''; return doImportPatienten(o.d, o.files); };

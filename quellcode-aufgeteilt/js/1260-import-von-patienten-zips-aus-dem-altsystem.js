@@ -26,14 +26,18 @@ function storageChars() { var n = 0; try { for (var i = 0; i < localStorage.leng
 function biLog(t, bad) { var l = document.getElementById('bi-log'); l.style.display = 'block'; var d = mk('div', '', t); if (bad) d.style.color = '#b91c1c'; l.appendChild(d); l.scrollTop = l.scrollHeight; }
 function biOpen(files) {
   bi = { files: files, running: false, cancel: false };
-  document.getElementById('bi-info').textContent = files.length + (files.length === 1 ? ' ZIP-Datei ausgewählt.' : ' ZIP-Dateien ausgewählt.') + ' Jede ZIP gehört zu einem Patienten und soll die Akte als PDF (Nachname, Vorname.pdf) enthalten. Die Daten bleiben auf diesem Gerät.';
+  document.getElementById('bi-info').textContent = files.length + (files[0] && files[0].loose ? (files.length === 1 ? ' Akte ausgewählt.' : ' Akten ausgewählt.') : (files.length === 1 ? ' ZIP-Datei ausgewählt.' : ' ZIP-Dateien ausgewählt.')) + (files[0] && files[0].loose ? ' Jede Akte (Nachname, Vorname.pdf) gehört zu einem Patienten; ausgewählte Bilder und Dokumente werden mit eingelesen. Die Daten bleiben auf diesem Gerät.' : ' Jede ZIP gehört zu einem Patienten und soll die Akte als PDF (Nachname, Vorname.pdf) enthalten. Die Daten bleiben auf diesem Gerät.');
   document.getElementById('bi-bar').style.width = '0'; document.getElementById('bi-status').textContent = ''; var l = document.getElementById('bi-log'); l.innerHTML = ''; l.style.display = 'none';
   document.getElementById('bi-go').disabled = false; document.getElementById('bi-go').style.display = ''; document.getElementById('bi-opts').style.display = '';
   document.getElementById('bi-cancel').textContent = 'Abbrechen'; openModal('modal-bimp');
 }
 function biClose() { if (bi.running) { bi.cancel = true; document.getElementById('bi-status').textContent = 'Wird nach der aktuellen Datei beendet...'; return; } closeModal('modal-bimp'); }
+/* Lose Dateien (nicht gezippt) wie den Inhalt einer ZIP behandeln */
+function looseMap(fl) { var m = {}; fl.forEach(function (f) { m[f.name] = f.type ? f : new Blob([f], { type: mimeOf(f.name) }); }); return m; }
+var AKTE_RX = /^[^,]+,\s*[^,]+\.pdf$/i;
+function akteName(f) { return String(f.name).replace(/^\d+_/, ''); }
 async function biOne(file, o) {
-  var map = await readZip(file), keys = Object.keys(map).filter(function (k) { return !/\/$/.test(k); });
+  var map = file.loose ? looseMap(file.loose) : await readZip(file), keys = Object.keys(map).filter(function (k) { return !/\/$/.test(k); });
   var mfk = keys.filter(function (k) { return /(^|\/)manifest\.json$/.test(k); })[0];
   if (mfk) { var d = JSON.parse(await map[mfk].text()), fm = {}; keys.forEach(function (k) { fm[k] = map[k]; }); var cnt = await doImportPatienten(d, fm, o); return { ok: true, text: file.name + ': ' + (cnt ? cnt.added : 0) + ' Patient(en) im eigenen Format' }; }
   var files = keys.map(function (k) { var base = k.split('/').pop(), m = /^(\d+)_(.*)$/.exec(base); return { id: m ? +m[1] : 0, name: m ? m[2] : base, blob: map[k] }; });
@@ -108,7 +112,14 @@ function importPatienten2(inp, fl) {
   var fail = function (e) { alert('Die Datei konnte nicht gelesen werden.' + (e && e.message ? ' (' + e.message + ')' : '')); inp.value = ''; };
   var zip = fl.filter(function (f) { return /\.zip$/i.test(f.name); })[0];
   var mf = zip ? null : fl.filter(function (f) { return /\.json$/i.test(f.name); })[0];
-  if (!zip && !mf) { alert('Bitte die ZIP-Datei wählen, oder die Datei manifest.json zusammen mit den zugehörigen Dateien.'); inp.value = ''; return; }
+  var akten = zip || mf ? [] : fl.filter(function (f) { return AKTE_RX.test(akteName(f)); });
+  if (akten.length) {
+    /* Akte-PDF (Nachname, Vorname.pdf) ohne ZIP: ein Patient, die übrigen ausgewählten Dateien gehören dazu. Bei mehreren Akten wird jede einzeln eingelesen, ohne Zusatzdateien. */
+    inp.value = ''; var rest = fl.filter(function (f) { return akten.indexOf(f) < 0; });
+    if (akten.length > 1 && rest.length) alert('Es sind mehrere Akten ausgewählt. Jede Akte wird einzeln eingelesen, die übrigen Dateien (' + rest.length + ') werden nicht zugeordnet. Für Akten mit Dateien bitte je Patient einzeln einlesen.');
+    biOpen(akten.length === 1 ? [{ name: akten[0].name, loose: fl }] : akten.map(function (a) { return { name: a.name, loose: [a] }; })); return;
+  }
+  if (!zip && !mf) { alert('Bitte die ZIP-Datei wählen, die Akte als PDF (Nachname, Vorname.pdf, auch mit den zugehörigen Dateien) oder die Datei manifest.json zusammen mit den zugehörigen Dateien.'); inp.value = ''; return; }
   var zips = fl.filter(function (f) { return /\.zip$/i.test(f.name); });
   if (zips.length > 1) { inp.value = ''; biOpen(zips); return; }
   var done = function (o) { inp.value = ''; return doImportPatienten(o.d, o.files); };
