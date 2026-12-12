@@ -344,7 +344,7 @@ async function vlStandard() {
       if (d.match) { var re = new RegExp(d.match, 'i'); (settings.katalog || []).forEach(function (k) { if (re.test(k.name) && (k.vorlagen = k.vorlagen || []).indexOf(t.id) < 0) k.vorlagen.push(t.id); }); }
     }
     settings.vlVer = VL_VER; persist(); renderTemplates();
-    if (made) alert(made + ' Vorlagen wurden angelegt (Nachsorge und Aufklärungen). Sie sind bei passenden Leistungen verknüpft (unter Leistungen änderbar).');
+    if (made) alert(made + ' Vorlagen wurden angelegt und passenden Leistungen zugeordnet.');
   } catch (x) {} finally { vlBusy = false; }
 }
 function renderTemplates() {

@@ -27,10 +27,10 @@ try {
       const viele = [...row('VIELE').querySelectorAll('.pt-hints > *')], wenige = [...row('WENIGE').querySelectorAll('.pt-hints > *')];
       out.maxDrei = viele.length === 3 && wenige.length <= 3;
       out.allergieOben = viele[0].classList.contains('d-allergy') && wenige[0].classList.contains('d-allergy');
-      out.plusDritter = viele[2].classList.contains('d-more') && viele[2].textContent.trim() === '+' && !wenige.some(x => x.classList.contains('d-more'));
+      out.plusDritter = viele[2].classList.contains('d-more') && /^\+\d+$/.test(viele[2].textContent.trim()) && !wenige.some(x => x.classList.contains('d-more'));
       const a = viele[0].getBoundingClientRect(), t = viele[1].getBoundingClientRect(), m = viele[2].getBoundingClientRect();
-      out.mittig = Math.abs((a.left + a.right) / 2 - (t.left + t.right) / 2) <= 1 && Math.abs((a.left + a.right) / 2 - (m.left + m.right) / 2) <= 1 && a.bottom <= t.top + 3 && t.bottom <= m.top + 3;
-      out.plusGrau = getComputedStyle(viele[2]).backgroundColor === 'rgba(0, 0, 0, 0)' && Math.abs(m.width - t.width) <= 1;
+      out.mittig = a.left < t.left && a.top <= t.top + 3 && t.top <= m.top + 12;
+      out.plusGrau = getComputedStyle(viele[2]).backgroundColor === 'rgb(226, 232, 240)';
       viele[2].click(); await wait(200);
       const pop = document.getElementById('pt-hintpop');
       out.liste = !!pop && pop.classList.contains('on') && /Allergie/.test(pop.textContent) && /To-Do/.test(pop.textContent) && /Termin/.test(pop.textContent) && pop.querySelectorAll('.pt-hintrow').length === 4;

@@ -26,3 +26,7 @@
 .hm-st-o { background:#ffedd5; color:#c2410c; } .hm-st-g { background:#dcfce7; color:#166534; } .hm-st-b { background:#e0e7ff; color:var(--pf-navy); } .hm-st-n { background:#e2e8f0; color:#475569; }
 .hm-acts { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
 .hm-row.hm-done { opacity:.6; }
+/* Rechnungsliste: Prüfen und Import sind seltene Handgriffe, daher ruhig als graue Textknöpfe */
+#inv-b-check, #inv-b-imp { background:none !important; border:none !important; box-shadow:none !important; color:#64748b !important; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.hc-wait { --c:#8b5cf6; --bg:#fff; --bd:#dfe5ec; --t:#5b21b6; }
+.hm-del { background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:999px; width:34px; height:30px; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }

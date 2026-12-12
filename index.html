@@ -1310,6 +1310,14 @@ html:has(body.akte-open), body.akte-open { overscroll-behavior-y:none; overscrol
 /* Hinweis-Punkte: höchstens drei untereinander, mittig zur Allergie (der größte Punkt) ausgerichtet; ab vier wird der dritte zum Plus mit Liste */
 #tab-patienten .pt-hints { flex-flow:column nowrap; align-items:center; align-content:normal; justify-content:center; }
 #tab-patienten .pt-hints .pt-dot.d-more { width:10px; height:10px; padding:0; border:0; border-radius:0; background:none; color:#64748b; font:700 15px/10px Inter,Arial,sans-serif; text-align:center; cursor:pointer; flex:none; }
+/* Patientenliste: Hinweise als Tags statt Punkte */
+#tab-patienten .pt-hints { position:static !important; flex-flow:row wrap !important; align-items:center !important; align-content:flex-start !important; justify-content:flex-start !important; gap:4px !important; margin:2px 0 0 !important; padding:0 0 2px 0; }
+#tab-patienten .pt-hints .pt-dot:not(.d-more) { width:auto; height:auto; border-radius:999px; padding:2px 8px; font:700 11px/1.25 Inter,Arial,sans-serif; white-space:nowrap; position:static; margin:0; }
+#tab-patienten .pt-hints .pt-dot.d-allergy { background:#b91c1c !important; color:#fff; } #tab-patienten .pt-hints .pt-dot.d-allergy::after { content:none; }
+#tab-patienten .pt-hints .pt-dot.d-todo { background:#fee2e2 !important; color:#b91c1c; } #tab-patienten .pt-hints .pt-dot.d-inv { background:#dbeafe !important; color:#1d4ed8; }
+#tab-patienten .pt-hints .pt-dot.d-anam { background:#cffafe !important; color:#0e7490; } #tab-patienten .pt-hints .pt-dot.d-rem { background:#ffedd5 !important; color:#c2410c; }
+#tab-patienten .pt-hints .pt-dot.d-next { background:#dcfce7 !important; color:#166534; } #tab-patienten .pt-hints .pt-dot.d-send { background:#fef9c3 !important; color:#854d0e; }
+#tab-patienten .pt-hints .pt-dot.d-more { width:auto; height:auto; padding:2px 8px; border-radius:999px; background:#e2e8f0; color:#475569; font:700 11px/1.25 Inter,Arial,sans-serif; }
 .pt-hintpop { display:none; position:fixed; z-index:70; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,.2); padding:8px 12px; max-width:min(300px, calc(100vw - 16px)); }
 .pt-hintpop.on { display:block; } .pt-hintrow { display:flex; align-items:center; gap:9px; padding:5px 0; font-size:13px; color:#334155; } .pt-hintrow .pt-dot { flex:none; position:relative; }
 .pt-hintrow .pt-dot.d-allergy { width:15px; height:15px; background:#b91c1c; } .pt-hintrow .pt-dot.d-allergy::after { content:'!'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font:800 11px/1 Inter,Arial,sans-serif; }
@@ -1774,6 +1782,10 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .hm-st-o { background:#ffedd5; color:#c2410c; } .hm-st-g { background:#dcfce7; color:#166534; } .hm-st-b { background:#e0e7ff; color:var(--pf-navy); } .hm-st-n { background:#e2e8f0; color:#475569; }
 .hm-acts { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
 .hm-row.hm-done { opacity:.6; }
+/* Rechnungsliste: Prüfen und Import sind seltene Handgriffe, daher ruhig als graue Textknöpfe */
+#inv-b-check, #inv-b-imp { background:none !important; border:none !important; box-shadow:none !important; color:#64748b !important; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.hc-wait { --c:#8b5cf6; --bg:#fff; --bd:#dfe5ec; --t:#5b21b6; }
+.hm-del { background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:999px; width:34px; height:30px; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
 /* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
 .a-info-tog { display:none; }
 @media (max-width:699px) and (orientation:portrait) {
@@ -1792,6 +1804,16 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .tl-body .md-doc > .md-ic { order:3; margin-left:auto; flex:none; width:30px; height:38px; align-self:flex-start; }
 .tl-body .md-doc > .md-col { order:1; flex:1 1 0; min-width:0; align-self:center; }
 .tl-body .md-doc > .md-ic.th { width:30px; height:38px; }
+.seg { border-color:#cbd5e1 !important; }
+body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst über dem Zurück-Knopf der Akte */
+/* Ruhigere Umrisse: Knöpfe und Filter grau umrandet, Navy nur für die aktuelle Auswahl; Symbole in den Kreisen ohne Rahmen auf hellblauer Fläche */
+.btn-secondary:not(.icon-btn), .hm-fchip:not(.on), .za-b:not(.on), .inv-flt, .tv-ib:not(.tv-tool), .btn-secondary.btn-sm:not(.icon-btn), .seg button:not(.on), #inv-kind button:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; background:#fff !important; }
+.hm-fchip.has:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; }
+.tv-acts .tv-tool .tv-ic, body.akte-open .a-top .a-fab .a-ci { border:none !important; background:#eaf0f9 !important; color:var(--pf-navy) !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) { border-color:#cbd5e1 !important; color:#334155 !important; }
+.pt-ib, .ak-act, .iv-b:not(.iv-back):not(.iv-del), .fab-search, .plus-btn { border-color:#cbd5e1 !important; }
+.card-header .btn-secondary:not(.icon-btn) { border-color:#cbd5e1 !important; color:#334155 !important; }
+.tv-hd .tv-ib, .tv-ib:not(.tv-tool):not(.tv-fbtn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -2204,6 +2226,7 @@ function kaStart() {
       <div id="hm-date"></div>
     </div>
     <div class="card hc hc-termin"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Deine Termine</span><span id="hm-tcount" style="font-size:13px; color:#64748b;"></span></div><div id="hm-filter" class="hm-filter"></div><div id="hm-today"></div></div>
+    <div class="card hc hc-wait" id="hm-wait-card" style="display:none"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></i>Warteliste</span><span id="hm-wcount" style="font-size:13px; color:#64748b;"></span></div><div id="hm-wait"></div></div>
     <div class="card hc hc-wichtig"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></i>Heute wichtig</span></div><div id="hm-important"></div></div>
     <div class="hm-grid">
       <div class="card hc hc-bday"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 11v10M3 15h18M12 11c-2-4-6-3-5-1M12 11c2-4 6-3 5-1"/></svg></i>Geburtstage</span></div><div class="hm-sec">In den nächsten 7 Tagen</div><div id="hm-bday"></div></div>
@@ -3464,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-d';
+var KA_V = '2026-12-12-k';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -4051,14 +4074,14 @@ function renderPatients() {
     var wrap = mk('div', 'pt-wrap'), left = mk('div', 'pt-l');
     [].slice.call(c1.children).forEach(function (n) { if (n !== dots) left.appendChild(n); });
     /* Hinweise als kleine Punkte unter dem Namen (der Strich ist durchgehend blau) */
-    var hintc = mk('div', 'pt-hints'); [].forEach.call(dots.children, function (d) { if (!d.classList.contains('d-none')) hintc.appendChild(d.cloneNode(true)); });
-    if (String(p.allergien || '').trim()) { var ad = mk('span', 'pt-dot d-allergy'); ad.title = 'Allergie: ' + String(p.allergien).replace(/\s+/g, ' ').trim(); ad.setAttribute('aria-label', ad.title); hintc.insertBefore(ad, hintc.firstChild); }
+    var hintc = mk('div', 'pt-hints'); [].forEach.call(dots.children, function (d) { if (!d.classList.contains('d-none')) { var cl = d.cloneNode(true); cl.textContent = ptTagLabel(cl); hintc.appendChild(cl); } });
+    if (String(p.allergien || '').trim()) { var ad = mk('span', 'pt-dot d-allergy', 'Allergie'); ad.title = 'Allergie: ' + String(p.allergien).replace(/\s+/g, ' ').trim(); ad.setAttribute('aria-label', ad.title); hintc.insertBefore(ad, hintc.firstChild); }
     /* Höchstens drei Punkte: Allergie immer oben, der dritte wird bei mehr als drei zum Plus mit Liste aller Hinweise */
     (function () {
       var all = [].slice.call(hintc.children); if (all.length <= 3) return;
       var infos = all.map(function (d) { return { cls: d.className.replace('pt-dot', '').trim(), t: d.getAttribute('title') || d.getAttribute('aria-label') || '' }; });
       all.slice(2).forEach(function (d) { hintc.removeChild(d); });
-      var mb = mk('button', 'pt-dot d-more', '+'); mb.type = 'button'; mb.title = 'Alle Hinweise (' + infos.length + ')'; mb.setAttribute('aria-label', mb.title); mb.setAttribute('aria-haspopup', 'true');
+      var mb = mk('button', 'pt-dot d-more', '+' + (infos.length - 2)); mb.type = 'button'; mb.title = 'Alle Hinweise (' + infos.length + ')'; mb.setAttribute('aria-label', mb.title); mb.setAttribute('aria-haspopup', 'true');
       mb.onclick = function (ev) { ev.stopPropagation(); ptHintPop(mb, infos); };
       hintc.appendChild(mb);
     })();
@@ -4181,6 +4204,14 @@ document.addEventListener('click', function (ev) { var m = document.getElementBy
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var m = document.getElementById('pt-pop'); if (m) m.classList.remove('on'); } });
 window.addEventListener('scroll', function () { var m = document.getElementById('pt-pop'); if (m) m.classList.remove('on'); }, true);
 /* Alle Hinweise eines Patienten (Allergie, To-Do, Rechnung usw.) als kleines Pop-up, wenn mehr als drei Punkte da sind */
+/* Hinweise in der Patientenliste als kleine beschriftete Etiketten (Tags) */
+function ptTagLabel(el) {
+  var c = el.className, t = el.getAttribute('title') || '';
+  if (/d-todo/.test(c)) return 'To-Do'; if (/d-inv/.test(c)) return 'Rechnung fehlt';
+  if (/d-anam/.test(c)) return /fehlt/.test(t) ? 'Anamnese fehlt' : /älter/.test(t) ? 'Anamnese fällig' : 'Anamnese läuft ab';
+  if (/d-rem/.test(c)) return 'Erinnerung fällig'; if (/d-next/.test(c)) return 'Termin gebucht'; if (/d-send/.test(c)) return 'Nicht gesendet';
+  return '';
+}
 function ptHintPop(btn, infos) {
   var m = document.getElementById('pt-hintpop');
   if (!m) { m = mk('div', 'pt-hintpop'); m.id = 'pt-hintpop'; m.setAttribute('role', 'menu'); document.body.appendChild(m); }
@@ -4661,6 +4692,25 @@ function renderHome() {
   });
   if (list.length > MAXR && HM_F !== 'heute') rowsT.push(mk('div', 'hm-empty', 'und ' + (list.length - MAXR) + ' weitere'));
   hmFill('hm-today', rowsT, HM_F === 'heute' ? 'Heute stehen keine Termine an.' : 'Nichts offen.');
+  /* Warteliste: nur sichtbar, wenn jemand darauf steht */
+  var wl = (settings.warteliste || []).filter(function (w) { return patients.some(function (x) { return x.id === w.pid; }); }), wc = document.getElementById('hm-wait-card');
+  if (wc) {
+    wc.style.display = wl.length ? '' : 'none'; document.getElementById('hm-wcount').textContent = wl.length ? wl.length + (wl.length === 1 ? ' Person' : ' Personen') : '';
+    var wb = document.getElementById('hm-wait'); wb.innerHTML = '';
+    wl.forEach(function (w) {
+      var wp = patients.filter(function (x) { return x.id === w.pid; })[0];
+      var sub = (w.wunsch || 'ohne Angabe') + (wp.phone ? ' · ' + wp.phone : '') + ' · seit ' + fmtD(iso(new Date(w.created)));
+      var row = hmRow(null, nmEl(dnP(wp)), sub, function () { viewAkte(wp); });
+      var acts = mk('div', 'hm-acts'); acts.style.justifyContent = 'space-between';
+      var del = mk('button', 'hm-del'); del.type = 'button'; del.title = 'Von der Warteliste nehmen'; del.setAttribute('aria-label', del.title);
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+      del.onclick = function (ev) { ev.stopPropagation(); wlEntfernen(w.id); };
+      acts.appendChild(del);
+      var bt = mk('button', 'btn btn-save btn-sm', 'Termin'); bt.type = 'button';
+      bt.onclick = function (ev) { ev.stopPropagation(); var n = new Date(); openTermin(iso(n), pad(n.getHours()) + ':' + pad(n.getMinutes()), true); document.getElementById('t-patient').value = nameKey(wp); };
+      acts.appendChild(bt); row.querySelector('.hm-main').appendChild(acts); wb.appendChild(row);
+    });
+  }
   /* Heute wichtig: nur, was heute erledigt werden muss */
   var imp = document.getElementById('hm-important'); imp.innerHTML = '';
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });
@@ -4733,6 +4783,8 @@ function renderHome() {
 /* Terminansicht (angelehnt an die Termin-Karte des Altsystems): Details, Schnellaktionen, Ablauf-Status */
 var TV_PH = [['', 'Patient noch nicht erschienen', '#d9edf7', '#31708f', 'Patient im Warteraum'], ['Warteraum', 'Patient im Warteraum', '#fef3c7', '#92400e', 'Behandlung starten'], ['Behandlung', 'Patient in Behandlung', '#d1fae5', '#065f46', 'Abschließen'], ['Fertig', 'Behandlung abgeschlossen', '#e2e8f0', '#334155', 'Wieder öffnen'], ['Abgesagt', 'Termin abgesagt', '#fee2e2', '#991b1b', 'Wieder aktivieren']];
 var TV_I = {
+  phone: '<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.2-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   clip: '<path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/>',
   merge: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/>',
@@ -4775,6 +4827,8 @@ function tvBestaetigung(p, e) {
 async function tvCancel(e, p) {
   if (!await kaConfirm('Termin am ' + fmtD(e.date) + ' um ' + e.time + ' absagen? Er bleibt als abgesagt im Kalender stehen.')) return;
   e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich();
+  var wlN = (settings.warteliste || []).map(function (w) { var wp = patients.filter(function (x) { return x.id === w.pid; })[0]; return wp ? nameKey(wp) + (w.wunsch ? ' (' + w.wunsch + ')' : '') : ''; }).filter(Boolean);
+  if (wlN.length) alert('Der Termin ist wieder frei. Auf der Warteliste: ' + wlN.join(', ') + '.');
   if (p && p.email && await kaConfirm('Absagebestätigung per E-Mail an ' + nameKey(p) + ' vorbereiten?')) { setTimeout(function () { phEvent = e; try { tvMail(p, 'Bestätigung Terminabsage (E-Mail)', ['Bestätigung Deiner Terminabsage', '{AnredeInformell},\n\nDein Termin am {TerminDatum} um {Uhrzeit} Uhr wurde erfolgreich abgesagt.\n\nManuel von Kreuzberg Ästhetik']); } finally { phEvent = null; } }, 100); }
 }
 function openTerminView(id, keep) {
@@ -6056,6 +6110,7 @@ function renderInvoices() {
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });
   var sg = document.getElementById('inv-seg'); sg.innerHTML = '';
   [['', 'Alle'], ['offen', 'Offen'], ['ueberfaellig', 'Überfällig'], ['bezahlt', 'Bezahlt'], ['storno', 'Storno'], ['kv', 'KV']].forEach(function (f) {
+    if (!cnt[f[0]] && invF !== f[0] && (f[0] === 'ueberfaellig' || f[0] === 'storno' || f[0] === 'kv')) return;   /* leere Sonderfilter blenden sich aus */
     var bt = mk('button', 'za-b' + (invF === f[0] ? ' on' : '')); bt.type = 'button'; bt.appendChild(document.createTextNode(f[1] + ' ')); bt.appendChild(mk('b', '', String(cnt[f[0]])));
     bt.onclick = function () { invF = (invF === f[0]) ? '' : f[0]; renderInvoices(); }; sg.appendChild(bt);
   });
@@ -6246,6 +6301,19 @@ function invoiceDOM(inv) {
 function viewInvoice(id) {
   viewInvId = id; var inv = invCur(); if (!inv) return;
   var box = document.getElementById('inv-view'); box.innerHTML = ''; box.appendChild(invoiceDOM(inv)); if (!invIsDraft(inv)) box.appendChild(invPayBlock(inv));
+  /* Offene Rechnung: Zahlungserinnerung senden (freundlicher Text, ohne Frist und Gebühren) */
+  if (!invIsDraft(inv) && inv.kind !== 'kv' && !inv.stornoFor && !invState(inv).full) {
+    var rw = mk('div', 'no-print'); rw.style.cssText = 'margin-top:14px; text-align:center;';
+    var rb = mk('button', 'btn btn-secondary btn-sm', 'Zahlungserinnerung senden'); rb.type = 'button'; rb.id = 'inv-remind-btn';
+    rb.onclick = function () { sendInvoice(true); }; rw.appendChild(rb);
+    if (inv.remindedAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt erinnert am ' + fmtD(iso(new Date(inv.remindedAt))) + '.'));
+    var zz = parseInt(settings.zahlungsziel, 10) || 14;
+    if (Math.round((new Date(iso(new Date())) - new Date(inv.date)) / 86400000) > zz) {
+      var mb2 = mk('button', 'btn btn-secondary btn-sm', 'Mahnung senden'); mb2.type = 'button'; mb2.id = 'inv-mahn-btn'; mb2.style.marginTop = '8px'; mb2.onclick = function () { sendInvoice('mahn'); }; rw.appendChild(mb2);
+      if (inv.mahnAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt gemahnt am ' + fmtD(iso(new Date(inv.mahnAt))) + '.'));
+    }
+    box.appendChild(rw);
+  }
   document.getElementById('inv-pay-btn').style.display = invIsDraft(inv) || invState(inv).full ? 'none' : 'inline-block';
   document.getElementById('inv-kv-btn').style.display = inv.kind === 'kv' ? '' : 'none';
   document.getElementById('inv-copykv-btn').style.display = invIsDraft(inv) || inv.stornoFor ? 'none' : '';
@@ -6786,13 +6854,23 @@ async function sendDokument(p, rec) {
   return false;
 }
 /* Rechnung als PDF über das Teilen-Menü des Geräts senden und als versendet vermerken */
-async function sendInvoice() {
-  var inv = invCur(); if (!inv) return;
+async function sendInvoice(rem) {
+  var inv = invCur(); if (!inv) return; var mahn = rem === 'mahn'; rem = rem === true || mahn;
   var p = patients.filter(function (x) { return x.id === inv.pid; })[0] || curP, name = invFile(inv), dr = DRAFT[inv.kind], what = dr ? dr.name : 'Rechnung ' + inv.nr;
   var betreff = what + ' - Kreuzberg Ästhetik', text = fillPlatzhalter('{AnredeInformell},\n\nanbei ' + (dr ? 'der ' + dr.name : 'die Rechnung ' + inv.nr) + '.\n\nManuel - Kreuzberg Ästhetik', p);
+  if (rem) {
+    /* Zahlungserinnerung: freundlich, ohne Frist und ohne Gebühren; Text ist vor dem Senden im Mailprogramm änderbar */
+    what = (mahn ? 'Mahnung' : 'Zahlungserinnerung') + ' zu Rechnung ' + inv.nr; betreff = what + ' - Kreuzberg Ästhetik';
+    if (mahn) {
+      /* Mahnung: Frist 14 Tage, Hinweis auf gesetzliche Verzugszinsen (§ 286, § 288 BGB); keine pauschalen Mahngebühren */
+      var frist = fmtD(iso(addDays(new Date(), 14)));
+      text = fillPlatzhalter('{AnredeInformell},\n\nzu meiner Rechnung ' + inv.nr + ' vom ' + fmtD(inv.date) + ' über ' + eur(inv.total - paidSum(inv)) + ' ist trotz Zahlungserinnerung bisher keine Zahlung eingegangen. Ich bitte Dich, den offenen Betrag bis zum ' + frist + ' auf das in der Rechnung genannte Konto zu überweisen.\n\nSollte der Betrag bis dahin nicht eingegangen sein, behalte ich mir vor, gesetzliche Verzugszinsen zu berechnen und weitere Schritte einzuleiten. Falls Du bereits bezahlt hast, betrachte dieses Schreiben bitte als gegenstandslos.\n\nDie Rechnung findest Du erneut im Anhang.\n\nManuel - Kreuzberg Ästhetik', p);
+    } else
+    text = fillPlatzhalter('{AnredeInformell},\n\nzu Deiner Rechnung ' + inv.nr + ' vom ' + fmtD(inv.date) + ' über ' + eur(inv.total - paidSum(inv)) + ' konnte ich noch keinen Zahlungseingang feststellen. Falls Du bereits überwiesen hast, betrachte diese Nachricht bitte als gegenstandslos.\n\nDie Rechnung findest Du im Anhang.\n\nManuel - Kreuzberg Ästhetik', p);
+  }
   var file; try { file = new File([buildInvoicePdf(inv, getLogoJpeg())], name, { type: 'application/pdf' }); } catch (x) { alert('Die PDF konnte nicht erstellt werden.'); return; }
   var done = function (via) {
-    inv.sentAt = Date.now();
+    if (mahn) inv.mahnAt = Date.now(); else if (rem) inv.remindedAt = Date.now(); else inv.sentAt = Date.now();
     if (p) p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: what + ' gesendet (' + via + ')' }]);
     persist(); try { renderPatients(); } catch (x) {} if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
   };
@@ -6804,7 +6882,7 @@ async function sendInvoice() {
   /* Computer: PDF laden und Mail vorbereiten, Anhang hängt der Nutzer selbst an */
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   if (p && p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
-  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nRechnung jetzt als versendet markieren?')) done('Mailprogramm');
+  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\n' + (rem ? (mahn ? 'Mahnung' : 'Zahlungserinnerung') + ' jetzt in der Zeitleiste vermerken?' : 'Rechnung jetzt als versendet markieren?'))) done('Mailprogramm');
 }
 function invFile(inv) { var dr = DRAFT[inv.kind]; return dr ? dr.datei + '-' + String(inv.name || '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_') + '-' + inv.date + '.pdf' : 'Rechnung-' + inv.nr + '.pdf'; }
 function printInvoice() {
@@ -8140,7 +8218,7 @@ function openDokEv(e) {
   DK_VERW.forEach(function (v) { var l = mk('label', 'tm-chk'); l.style.cssText = 'display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; margin:0;'; var c = mk('input'); c.type = 'checkbox'; c.id = 'dk-v-' + v[0]; c.checked = !!vs[v[0]]; l.appendChild(c); l.appendChild(document.createTextNode(v[1])); vg.appendChild(l); });
   var vt = dkTa('dk-verwtext', vs.text, 1); vt.placeholder = 'Freitext zur Verwaltung'; vt.classList.add('dk-grow'); vt.addEventListener('input', function () { autoGrow(vt); }); if (!String(vs.text || '').trim()) vt.style.display = 'none'; vw.appendChild(vt);
   var vsec = dkSec('Verwaltung', vw), vh = vsec.firstChild; vh.classList.add('dk-hrow');
-  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
+  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function (ev) { ev.stopPropagation(); vsec.classList.remove('closed'); vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
   var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
@@ -8172,7 +8250,7 @@ function openDokEv(e) {
   box.appendChild(dkSec('Leistung', lw));
   box.appendChild(dkT.behandlung);
   box.appendChild(dkFold(dkTextSec('dk-aufklaerung', 'Aufklärung', d.aufklaerung), d.aufklaerung));
-  box.appendChild(vsec);
+  box.appendChild(dkFold(vsec, DK_VERW.filter(function (v) { return vs[v[0]]; }).map(function (v) { return v[1]; }).join(', ') + (String(vs.text || '').trim() ? ' ' + vs.text : '')));
   box.appendChild(dkFold(dkTextSec('dk-ausblick', 'Ausblick und Procedere', d.ausblick), d.ausblick));
   var rs = dkTextSec('dk-rechnung', 'Text für die Rechnung', d.rechnung, 3); rs.appendChild(mk('div', 'hm-empty', 'Wird nicht automatisch übertragen. In der Rechnung kannst Du diesen Text bei Bedarf einfügen.')); box.appendChild(dkFold(rs, d.rechnung));
   var tw = mk('div'); var tl = mk('div'); tl.id = 'dk-todos'; tw.appendChild(tl);
@@ -9154,7 +9232,7 @@ async function vlStandard() {
       if (d.match) { var re = new RegExp(d.match, 'i'); (settings.katalog || []).forEach(function (k) { if (re.test(k.name) && (k.vorlagen = k.vorlagen || []).indexOf(t.id) < 0) k.vorlagen.push(t.id); }); }
     }
     settings.vlVer = VL_VER; persist(); renderTemplates();
-    if (made) alert(made + ' Vorlagen wurden angelegt (Nachsorge und Aufklärungen). Sie sind bei passenden Leistungen verknüpft (unter Leistungen änderbar).');
+    if (made) alert(made + ' Vorlagen wurden angelegt und passenden Leistungen zugeordnet.');
   } catch (x) {} finally { vlBusy = false; }
 }
 function renderTemplates() {
@@ -9759,7 +9837,7 @@ function renderPick() {
 /* Aktionsmenü der Akte: vier Kategorien mit eigenem Symbol, das + öffnet alle */
 var AM_GROUPS = [
   { t: 'Dokumentieren', ic: 'book', items: [['doku', 'book', 'Dokumentation'], ['notiz', 'pen', 'Notiz'], ['produkt', 'box', 'Produkt']] },
-  { t: 'Termin und Abrechnung', ic: 'cal', items: [['termin', 'cal', 'Termin'], ['rechnung', 'euro', 'Rechnung']] },
+  { t: 'Termin und Abrechnung', ic: 'cal', items: [['termin', 'cal', 'Termin'], ['rechnung', 'euro', 'Rechnung'], ['rueckruf', 'phone', 'Rückruf vormerken'], ['warteliste', 'list', 'Auf die Warteliste']] },
   { t: 'Nachrichten', ic: 'mail', items: [['mail', 'mail', 'E-Mail'], ['anammail', 'mail', 'Anamnese E-Mail'], ['anamlink', 'link', 'Anamnese-Link'], ['umschlag', 'form', 'Briefumschlag C6 (PDF)']] },
   { t: 'Dateien', ic: 'img', items: [['bild', 'img', 'Bilder'], ['dokument', 'form', 'Datei'], ['auto', 'auto', 'Dateien zuordnen']] },
   { t: 'Medikamente', ic: 'pill', items: [['med', 'pill', 'Medikament hinzufügen'], ['rezept', 'rx', 'Rezept erstellen']] }
@@ -9875,6 +9953,28 @@ document.addEventListener('keydown', function (ev) {
   var open = [].slice.call(document.querySelectorAll('.modal-overlay.active'));
   if (open.length) { var top = open[open.length - 1]; if (top.id === 'modal-termin') closeTermin(); else closeModal(top.id); }
 });
+/* Rückruf: wird als To-Do vorgemerkt (heute fällig), mit Name und Telefonnummer im Text */
+async function akRueckruf(p) {
+  var n = await kaPrompt('Rückruf vormerken für ' + nameKey(p) + (p.phone ? ' (' + p.phone + ')' : '') + '. Worum geht es? (optional)', '');
+  if (n === null) return;
+  todos.push({ id: newId(), text: 'Rückruf: ' + nameKey(p) + (p.phone ? ', ' + p.phone : '') + (n.trim() ? ' – ' + n.trim() : ''), prio: 'mittel', due: iso(new Date()), done: false, created: Date.now(), pid: p.id, kind: 'rueckruf' });
+  persist(); try { refreshTodoViews(); renderHome(); } catch (x) {}
+  alert('Rückruf ist als To-Do vorgemerkt (heute fällig).');
+}
+/* Warteliste: Wunschtermine, falls etwas frei wird. settings.warteliste = [{ id, pid, wunsch, created }] */
+async function akWarteliste(p) {
+  var w = await kaPrompt('Auf die Warteliste: ' + nameKey(p) + '. Wunsch (Behandlung, gewünschter Zeitraum)?', '');
+  if (w === null) return;
+  (settings.warteliste = settings.warteliste || []).push({ id: newId(), pid: p.id, wunsch: w.trim(), created: Date.now() });
+  persist(); try { renderHome(); } catch (x) {}
+  alert(nameKey(p) + ' steht auf der Warteliste.');
+}
+async function wlEntfernen(id) {
+  var w = (settings.warteliste || []).filter(function (x) { return x.id === id; })[0]; if (!w) return;
+  var p = patients.filter(function (x) { return x.id === w.pid; })[0];
+  if (!await kaConfirm((p ? nameKey(p) : 'Eintrag') + ' von der Warteliste nehmen?', { ok: 'Entfernen', danger: true })) return;
+  settings.warteliste = settings.warteliste.filter(function (x) { return x.id !== id; }); persist(); renderHome();
+}
 function aAct(x) {
   document.getElementById('a-menu').style.display = 'none';
   if (x === 'med') { stammEdit = false; tileEdit = 'med'; renderHead(); document.getElementById('a-med-in').focus(); }
@@ -9885,6 +9985,8 @@ function aAct(x) {
     openTermin(iso(n), pad(n.getHours()) + ':' + pad(n.getMinutes()), true);
     document.getElementById('t-patient').value = nameKey(p);
   }
+  else if (x === 'rueckruf') akRueckruf(curP);
+  else if (x === 'warteliste') akWarteliste(curP);
   else if (x === 'bild') { zuNext = null; document.getElementById('a-img-in').click(); }
   else if (x === 'dokument') { dokPick = true; renderPick(); }
   else if (x === 'mail') openMail();
