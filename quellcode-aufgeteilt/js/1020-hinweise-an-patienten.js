@@ -81,7 +81,7 @@ function evFlag(e) { var m = flagsMap(), p = eventPatient(e); return p && m.get(
 function flagPills(p, noTodo) {
   var f = flagsMap().get(p), out = [];
   if (f.todos.length && !noTodo) { var a = mk('span', 'fl fl-red', 'To-Do' + (f.todos.length > 1 ? ' ×' + f.todos.length : '')); a.title = f.todos.map(function (t) { return t.text; }).join('\n'); out.push(a); }
-  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung offen: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung offen'); out.push(b); }
+  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung fehlt'); out.push(b); }
   if (f.anam) { var c = mk('span', 'fl fl-amb', 'Anamnese'); c.title = anamText(f.anam.info) + ' · Termin ' + fmtTermin(f.anam.e); out.push(c); }
   if (f.wieder) { var w = mk('span', 'fl fl-orange', 'Wiedervorstellung'); w.title = 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder); out.push(w); }
   return out;
@@ -105,7 +105,7 @@ function flagItems(p) {
   }
   var cutT = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   if (f.todos.length) out.push({ cls: 'fl-red', label: 'To-Dos', n: f.todos.length, subs: f.todos.map(function (t) { return { label: cutT(t.text, 70) + (t.due ? ' · fällig ' + fmtD(t.due) : ''), fn: function () { openTodo(t.id); } }; }) });
-  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung offen', n: f.unb.length, subs: f.unb.map(function (e) {
+  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung fehlt', n: f.unb.length, subs: f.unb.map(function (e) {
     var d = e.date.split('-');
     return { label: d[2] + '.' + d[1] + '.' + d[0].slice(2), sub: e.behandlung || '', fn: function () { openInvoice(p); document.getElementById('inv-termin').value = String(e.id); invTerminChanged(); }, alt: ['Keine Rechnung nötig', function () { e.keineRechnung = true; persist(); if (curP === p) { renderFlags(); } renderPatients(); }] };
   }) });
@@ -289,7 +289,7 @@ function renderPatients() {
     var nrow = mk('div', 'pn-row'), fl0 = flagsMap().get(p), dots = mk('span', 'pt-dots');
     var addDot = function (cls, t) { var d = mk('span', 'pt-dot ' + cls); d.title = t; d.setAttribute('aria-label', t); dots.appendChild(d); };
     if (fl0.todos.length) addDot('d-todo', 'Offene To-Dos: ' + fl0.todos.map(function (t) { return t.text; }).join(', '));
-    if (fl0.unb.length) addDot('d-inv', 'Rechnung offen: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
+    if (fl0.unb.length) addDot('d-inv', 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
     if (fl0.anam) addDot('d-anam', anamText(fl0.anam.info));
     if (fl0.rem) addDot('d-rem', 'Terminerinnerung fällig: ' + fmtTermin(fl0.rem));
     if (fl0.next) addDot('d-next', 'Nächster Termin gebucht: ' + fmtTermin(fl0.next));

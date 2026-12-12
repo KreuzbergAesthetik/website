@@ -1,0 +1,28 @@
+/* Akte am Handy (hochkant): Schnellaktionen sitzen im festen Kopf, Informationen sind auf eine Zeile eingeklappt */
+.a-ci { display:inline-flex; align-items:center; justify-content:center; }
+.a-sum { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  .a-top { flex-wrap:wrap; row-gap:4px; padding-bottom:6px !important; }
+  body.akte-open .a-top .a-fab { position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; flex:0 0 100% !important; width:100% !important; max-width:none !important; flex-direction:row !important; align-items:flex-start !important; justify-content:space-around !important; gap:4px !important; z-index:auto !important; touch-action:auto; padding:0 2px; border-top:1px solid #e2e8f0; padding-top:6px; }
+  body.akte-open .a-top .a-fab .a-cats { flex-direction:row !important; flex:1 !important; justify-content:space-around !important; align-items:flex-start !important; gap:4px !important; }
+  body.akte-open .a-top .a-fab .a-cat, body.akte-open .a-top .a-fab .plus-btn { width:auto !important; min-width:58px; height:auto !important; background:transparent !important; border:none !important; box-shadow:none !important; border-radius:0 !important; backdrop-filter:none; -webkit-backdrop-filter:none; display:inline-flex !important; flex-direction:column !important; align-items:center !important; gap:3px !important; padding:0 !important; transform:none !important; opacity:1; }
+  body.akte-open .a-top .a-fab .a-cat.ov { display:inline-flex !important; }
+  body.akte-open .a-top .a-fab .a-ci { width:36px; height:36px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); color:var(--pf-navy); }
+  body.akte-open .a-top .a-fab .a-ci svg { width:18px; height:18px; }
+  body.akte-open .a-top .a-fab .a-lb { display:block !important; font-size:10.5px; line-height:1.1; font-weight:600; color:#475569; opacity:1 !important; }
+  body.akte-open .a-top .a-fab .a-menu { top:calc(100% + 6px) !important; bottom:auto !important; right:0 !important; left:auto; }
+  .a-fab-tog { display:none !important; }
+  /* Info-Zeile statt Karte */
+  .a-info-tog > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+  .a-side.zu .a-info-tog > span { text-transform:none; letter-spacing:0; font-weight:600; font-size:13px; color:#334155; }
+  .a-side.zu .a-info-tog > span .a-sum-al { color:#b91c1c; font-weight:800; }
+}
+/* Startseite: Arbeitsliste „Deine Termine" */
+.hm-filter { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.hm-fchip { font:inherit; font-size:12.5px; font-weight:700; line-height:1; padding:7px 11px; border-radius:999px; border:1px solid #c3cedf; background:#fff; color:#475569; cursor:pointer; }
+.hm-fchip.has { color:var(--pf-navy); border-color:var(--pf-navy); }
+.hm-fchip.on { background:var(--pf-navy); color:#fff; border-color:var(--pf-navy); }
+.hm-st { font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; }
+.hm-st-o { background:#ffedd5; color:#c2410c; } .hm-st-g { background:#dcfce7; color:#166534; } .hm-st-b { background:#e0e7ff; color:var(--pf-navy); } .hm-st-n { background:#e2e8f0; color:#475569; }
+.hm-acts { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
+.hm-row.hm-done { opacity:.6; }

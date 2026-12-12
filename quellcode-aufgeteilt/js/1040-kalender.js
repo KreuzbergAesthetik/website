@@ -20,7 +20,7 @@ function evBlock(e, lane, lanes) {
   var pos = lanes > 1 ? 'left:calc(' + (lane * 100 / lanes) + '% + 2px);right:auto;width:calc(' + (100 / lanes) + '% - 4px);' : '';
   var cats = evKats(e), seg = '', chips = '';
   if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + c.color + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + c.color + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
-  return '<div class="ev' + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + '<br>' + esc(e.behandlung) + chips + '</div>';
+  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips + '</div>';
 }
 
 /* Überlappende Termine nebeneinander statt übereinander */

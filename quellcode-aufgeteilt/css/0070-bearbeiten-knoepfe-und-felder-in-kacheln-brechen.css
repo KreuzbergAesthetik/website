@@ -177,7 +177,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .ph-edit { flex:none; width:30px; height:30px; border-radius:8px; border:1px solid #d5dce6; background:#fff; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; } .ph-edit svg { width:15px; height:15px; }
 .nv-phs { display:flex; flex-wrap:wrap; gap:5px; } .nv-phs button { background:#e0f2fe; color:#075985; border:0; border-radius:6px; padding:4px 8px; font-size:12.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; } .nv-phs button.more { background:#f1f5f9; color:#475569; font-family:inherit; }
 .nv-pop { position:fixed; z-index:200; background:#fff; border-radius:10px; box-shadow:0 6px 22px rgba(15,23,42,.25); padding:4px; } .nv-pop button { display:block; background:none; border:0; padding:10px 14px; font-size:14px; color:#334155; cursor:pointer; white-space:nowrap; border-radius:8px; } .nv-pop button:hover { background:#f1f5f9; }
-.hm-chips { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:5px; } .hm-chips .badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.hm-chips { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; gap:4px; margin-top:5px; } .hm-chips .badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
 .hm-time { width:96px; font-weight:600; flex:none; font-size:14px; }
 .hm-main { flex:1; min-width:0; } .hm-main small { display:block; color:#64748b; font-size:12px; }
 .hm-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px) { .hm-grid { grid-template-columns:1fr; } }

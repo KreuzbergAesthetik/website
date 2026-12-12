@@ -367,7 +367,7 @@ function aDockBuild() {
   box.innerHTML = '';
   dockIds().forEach(function (id) {
     var d = AM_DOCK.filter(function (x) { return x.act === id; })[0]; if (!d) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'a-cat ' + d.c; b.title = d.t; b.setAttribute('aria-label', d.t); b.innerHTML = tvSvg(d.ic);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'a-cat ' + d.c; b.title = d.t; b.setAttribute('aria-label', d.t); b.innerHTML = '<span class="a-ci">' + tvSvg(d.ic) + '</span><span class="a-lb">' + esc(d.t.split(' ')[0]) + '</span>';
     b.onclick = function (ev) { ev.stopPropagation(); document.getElementById('a-menu').style.display = 'none'; aAct(d.act); }; box.appendChild(b);
   });
 }
@@ -393,7 +393,7 @@ function aFabFit() {
   var f = document.querySelector('.a-fab'); if (!f || !document.body.classList.contains('akte-open')) return;
   var bs = [].slice.call(f.querySelectorAll('.a-cats .a-cat'));
   bs.forEach(function (b) { b.classList.remove('ov'); });
-  if (!aFabMq.matches) return;
+  if (!aFabMq.matches || f.classList.contains('in-top')) return;
   bs.forEach(function (b) { b.classList.remove('xk-off'); });
   var top = document.querySelector('.a-top'), lim = top ? top.getBoundingClientRect().bottom + 12 : 140, fb = f.getBoundingClientRect(), one = (bs[0] ? bs[0].offsetHeight : 42) + 6;
   var rest = [].slice.call(f.children).filter(function (x) { return !x.classList.contains('a-cats') && x.offsetHeight; }).reduce(function (t, x) { return t + x.offsetHeight + 6; }, 0);

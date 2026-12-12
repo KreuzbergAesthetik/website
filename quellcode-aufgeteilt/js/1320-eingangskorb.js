@@ -123,9 +123,33 @@ function kaTimeField(el) {
 }
 ['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
 /* Info-Karte ein- und ausklappen (Handy hochkant); die Wahl bleibt auf diesem Gerät gemerkt, beim Bearbeiten einer Kachel klappt sie von selbst auf */
-function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); }
+function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); aInfoSum(); }
+/* Zugeklappt steht in der Zeile, was in der Akte sofort zählt: Allergie, Medikation */
+function aInfoSum() {
+  var sp = document.querySelector('#a-info-tog > span'), sd = document.querySelector('.a-side'); if (!sp || !sd) return;
+  var p = (typeof curP !== 'undefined') ? curP : null;
+  if (!sd.classList.contains('zu') || !p) { sp.textContent = 'Informationen'; return; }
+  sp.textContent = '';
+  var parts = [];
+  if (hasAllergy(p)) { var a = mk('span', 'a-sum-al', 'Allergie: ' + p.allergien); parts.push(a); }
+  var md = (p.medikation || []).filter(Boolean); if (md.length) parts.push(document.createTextNode(md.join(', ')));
+  if (!parts.length) parts.push(document.createTextNode('Informationen'));
+  parts.forEach(function (n, i) { if (i) sp.appendChild(document.createTextNode(' · ')); sp.appendChild(n); });
+}
+/* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
+var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');
+function aFabPlace() {
+  var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
+  if (aTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
+  else if (f.parentNode === top) { var mt = document.getElementById('modal-tview'); if (mt && mt.parentNode) mt.parentNode.insertBefore(f, mt); }
+  f.classList.toggle('in-top', aTopMq.matches);
+  try { aFabFit(); } catch (x) {}
+}
+window.addEventListener('resize', function () { try { aFabPlace(); } catch (x) {} });
+try { aTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
+aFabPlace();
 function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
-try { aInfoApply(kaGet('ka_infozu') === '1'); } catch (x) {}
+try { var iz = kaGet('ka_infozu'); aInfoApply(iz === '1' || (iz == null && aTopMq.matches)); } catch (x) {}
 /* Stifte erscheinen beim Antippen der Kachel bzw. der Namensleiste (Touch); mit der Maus genügt das Überfahren */
 document.addEventListener('click', function (ev) {
   var t = ev.target; if (!t || !t.closest) return;

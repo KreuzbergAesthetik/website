@@ -22,7 +22,7 @@
     <div id="inv-pos"></div>
     <div class="inv-addbar"><div class="dk-lwrap"><input type="text" id="inv-add" class="form-control" placeholder="Leistung hinzufügen: eintippen oder wählen" autocomplete="off" aria-label="Leistung hinzufügen"><div class="dk-dd" id="inv-add-dd"></div></div></div>
     <div id="inv-0info" style="display:none; font-size:12px; margin:6px 0; padding:8px 10px; border-radius:8px; background:#fef3c7; color:#92400e;"></div>
-    <div class="inv-total-row"><div id="inv-rab"></div><div class="inv-total-value">Gesamt: <span id="inv-total">€ 0,00</span></div></div>
+    <div class="inv-total-row"><div id="inv-rab"></div><div class="inv-total-value">Gesamt: <span id="inv-total">€ 0,00</span> <button type="button" class="btn btn-sm btn-secondary" id="inv-fix" onclick="invFestpreis()" title="Gesamtpreis festlegen: alle Positionen werden prozentual angepasst" aria-label="Gesamtpreis festlegen" style="padding:3px 7px; vertical-align:middle;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="btn btn-sm btn-secondary" id="inv-fix-undo" onclick="invFestpreisUndo()" title="Preise wie vorher" aria-label="Preise wie vorher" style="padding:3px 7px; vertical-align:middle; display:none;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button></div></div>
     </section>
     <section class="inv-form-card"><h3>Zahlung</h3>
     <div class="ak-h" id="inv-payh">Zahlung</div>

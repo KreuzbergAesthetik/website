@@ -42,9 +42,9 @@ try {
     out.legendeUeberLeiste = lf.getBoundingClientRect().bottom <= bar + 1;
     switchTab('patienten'); renderPatients(); await wait(300);
     out.legendeZu = getComputedStyle(lbody).display === 'none';
-    lb.click(); await wait(100); out.legendePatienten = /Allergie/.test(lbody.textContent) && /Rechnung offen/.test(lbody.textContent);
+    lb.click(); await wait(100); out.legendePatienten = /Allergie/.test(lbody.textContent) && /Rechnung fehlt/.test(lbody.textContent);
     lb.click(); switchTab('rechnungen'); await wait(100); out.legendeNurHier = getComputedStyle(lf).display === 'none';
-    // Termin führt immer zum Termin im Kalender mit geöffneter Terminanzeige
+    // Termin führt im Kalender (Startseite, Suche) zur Terminanzeige; in der Akte öffnet das Antippen die Dokumentation
     switchTab('start'); renderHome(); await wait(200);
     const rows = [...document.querySelectorAll('#tab-start .hm-row')].filter(x => /Muster/i.test(x.textContent));
     out.startseiteZeile = rows.length > 0; if (rows.length) { rows[0].click(); await wait(400); }
@@ -56,8 +56,8 @@ try {
     closeModal('modal-tview');
     viewAkte(p); await wait(400);
     const tl = [...document.querySelectorAll('#a-verlauf .tl-item.tl-termin .tl-label')][0];
-    out.zeitleisteTermin = !!tl; if (tl) { tl.click(); await wait(400); out.zeitleisteTerminKalender = document.getElementById('tab-kalender').classList.contains('active') && document.getElementById('modal-tview').classList.contains('active'); }
-    closeModal('modal-tview');
+    out.zeitleisteTermin = !!tl; if (tl) { tl.click(); await wait(400); out.zeitleisteTerminKalender = !document.getElementById('modal-tview').classList.contains('active') && document.getElementById('modal-dok').classList.contains('active'); }
+    closeModal('modal-dok');
     // Zahlung führt zur Zahlungsmaske, Name zur Akte
     openInvoiceKind(p, 'rechnung'); invRows = [{ type: 'pos', text: 'Erfundene Leistung', qty: '1', price: '100', rate: '19', datum: '', note: '', rab: '' }]; renderInvRows(); await saveInvoice(); closeModal('modal-invview');
     const inv = invoices[invoices.length - 1]; inv.payments = [{ date: iso(new Date()), amount: 100, art: 'Bar' }]; persist();

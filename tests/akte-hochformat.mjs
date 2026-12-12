@@ -21,6 +21,15 @@ try {
   });
   const top = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel);
   const left = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().left, sel);
+  // Handy hochkant: Info-Karte ist anfangs zugeklappt, die Zeile zeigt Allergie und Medikation; die Schnellaktionen sitzen im festen Kopf
+  const kopf0 = () => page.evaluate(() => document.getElementById('a-head').offsetHeight > 0);
+  assert.ok(!(await kopf0()), 'Info-Karte anfangs nicht zugeklappt');
+  const zeile = await page.evaluate(() => document.querySelector('#a-info-tog > span').textContent);
+  assert.ok(/Allergie: Cashew/.test(zeile) && /Beispielwirkstoff A 100 mg/.test(zeile), 'Info-Zeile zeigt Allergie und Medikation nicht: ' + zeile);
+  assert.ok(await page.evaluate(() => document.querySelector('.a-fab').parentNode === document.querySelector('.a-top') && document.querySelector('.a-fab').getBoundingClientRect().top < 260), 'Schnellaktionen nicht im Kopf');
+  await page.tap('#a-info-tog'); await page.waitForTimeout(200);
+  assert.ok(await kopf0(), 'Info-Karte klappt nicht auf');
+  assert.equal(await page.evaluate(() => document.querySelector('#a-info-tog > span').textContent), 'Informationen');
   // Reihenfolge und Anordnung
   assert.ok(await top('.a-tile.a-allergy') < await top('.a-tile.a-kt'), 'Allergien nicht über Kontakt');
   assert.ok(Math.abs(await top('.a-tile.a-kt') - await top('.a-tile.a-adr')) < 2, 'Anschrift nicht neben Kontakt');

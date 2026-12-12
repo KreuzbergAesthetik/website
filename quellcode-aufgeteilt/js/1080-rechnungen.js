@@ -32,6 +32,47 @@ function rowAmount(i) {
 }
 function posRab(i) { var r = invRows[i]; if (!r || r.type === 'rabatt') return 0; var g = r2(numIn(r.qty) * numIn(r.price)); return r.rabArt === 'eur' ? r2(Math.min(g, numIn(r.rab))) : r2(g * Math.min(100, numIn(r.rab)) / 100); }
 function invTotal() { var t = 0; for (var i = 0; i < invRows.length; i++) t += rowAmount(i) - posRab(i); return r2(t); }
+/* Gesamtpreis festlegen: die Preise aller Positionen (ohne Auslagen) werden mit demselben Faktor angepasst, bis die Summe passt.
+   Rabatt-Zeilen und Rabatte je Position bleiben bestehen (Prozent-Rabatte laufen mit, Euro-Rabatte nicht). Rest-Cent gleicht die App über eine Position mit Menge 1 aus. */
+var invFixBak = null;
+function invFixRows() { var l = []; invRows.forEach(function (r, i) { if (r.type !== 'rabatt' && !r.auslage && numIn(r.price) > 0 && numIn(r.qty) > 0) l.push(i); }); return l; }
+function invScaleTo(target) {
+  var rows = invFixRows(), orig = {}; rows.forEach(function (i) { orig[i] = numIn(invRows[i].price); });
+  var set = function (f) { rows.forEach(function (i) { invRows[i].price = String(r2(orig[i] * f)).replace('.', ','); }); return invTotal(); };
+  if (set(0) > target + 0.004) return null;
+  var hi = 1, guard = 0; while (set(hi) < target && guard++ < 40) hi *= 2;
+  if (set(hi) < target) return null;
+  var lo = 0; for (var k = 0; k < 60; k++) { var mid = (lo + hi) / 2; if (set(mid) < target) lo = mid; else hi = mid; }
+  var fa = lo, fb = hi, ta = set(fa), tb = set(fb), f = Math.abs(ta - target) <= Math.abs(tb - target) ? fa : fb, t = set(f);
+  if (Math.abs(t - target) >= 0.005) {
+    var ones = rows.filter(function (i) { return numIn(invRows[i].qty) === 1; }).sort(function (a, b) { return numIn(invRows[b].price) - numIn(invRows[a].price); }), done = false;
+    ones.forEach(function (i) {
+      if (done) return; var p0 = numIn(invRows[i].price);
+      for (var c = 1; c <= 30 && !done; c++) [c, -c].forEach(function (d) { if (done) return; invRows[i].price = String(r2(p0 + d / 100)).replace('.', ','); if (Math.abs(invTotal() - target) < 0.005) done = true; });
+      if (!done) invRows[i].price = String(p0).replace('.', ',');
+    });
+  }
+  return { f: f, total: invTotal() };
+}
+async function invFestpreis() {
+  var rows = invFixRows(); if (!rows.length) { alert('Es gibt noch keine Position mit Preis.'); return; }
+  var v = await kaPrompt('Gesamtpreis festlegen (€):\nAlle Positionen (außer Auslagen) werden prozentual angepasst.', nf(invTotal()), { ok: 'Anpassen' }); if (v === null) return;
+  var target = r2(numIn(v)); if (!(target > 0)) { alert('Bitte einen Gesamtpreis größer als 0 eingeben.'); return; }
+  if (Math.abs(target - invTotal()) < 0.005) return;
+  var bak = JSON.parse(JSON.stringify(invRows)), r = invScaleTo(target);
+  if (!r) { invRows = bak; renderInvRows(); alert('Dieser Gesamtpreis ist mit den vorhandenen Positionen nicht erreichbar (feste Auslagen oder Euro-Rabatte sind schon höher).'); return; }
+  invFixBak = bak; renderInvRows(); document.getElementById('inv-fix-undo').style.display = '';
+  var hint = ''; try {
+    var hoch = []; invRows.forEach(function (x) {
+      if (x.type === 'rabatt' || x.auslage || x.goae || x.goaeOff) return;
+      var kg = (settings.katalog || []).filter(function (y) { return y.name.trim().toLowerCase() === String(x.text || '').trim().toLowerCase(); })[0], gp = kg ? lsGoaePos(kg) : [];
+      if (gp.length) { var c = goaeCalc(gp, kg.auslageNet, numIn(x.price), x.rate); if (c && c.f > 2.3) hoch.push(x.text); }
+    });
+    if (hoch.length) hint = '\nAchtung GOÄ: Bei ' + hoch.join(', ') + ' liegt der Steigerungsfaktor jetzt über 2,3.';
+  } catch (x) {}
+  alert('Preise um ' + String(r2((r.f - 1) * 100)).replace('.', ',') + ' % angepasst. Gesamt: ' + eurP(r.total) + (Math.abs(r.total - target) >= 0.005 ? ' (genau ' + eurP(target) + ' ist mit Menge und Rundung nicht erreichbar)' : '') + '.' + hint);
+}
+function invFestpreisUndo() { if (!invFixBak) return; invRows = invFixBak; invFixBak = null; renderInvRows(); document.getElementById('inv-fix-undo').style.display = 'none'; }
 function paidSum(inv) { return (inv.payments || []).reduce(function (a, p) { return a + p.amount; }, 0); }
 function invState(inv) {
   var n = (inv.payments || []).length, sum = paidSum(inv);

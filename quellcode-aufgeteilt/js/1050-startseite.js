@@ -42,30 +42,60 @@ function hmImportantRow(title, sub, fn, label, action) {
   var ex = null; if (label) { ex = mk('button', 'btn btn-secondary btn-sm', label); ex.type = 'button'; ex.onclick = function (ev) { ev.stopPropagation(); action(); }; }
   return hmRow(null, title, sub, fn, ex);
 }
+var HM_F = 'heute';
 function renderHome() {
   if (!document.getElementById('hm-today')) return;
   var now = new Date(), today = iso(now), nowMin = now.getHours() * 60 + now.getMinutes(), h = now.getHours();
   var first = String(settings.inhaber || '').split(' ')[0];
   document.getElementById('hm-greet').textContent = 'Hallo' + (first ? ' ' + first : '');
   document.getElementById('hm-date').textContent = WDL[now.getDay()] + ', ' + now.getDate() + '. ' + MN[now.getMonth()] + ' ' + now.getFullYear();
-  /* Deine Termine */
+  /* Deine Termine: Arbeitsliste mit Filter (Heute, Doku fehlt, Rechnung fehlt) und dem nächsten Schritt je Termin */
   var te = events.filter(function (e) { return e.date === today; }).sort(function (a, b) { return a.time.localeCompare(b.time); }), nextDone = false;
-  document.getElementById('hm-tcount').textContent = te.length ? te.length + (te.length === 1 ? ' Termin' : ' Termine') : '';
-  hmFill('hm-today', te.map(function (e) {
-    var end = toMin(e.time) + (e.dur || 60), isNext = !nextDone && end > nowMin; if (isNext) nextDone = true;
+  var fmH = flagsMap(), unbAll = [];
+  patients.forEach(function (p) { fmH.get(p).unb.forEach(function (e) { unbAll.push(e); }); });
+  unbAll.sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+  var ndAll = events.filter(function (e) { var en = toMin(e.time) + (e.dur || 60); return !e.alt && e.phase !== 'Abgesagt' && !dokFilled(e) && (e.date < today || (e.date === today && en <= nowMin)); }).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+  var nTodo = todos.filter(todoOpenToday).length;
+  if (HM_F === 'doku' && !ndAll.length) HM_F = 'heute';
+  if (HM_F === 'rech' && !unbAll.length) HM_F = 'heute';
+  var fb = document.getElementById('hm-filter'); fb.innerHTML = '';
+  [['heute', 'Heute', te.length], ['doku', 'Doku fehlt', ndAll.length], ['rech', 'Rechnung fehlt', unbAll.length], ['todo', 'To-Dos', nTodo]].forEach(function (c) {
+    var b = mk('button', 'hm-fchip' + (HM_F === c[0] ? ' on' : '') + (c[0] !== 'heute' && c[2] ? ' has' : ''), c[1] + ' ' + c[2]); b.type = 'button'; b.setAttribute('aria-pressed', HM_F === c[0] ? 'true' : 'false');
+    b.onclick = function () { if (c[0] === 'todo') { switchTab('todos'); return; } HM_F = c[0]; renderHome(); };
+    fb.appendChild(b);
+  });
+  var list = HM_F === 'doku' ? ndAll : HM_F === 'rech' ? unbAll : te, MAXR = 8;
+  document.getElementById('hm-tcount').textContent = HM_F === 'heute' ? (te.length ? te.length + (te.length === 1 ? ' Termin' : ' Termine') : '') : list.length + (list.length === 1 ? ' Termin' : ' Termine');
+  var rowsT = list.slice(0, HM_F === 'heute' ? list.length : MAXR).map(function (e) {
+    var end = toMin(e.time) + (e.dur || 60), ended = e.date < today || (e.date === today && end <= nowMin), isNext = HM_F === 'heute' && !nextDone && end > nowMin; if (isNext) nextDone = true;
     var p = patOf(e), ex = null, miss = p ? tplsForEvent(e).filter(function (t) { return tplState(p, t).s !== 'ok'; }) : [];
-    if (hasAllergy(p) || miss.length) {
-      ex = mk('div', 'hm-chips');
-      if (hasAllergy(p)) ex.appendChild(mk('span', 'badge hm-allergy', 'Allergie: ' + p.allergien));
+    var abg = e.phase === 'Abgesagt', dok = dokFilled(e), unb = !abg && p && fmH.get(p).unb.some(function (x) { return x.id === e.id; });
+    ex = mk('div', 'hm-chips');
+    if (!abg && hasAllergy(p)) ex.appendChild(mk('span', 'badge hm-allergy', 'Allergie: ' + p.allergien));
+    if (!abg) {
       var ml = miss.map(function (t) { return t.name + (tplState(p, t).s === 'offen' ? ' · Unterschrift' : tplState(p, t).s === 'offen2' ? ' · Unterschrift Arzt' : ''); });
       if (ml.length > 2) { var c3 = mk('span', 'badge badge-amber', 'Offen: ' + ml.length + ' Unterlagen'); c3.title = ml.join('\n'); ex.appendChild(c3); }
       else ml.forEach(function (t) { var c2 = mk('span', 'badge badge-amber', 'Offen: ' + t); c2.title = t; ex.appendChild(c2); });
     }
+    if (abg) ex.appendChild(mk('span', 'hm-st hm-st-n', 'Abgesagt'));
+    else {
+      if (ended && !dok) ex.appendChild(mk('span', 'hm-st hm-st-o', 'Doku fehlt'));
+      if (dok) ex.appendChild(mk('span', 'hm-st hm-st-g', 'Dokumentiert'));
+      if (unb) ex.appendChild(mk('span', 'hm-st hm-st-o', 'Rechnung fehlt'));
+      if (e.status === 'Bestätigt' && !ended) ex.appendChild(mk('span', 'hm-st hm-st-b', 'Bestätigt'));
+    }
     var endStr = pad(Math.floor(end / 60)) + ':' + pad(end % 60);
-    var row = hmRow(e.time + ' bis ' + endStr, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, isNext ? 'next' : '');
-    if (ex) row.querySelector('.hm-main').appendChild(ex);
+    var tl = HM_F === 'heute' ? e.time + ' bis ' + endStr : fmtD(e.date) + ' ' + e.time;
+    var row = hmRow(tl, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, (isNext ? 'next' : '') + (abg || (ended && dok && !unb) ? ' hm-done' : ''));
+    var acts = mk('div', 'hm-acts');
+    if (p) { var ba = mk('button', 'btn btn-secondary btn-sm', 'Akte'); ba.type = 'button'; ba.onclick = function (ev) { ev.stopPropagation(); viewAkte(p); }; acts.appendChild(ba); }
+    if (!abg && ended && !dok) { var bd = mk('button', 'btn btn-save btn-sm', 'Dokumentieren'); bd.type = 'button'; bd.onclick = function (ev) { ev.stopPropagation(); openDokuFromTermin(e.id); }; acts.appendChild(bd); }
+    else if (unb) { var br = mk('button', 'btn btn-save btn-sm', 'Rechnung'); br.type = 'button'; br.onclick = function (ev) { ev.stopPropagation(); curP = p; invFromEvent(e); }; acts.appendChild(br); }
+    var mn = row.querySelector('.hm-main'); if (ex.children.length) mn.appendChild(ex); if (acts.children.length) mn.appendChild(acts);
     return row;
-  }), 'Heute stehen keine Termine an.');
+  });
+  if (list.length > MAXR && HM_F !== 'heute') rowsT.push(mk('div', 'hm-empty', 'und ' + (list.length - MAXR) + ' weitere'));
+  hmFill('hm-today', rowsT, HM_F === 'heute' ? 'Heute stehen keine Termine an.' : 'Nichts offen.');
   /* Heute wichtig: nur, was heute erledigt werden muss */
   var imp = document.getElementById('hm-important'); imp.innerHTML = '';
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });

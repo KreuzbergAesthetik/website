@@ -1,0 +1,16 @@
+/* Beschriftung wieder sichtbar: Symbol im Kreis, Text darunter; Absagen als Pille mit Text */
+.tv-acts { align-items:flex-start; gap:8px !important; }
+.tv-acts .tv-tool { width:auto !important; min-width:58px !important; height:auto !important; padding:0 !important; border:none !important; background:transparent !important; border-radius:0 !important; flex-direction:column !important; align-items:center; gap:4px !important; }
+.tv-acts .tv-tool .tv-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); justify-content:center; }
+.tv-acts .tv-tool .tv-lbl { display:block !important; font-size:11px !important; line-height:1.1; letter-spacing:0 !important; color:#475569 !important; font-weight:600; }
+.tv-acts .tv-tool[data-tip]:hover::after { display:none !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) { width:auto !important; min-width:0 !important; height:36px !important; padding:0 14px !important; border-radius:999px !important; flex-direction:row !important; gap:6px !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) span { display:inline !important; font-size:13px !important; font-weight:600; }
+.tv-foot .tv-fbtn:not(.tv-fdel) svg { width:18px; height:18px; }
+.iv-bar { gap:8px; }
+.iv-b:not(.iv-back):not(.iv-del) { flex:none !important; width:40px !important; height:40px !important; padding:0 !important; border-radius:50% !important; background:#fff !important; border:1px solid var(--pf-navy) !important; color:var(--pf-navy) !important; box-shadow:none !important; }
+.iv-b:not(.iv-back):not(.iv-del) span { display:none !important; } .iv-b:not(.iv-back):not(.iv-del) svg { color:var(--pf-navy) !important; stroke:currentColor; }
+.iv-b.iv-back { color:var(--pf-navy); }
+#tab-patienten .pt-quick .pt-ib { width:34px !important; height:34px !important; border-radius:50% !important; border-color:var(--pf-navy) !important; color:var(--pf-navy) !important; }
+@media (min-width:700px) and (orientation:landscape) { .a-fab .a-cat, .a-fab .plus-btn { border-radius:50% !important; background:#fff !important; border:1px solid var(--pf-navy) !important; color:var(--pf-navy) !important; box-shadow:none !important; } }
+.a-fab.out .a-cat, .a-fab.out .plus-btn { border-radius:50% !important; background:#fff !important; border:1px solid var(--pf-navy) !important; color:var(--pf-navy) !important; box-shadow:none !important; }

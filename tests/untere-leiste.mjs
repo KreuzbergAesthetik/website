@@ -49,7 +49,7 @@ try {
       // Akte: Aktionen über der Leiste, Treffer über der Leiste
       patients.length = 0; patients.push({ id: 'l1', nr: 1, anrede: 'Frau', vorname: 'Anna', nachname: 'Beispiel', dob: '01.01.1990', adresse: 'Teststraße 1\n10999 Berlin', medikation: [], log: [], doku: [], dokumente: [], bilder: [], erstellt: Date.now() });
       viewAkte(patients[0]); await wait(500);
-      const af = document.querySelector('.a-fab').getBoundingClientRect(); out.akteAktionen = { b: af.bottom, t: af.top, w: af.width, h: af.height, r: af.right, vis: af.height > 0, n: [...document.querySelectorAll('.a-cats .a-cat')].filter(x => x.offsetHeight).length };
+      const af = document.querySelector('.a-fab').getBoundingClientRect(); out.akteAktionen = { imKopf: document.querySelector('.a-fab').parentNode === document.querySelector('.a-top'), b: af.bottom, t: af.top, w: af.width, h: af.height, r: af.right, vis: af.height > 0, n: [...document.querySelectorAll('.a-cats .a-cat')].filter(x => x.offsetHeight).length };
       const inp = document.getElementById('gs-in'); inp.value = 'Anna'; gsRun(); await wait(300);
       const res = document.getElementById('gs-res').getBoundingClientRect(); out.treffer = { t: res.top, b: res.bottom, h: res.height, vis: getComputedStyle(document.getElementById('gs-res')).display !== 'none' };
       return out;
@@ -77,8 +77,9 @@ try {
       assert.ok(r.bnav.rech && r.bnav.mehr && r.bnav.mehrZu && r.bnav.praxisAlsMehr && r.bnav.kopfReiterWeg, 'Untere Leiste: Umschalten, Mehr-Menü über der Leiste, Praxis-Seiten unter Mehr ' + tag);
       assert.ok(r.akteAktionen.b <= r.bnav.t + 1 && r.akteAktionen.n === 3, 'Akte-Aktionen über der unteren Leiste, genau drei Knöpfe ' + tag);
     }
-    assert.ok(r.akteAktionen.h > r.akteAktionen.w && r.akteAktionen.r <= r.vw && r.akteAktionen.t >= 40, 'Akte-Aktionen nicht untereinander oder außerhalb ' + tag);
-    assert.ok(r.akteAktionen.vis && (kopf || r.akteAktionen.b <= r.bar.t + 1), 'Akte-Aktionen überdecken die Leiste ' + tag);
+    if (ph) assert.ok(r.akteAktionen.w > r.akteAktionen.h && r.akteAktionen.r <= r.vw + 1 && r.akteAktionen.t >= 40 && r.akteAktionen.imKopf, 'Akte-Aktionen am Handy nicht im festen Kopf ' + tag);
+    else assert.ok(r.akteAktionen.h > r.akteAktionen.w && r.akteAktionen.r <= r.vw && r.akteAktionen.t >= 40, 'Akte-Aktionen nicht untereinander oder außerhalb ' + tag);
+    assert.ok(r.akteAktionen.vis && (kopf || ph || r.akteAktionen.b <= r.bar.t + 1), 'Akte-Aktionen überdecken die Leiste ' + tag);
     assert.ok(r.treffer.vis && r.treffer.h > 20 && (kopf ? r.treffer.t >= r.bar.b : r.treffer.b <= r.bar.t), 'Trefferliste nicht über der Leiste ' + tag);
     await context.close();
   }

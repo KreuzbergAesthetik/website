@@ -306,7 +306,7 @@ function kvToInvoice() {
 }
 function openInvoice(p) {
   if (!invKeepMode) invMode = 'rechnung'; invKeepMode = false;
-  invP = p; invEdit = null; if (document.getElementById('inv-title')) invEditUi(false);
+  invP = p; invEdit = null; if (document.getElementById('inv-title')) invEditUi(false); invFixBak = null; var fu = document.getElementById('inv-fix-undo'); if (fu) fu.style.display = 'none';
   document.getElementById('inv-patient').value = p ? nameKey(p) : '';
   document.getElementById('inv-adresse').value = p && p.adresse ? p.adresse : '';
   var t = iso(new Date());

@@ -209,6 +209,7 @@ textarea.form-control { font-size:15px; }
 .tm-chip i { width:14px; height:14px; background:#16a34a; display:inline-block; }
 .tm-link { text-align:right; font-size:13px; color:#2563eb; cursor:pointer; padding:4px 0; }
 .tm-chk { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; margin-bottom:6px; }
+.ev.ev-1l { white-space:nowrap; text-overflow:ellipsis; line-height:1.5; } .ev.ev-1l .ev-sub { color:#475569; }
 .ev { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; }
 .ev.drag { box-shadow:0 4px 12px rgba(0,0,0,.3); opacity:.92; z-index:5; }
 .logo-img { width:46px; height:46px; display:block; flex:none; }
@@ -470,7 +471,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .ph-edit { flex:none; width:30px; height:30px; border-radius:8px; border:1px solid #d5dce6; background:#fff; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; } .ph-edit svg { width:15px; height:15px; }
 .nv-phs { display:flex; flex-wrap:wrap; gap:5px; } .nv-phs button { background:#e0f2fe; color:#075985; border:0; border-radius:6px; padding:4px 8px; font-size:12.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; } .nv-phs button.more { background:#f1f5f9; color:#475569; font-family:inherit; }
 .nv-pop { position:fixed; z-index:200; background:#fff; border-radius:10px; box-shadow:0 6px 22px rgba(15,23,42,.25); padding:4px; } .nv-pop button { display:block; background:none; border:0; padding:10px 14px; font-size:14px; color:#334155; cursor:pointer; white-space:nowrap; border-radius:8px; } .nv-pop button:hover { background:#f1f5f9; }
-.hm-chips { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:5px; } .hm-chips .badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.hm-chips { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; gap:4px; margin-top:5px; } .hm-chips .badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
 .hm-time { width:96px; font-weight:600; flex:none; font-size:14px; }
 .hm-main { flex:1; min-width:0; } .hm-main small { display:block; color:#64748b; font-size:12px; }
 .hm-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px) { .hm-grid { grid-template-columns:1fr; } }
@@ -1333,7 +1334,8 @@ header .hd-logo { background:none; }
 .hero #hm-greet { color:var(--pf-navy); } .hero #hm-date { color:#4a5d86; }
 /* Knöpfe ohne Verlauf: 1 Dunkelblau mit weißer Schrift, 2 transparent mit dunkelblauem Rahmen und Schrift, 3 Sonderknöpfe (Speichern, Senden) dunkelgrün mit weißer Schrift */
 .btn { background:var(--pf-navy); color:#fff; border:1px solid var(--pf-navy); } .btn:hover { background:#0a2f80; }
-.btn-secondary, .btn.btn-cancel { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover, .btn.btn-cancel:hover { background:rgba(1,34,101,.08); }
+.btn-secondary { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover { background:rgba(1,34,101,.08); }
+.btn.btn-cancel { background:#fff; color:#475569; border:1px solid #c3cedf; box-shadow:none; } .btn.btn-cancel:hover { background:#f1f5f9; }
 .btn.btn-save { background:var(--pf-green); color:#fff; border:1px solid var(--pf-green); } .btn.btn-save:hover { background:#003a11; }
 .seg button.on { background:var(--pf-navy); color:#fff; }
 /* Knöpfe in Pillenform */
@@ -1381,6 +1383,15 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .tv-acts .tv-tool.tv-menu .tv-ic svg + svg { width:12px !important; height:12px !important; margin-left:-2px; }
 .tv-foot .tv-fbtn:not(.tv-fdel) svg { width:20px; height:20px; }
 @media (hover:hover) { .tv-acts .tv-tool[data-tip]:hover::after { display:block !important; } }
+/* Beschriftung wieder sichtbar: Symbol im Kreis, Text darunter; Absagen als Pille mit Text */
+.tv-acts { align-items:flex-start; gap:8px !important; }
+.tv-acts .tv-tool { width:auto !important; min-width:58px !important; height:auto !important; padding:0 !important; border:none !important; background:transparent !important; border-radius:0 !important; flex-direction:column !important; align-items:center; gap:4px !important; }
+.tv-acts .tv-tool .tv-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); justify-content:center; }
+.tv-acts .tv-tool .tv-lbl { display:block !important; font-size:11px !important; line-height:1.1; letter-spacing:0 !important; color:#475569 !important; font-weight:600; }
+.tv-acts .tv-tool[data-tip]:hover::after { display:none !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) { width:auto !important; min-width:0 !important; height:36px !important; padding:0 14px !important; border-radius:999px !important; flex-direction:row !important; gap:6px !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) span { display:inline !important; font-size:13px !important; font-weight:600; }
+.tv-foot .tv-fbtn:not(.tv-fdel) svg { width:18px; height:18px; }
 .iv-bar { gap:8px; }
 .iv-b:not(.iv-back):not(.iv-del) { flex:none !important; width:40px !important; height:40px !important; padding:0 !important; border-radius:50% !important; background:#fff !important; border:1px solid var(--pf-navy) !important; color:var(--pf-navy) !important; box-shadow:none !important; }
 .iv-b:not(.iv-back):not(.iv-del) span { display:none !important; } .iv-b:not(.iv-back):not(.iv-del) svg { color:var(--pf-navy) !important; stroke:currentColor; }
@@ -1735,6 +1746,34 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .a-top #a-edit.a-pen, .a-tile .a-pen { opacity:0; pointer-events:none; transition:opacity .15s; }
 .a-top.pen-on #a-edit.a-pen, .a-tile.pen-on .a-pen { opacity:.9; pointer-events:auto; }
 @media (any-hover:hover) { .a-top:hover #a-edit.a-pen, .a-top #a-edit.a-pen:focus-visible, .a-tile:hover .a-pen, .a-tile .a-pen:focus-visible { opacity:.9; pointer-events:auto; } }
+/* Akte am Handy (hochkant): Schnellaktionen sitzen im festen Kopf, Informationen sind auf eine Zeile eingeklappt */
+.a-ci { display:inline-flex; align-items:center; justify-content:center; }
+.a-sum { display:none; }
+@media (max-width:699px) and (orientation:portrait) {
+  .a-top { flex-wrap:wrap; row-gap:4px; padding-bottom:6px !important; }
+  body.akte-open .a-top .a-fab { position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; flex:0 0 100% !important; width:100% !important; max-width:none !important; flex-direction:row !important; align-items:flex-start !important; justify-content:space-around !important; gap:4px !important; z-index:auto !important; touch-action:auto; padding:0 2px; border-top:1px solid #e2e8f0; padding-top:6px; }
+  body.akte-open .a-top .a-fab .a-cats { flex-direction:row !important; flex:1 !important; justify-content:space-around !important; align-items:flex-start !important; gap:4px !important; }
+  body.akte-open .a-top .a-fab .a-cat, body.akte-open .a-top .a-fab .plus-btn { width:auto !important; min-width:58px; height:auto !important; background:transparent !important; border:none !important; box-shadow:none !important; border-radius:0 !important; backdrop-filter:none; -webkit-backdrop-filter:none; display:inline-flex !important; flex-direction:column !important; align-items:center !important; gap:3px !important; padding:0 !important; transform:none !important; opacity:1; }
+  body.akte-open .a-top .a-fab .a-cat.ov { display:inline-flex !important; }
+  body.akte-open .a-top .a-fab .a-ci { width:36px; height:36px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); color:var(--pf-navy); }
+  body.akte-open .a-top .a-fab .a-ci svg { width:18px; height:18px; }
+  body.akte-open .a-top .a-fab .a-lb { display:block !important; font-size:10.5px; line-height:1.1; font-weight:600; color:#475569; opacity:1 !important; }
+  body.akte-open .a-top .a-fab .a-menu { top:calc(100% + 6px) !important; bottom:auto !important; right:0 !important; left:auto; }
+  .a-fab-tog { display:none !important; }
+  /* Info-Zeile statt Karte */
+  .a-info-tog > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+  .a-side.zu .a-info-tog > span { text-transform:none; letter-spacing:0; font-weight:600; font-size:13px; color:#334155; }
+  .a-side.zu .a-info-tog > span .a-sum-al { color:#b91c1c; font-weight:800; }
+}
+/* Startseite: Arbeitsliste „Deine Termine" */
+.hm-filter { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.hm-fchip { font:inherit; font-size:12.5px; font-weight:700; line-height:1; padding:7px 11px; border-radius:999px; border:1px solid #c3cedf; background:#fff; color:#475569; cursor:pointer; }
+.hm-fchip.has { color:var(--pf-navy); border-color:var(--pf-navy); }
+.hm-fchip.on { background:var(--pf-navy); color:#fff; border-color:var(--pf-navy); }
+.hm-st { font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; }
+.hm-st-o { background:#ffedd5; color:#c2410c; } .hm-st-g { background:#dcfce7; color:#166534; } .hm-st-b { background:#e0e7ff; color:var(--pf-navy); } .hm-st-n { background:#e2e8f0; color:#475569; }
+.hm-acts { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
+.hm-row.hm-done { opacity:.6; }
 /* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
 .a-info-tog { display:none; }
 @media (max-width:699px) and (orientation:portrait) {
@@ -1747,8 +1786,7 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .tb-grp-h::after { content:'⌄'; font-size:17px; color:#64748b; transform:rotate(-90deg); margin-left:8px; } .tb-grp[open] > .tb-grp-h::after { transform:none; }
 .tb-grp-n { margin-left:auto; font-size:12px; font-weight:600; color:#64748b; }
 .tb-grp[open] > .tb-grp-h { border-bottom:1px solid #dbe3f0; }
-#cu-tag { position:fixed; left:8px; bottom:8px; z-index:9000; background:#b91c1c; color:#fff; font:700 11px/1 sans-serif; letter-spacing:.04em; padding:6px 10px; border-radius:999px; pointer-events:none; opacity:.92; }
-@media (max-width:699px) and (orientation:portrait) { #cu-tag { bottom:calc(72px + env(safe-area-inset-bottom)); } }
+#cu-tag { position:fixed; right:3px; top:calc(3px + env(safe-area-inset-top)); width:7px; height:7px; z-index:9000; background:#dc2626; border-radius:50%; pointer-events:none; opacity:.85; }
 /* Anhangs-Zeilen in der Zeitleiste: Vorschaubild immer ganz rechts oben, links davon die Aktionen und das Menü */
 .tl-body .md-doc { align-items:flex-start; }
 .tl-body .md-doc > .md-ic { order:3; margin-left:auto; flex:none; width:30px; height:38px; align-self:flex-start; }
@@ -2165,7 +2203,7 @@ function kaStart() {
       <div style="font-size:28px; font-weight:800;" id="hm-greet"></div>
       <div id="hm-date"></div>
     </div>
-    <div class="card hc hc-termin"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Deine Termine</span><span id="hm-tcount" style="font-size:13px; color:#64748b;"></span></div><div id="hm-today"></div></div>
+    <div class="card hc hc-termin"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Deine Termine</span><span id="hm-tcount" style="font-size:13px; color:#64748b;"></span></div><div id="hm-filter" class="hm-filter"></div><div id="hm-today"></div></div>
     <div class="card hc hc-wichtig"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></i>Heute wichtig</span></div><div id="hm-important"></div></div>
     <div class="hm-grid">
       <div class="card hc hc-bday"><div class="card-header"><span class="card-title"><i class="hc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 11v10M3 15h18M12 11c-2-4-6-3-5-1M12 11c2-4 6-3 5-1"/></svg></i>Geburtstage</span></div><div class="hm-sec">In den nächsten 7 Tagen</div><div id="hm-bday"></div></div>
@@ -2219,7 +2257,7 @@ function kaStart() {
         <button type="button" class="btn btn-sm" onclick="openModal('modal-patient')" title="Neuer Patient" aria-label="Neuer Patient"><svg class="np-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/></svg><span class="np-t">+ Patient</span></button>
       </div>
       <input type="text" id="p-filter" class="form-control" placeholder="Name, Telefon, Geburtsdatum, #ID..." autocomplete="off" oninput="renderPatients()" style="display:none;">
-      <div class="pt-leg" id="pt-leg" style="display:none"><span><i class="lg-allergy" style="background:#b91c1c"></i>Allergie</span><span><i style="background:#ef4444"></i>To-Do</span><span><i style="background:#3b82f6"></i>Rechnung offen</span><span><i style="background:#06b6d4"></i>Anamnese</span><span><i style="background:#f97316"></i>Erinnerung fällig</span><span><i style="background:#22c55e"></i>Termin gebucht</span><span><i style="background:#eab308"></i>Rechnung nicht versendet</span></div>
+      <div class="pt-leg" id="pt-leg" style="display:none"><span><i class="lg-allergy" style="background:#b91c1c"></i>Allergie</span><span><i style="background:#ef4444"></i>To-Do</span><span><i style="background:#3b82f6"></i>Rechnung fehlt</span><span><i style="background:#06b6d4"></i>Anamnese</span><span><i style="background:#f97316"></i>Erinnerung fällig</span><span><i style="background:#22c55e"></i>Termin gebucht</span><span><i style="background:#eab308"></i>Rechnung nicht versendet</span></div>
       <div id="pt-er-row" style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button type="button" class="btn btn-sm btn-secondary" id="pt-er-btn" onclick="ptToggleEr()" title="Spalte „Erstellt am“ ein- oder ausblenden" aria-label="Erstellt am ein- oder ausblenden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
       <div class="scroll">
         <table class="pt">
@@ -2737,7 +2775,7 @@ function kaStart() {
   <button type="button" class="a-fab-tog" onclick="aFabOut()" aria-label="Aktionen aus- oder einklappen" aria-expanded="false" title="Aktionen aus- oder einklappen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="a-menu" class="a-menu" style="display:none;"></div>
   <div id="a-cats" class="a-cats"></div>
-  <button type="button" class="plus-btn" onclick="toggleAMenu(event)" aria-label="Alle Aktionen" title="Alle Aktionen"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="a-lb">Mehr</span></button>
+  <button type="button" class="plus-btn" onclick="toggleAMenu(event)" aria-label="Alle Aktionen" title="Alle Aktionen"><span class="a-ci"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span class="a-lb">Mehr</span></button>
 </div>
 
 <!-- MODAL: TERMIN ANSEHEN -->
@@ -2821,7 +2859,7 @@ function kaStart() {
     <div id="inv-pos"></div>
     <div class="inv-addbar"><div class="dk-lwrap"><input type="text" id="inv-add" class="form-control" placeholder="Leistung hinzufügen: eintippen oder wählen" autocomplete="off" aria-label="Leistung hinzufügen"><div class="dk-dd" id="inv-add-dd"></div></div></div>
     <div id="inv-0info" style="display:none; font-size:12px; margin:6px 0; padding:8px 10px; border-radius:8px; background:#fef3c7; color:#92400e;"></div>
-    <div class="inv-total-row"><div id="inv-rab"></div><div class="inv-total-value">Gesamt: <span id="inv-total">€ 0,00</span></div></div>
+    <div class="inv-total-row"><div id="inv-rab"></div><div class="inv-total-value">Gesamt: <span id="inv-total">€ 0,00</span> <button type="button" class="btn btn-sm btn-secondary" id="inv-fix" onclick="invFestpreis()" title="Gesamtpreis festlegen: alle Positionen werden prozentual angepasst" aria-label="Gesamtpreis festlegen" style="padding:3px 7px; vertical-align:middle;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="btn btn-sm btn-secondary" id="inv-fix-undo" onclick="invFestpreisUndo()" title="Preise wie vorher" aria-label="Preise wie vorher" style="padding:3px 7px; vertical-align:middle; display:none;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button></div></div>
     </section>
     <section class="inv-form-card"><h3>Zahlung</h3>
     <div class="ak-h" id="inv-payh">Zahlung</div>
@@ -3426,7 +3464,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-10-a';
+var KA_V = '2026-12-12-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3761,7 +3799,7 @@ function evFlag(e) { var m = flagsMap(), p = eventPatient(e); return p && m.get(
 function flagPills(p, noTodo) {
   var f = flagsMap().get(p), out = [];
   if (f.todos.length && !noTodo) { var a = mk('span', 'fl fl-red', 'To-Do' + (f.todos.length > 1 ? ' ×' + f.todos.length : '')); a.title = f.todos.map(function (t) { return t.text; }).join('\n'); out.push(a); }
-  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung offen: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung offen'); out.push(b); }
+  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung fehlt'); out.push(b); }
   if (f.anam) { var c = mk('span', 'fl fl-amb', 'Anamnese'); c.title = anamText(f.anam.info) + ' · Termin ' + fmtTermin(f.anam.e); out.push(c); }
   if (f.wieder) { var w = mk('span', 'fl fl-orange', 'Wiedervorstellung'); w.title = 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder); out.push(w); }
   return out;
@@ -3785,7 +3823,7 @@ function flagItems(p) {
   }
   var cutT = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   if (f.todos.length) out.push({ cls: 'fl-red', label: 'To-Dos', n: f.todos.length, subs: f.todos.map(function (t) { return { label: cutT(t.text, 70) + (t.due ? ' · fällig ' + fmtD(t.due) : ''), fn: function () { openTodo(t.id); } }; }) });
-  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung offen', n: f.unb.length, subs: f.unb.map(function (e) {
+  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung fehlt', n: f.unb.length, subs: f.unb.map(function (e) {
     var d = e.date.split('-');
     return { label: d[2] + '.' + d[1] + '.' + d[0].slice(2), sub: e.behandlung || '', fn: function () { openInvoice(p); document.getElementById('inv-termin').value = String(e.id); invTerminChanged(); }, alt: ['Keine Rechnung nötig', function () { e.keineRechnung = true; persist(); if (curP === p) { renderFlags(); } renderPatients(); }] };
   }) });
@@ -3969,7 +4007,7 @@ function renderPatients() {
     var nrow = mk('div', 'pn-row'), fl0 = flagsMap().get(p), dots = mk('span', 'pt-dots');
     var addDot = function (cls, t) { var d = mk('span', 'pt-dot ' + cls); d.title = t; d.setAttribute('aria-label', t); dots.appendChild(d); };
     if (fl0.todos.length) addDot('d-todo', 'Offene To-Dos: ' + fl0.todos.map(function (t) { return t.text; }).join(', '));
-    if (fl0.unb.length) addDot('d-inv', 'Rechnung offen: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
+    if (fl0.unb.length) addDot('d-inv', 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
     if (fl0.anam) addDot('d-anam', anamText(fl0.anam.info));
     if (fl0.rem) addDot('d-rem', 'Terminerinnerung fällig: ' + fmtTermin(fl0.rem));
     if (fl0.next) addDot('d-next', 'Nächster Termin gebucht: ' + fmtTermin(fl0.next));
@@ -4245,7 +4283,7 @@ function evBlock(e, lane, lanes) {
   var pos = lanes > 1 ? 'left:calc(' + (lane * 100 / lanes) + '% + 2px);right:auto;width:calc(' + (100 / lanes) + '% - 4px);' : '';
   var cats = evKats(e), seg = '', chips = '';
   if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + c.color + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + c.color + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
-  return '<div class="ev' + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + '<br>' + esc(e.behandlung) + chips + '</div>';
+  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips + '</div>';
 }
 
 /* Überlappende Termine nebeneinander statt übereinander */
@@ -4569,30 +4607,60 @@ function hmImportantRow(title, sub, fn, label, action) {
   var ex = null; if (label) { ex = mk('button', 'btn btn-secondary btn-sm', label); ex.type = 'button'; ex.onclick = function (ev) { ev.stopPropagation(); action(); }; }
   return hmRow(null, title, sub, fn, ex);
 }
+var HM_F = 'heute';
 function renderHome() {
   if (!document.getElementById('hm-today')) return;
   var now = new Date(), today = iso(now), nowMin = now.getHours() * 60 + now.getMinutes(), h = now.getHours();
   var first = String(settings.inhaber || '').split(' ')[0];
   document.getElementById('hm-greet').textContent = 'Hallo' + (first ? ' ' + first : '');
   document.getElementById('hm-date').textContent = WDL[now.getDay()] + ', ' + now.getDate() + '. ' + MN[now.getMonth()] + ' ' + now.getFullYear();
-  /* Deine Termine */
+  /* Deine Termine: Arbeitsliste mit Filter (Heute, Doku fehlt, Rechnung fehlt) und dem nächsten Schritt je Termin */
   var te = events.filter(function (e) { return e.date === today; }).sort(function (a, b) { return a.time.localeCompare(b.time); }), nextDone = false;
-  document.getElementById('hm-tcount').textContent = te.length ? te.length + (te.length === 1 ? ' Termin' : ' Termine') : '';
-  hmFill('hm-today', te.map(function (e) {
-    var end = toMin(e.time) + (e.dur || 60), isNext = !nextDone && end > nowMin; if (isNext) nextDone = true;
+  var fmH = flagsMap(), unbAll = [];
+  patients.forEach(function (p) { fmH.get(p).unb.forEach(function (e) { unbAll.push(e); }); });
+  unbAll.sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+  var ndAll = events.filter(function (e) { var en = toMin(e.time) + (e.dur || 60); return !e.alt && e.phase !== 'Abgesagt' && !dokFilled(e) && (e.date < today || (e.date === today && en <= nowMin)); }).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+  var nTodo = todos.filter(todoOpenToday).length;
+  if (HM_F === 'doku' && !ndAll.length) HM_F = 'heute';
+  if (HM_F === 'rech' && !unbAll.length) HM_F = 'heute';
+  var fb = document.getElementById('hm-filter'); fb.innerHTML = '';
+  [['heute', 'Heute', te.length], ['doku', 'Doku fehlt', ndAll.length], ['rech', 'Rechnung fehlt', unbAll.length], ['todo', 'To-Dos', nTodo]].forEach(function (c) {
+    var b = mk('button', 'hm-fchip' + (HM_F === c[0] ? ' on' : '') + (c[0] !== 'heute' && c[2] ? ' has' : ''), c[1] + ' ' + c[2]); b.type = 'button'; b.setAttribute('aria-pressed', HM_F === c[0] ? 'true' : 'false');
+    b.onclick = function () { if (c[0] === 'todo') { switchTab('todos'); return; } HM_F = c[0]; renderHome(); };
+    fb.appendChild(b);
+  });
+  var list = HM_F === 'doku' ? ndAll : HM_F === 'rech' ? unbAll : te, MAXR = 8;
+  document.getElementById('hm-tcount').textContent = HM_F === 'heute' ? (te.length ? te.length + (te.length === 1 ? ' Termin' : ' Termine') : '') : list.length + (list.length === 1 ? ' Termin' : ' Termine');
+  var rowsT = list.slice(0, HM_F === 'heute' ? list.length : MAXR).map(function (e) {
+    var end = toMin(e.time) + (e.dur || 60), ended = e.date < today || (e.date === today && end <= nowMin), isNext = HM_F === 'heute' && !nextDone && end > nowMin; if (isNext) nextDone = true;
     var p = patOf(e), ex = null, miss = p ? tplsForEvent(e).filter(function (t) { return tplState(p, t).s !== 'ok'; }) : [];
-    if (hasAllergy(p) || miss.length) {
-      ex = mk('div', 'hm-chips');
-      if (hasAllergy(p)) ex.appendChild(mk('span', 'badge hm-allergy', 'Allergie: ' + p.allergien));
+    var abg = e.phase === 'Abgesagt', dok = dokFilled(e), unb = !abg && p && fmH.get(p).unb.some(function (x) { return x.id === e.id; });
+    ex = mk('div', 'hm-chips');
+    if (!abg && hasAllergy(p)) ex.appendChild(mk('span', 'badge hm-allergy', 'Allergie: ' + p.allergien));
+    if (!abg) {
       var ml = miss.map(function (t) { return t.name + (tplState(p, t).s === 'offen' ? ' · Unterschrift' : tplState(p, t).s === 'offen2' ? ' · Unterschrift Arzt' : ''); });
       if (ml.length > 2) { var c3 = mk('span', 'badge badge-amber', 'Offen: ' + ml.length + ' Unterlagen'); c3.title = ml.join('\n'); ex.appendChild(c3); }
       else ml.forEach(function (t) { var c2 = mk('span', 'badge badge-amber', 'Offen: ' + t); c2.title = t; ex.appendChild(c2); });
     }
+    if (abg) ex.appendChild(mk('span', 'hm-st hm-st-n', 'Abgesagt'));
+    else {
+      if (ended && !dok) ex.appendChild(mk('span', 'hm-st hm-st-o', 'Doku fehlt'));
+      if (dok) ex.appendChild(mk('span', 'hm-st hm-st-g', 'Dokumentiert'));
+      if (unb) ex.appendChild(mk('span', 'hm-st hm-st-o', 'Rechnung fehlt'));
+      if (e.status === 'Bestätigt' && !ended) ex.appendChild(mk('span', 'hm-st hm-st-b', 'Bestätigt'));
+    }
     var endStr = pad(Math.floor(end / 60)) + ':' + pad(end % 60);
-    var row = hmRow(e.time + ' bis ' + endStr, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, isNext ? 'next' : '');
-    if (ex) row.querySelector('.hm-main').appendChild(ex);
+    var tl = HM_F === 'heute' ? e.time + ' bis ' + endStr : fmtD(e.date) + ' ' + e.time;
+    var row = hmRow(tl, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, (isNext ? 'next' : '') + (abg || (ended && dok && !unb) ? ' hm-done' : ''));
+    var acts = mk('div', 'hm-acts');
+    if (p) { var ba = mk('button', 'btn btn-secondary btn-sm', 'Akte'); ba.type = 'button'; ba.onclick = function (ev) { ev.stopPropagation(); viewAkte(p); }; acts.appendChild(ba); }
+    if (!abg && ended && !dok) { var bd = mk('button', 'btn btn-save btn-sm', 'Dokumentieren'); bd.type = 'button'; bd.onclick = function (ev) { ev.stopPropagation(); openDokuFromTermin(e.id); }; acts.appendChild(bd); }
+    else if (unb) { var br = mk('button', 'btn btn-save btn-sm', 'Rechnung'); br.type = 'button'; br.onclick = function (ev) { ev.stopPropagation(); curP = p; invFromEvent(e); }; acts.appendChild(br); }
+    var mn = row.querySelector('.hm-main'); if (ex.children.length) mn.appendChild(ex); if (acts.children.length) mn.appendChild(acts);
     return row;
-  }), 'Heute stehen keine Termine an.');
+  });
+  if (list.length > MAXR && HM_F !== 'heute') rowsT.push(mk('div', 'hm-empty', 'und ' + (list.length - MAXR) + ' weitere'));
+  hmFill('hm-today', rowsT, HM_F === 'heute' ? 'Heute stehen keine Termine an.' : 'Nichts offen.');
   /* Heute wichtig: nur, was heute erledigt werden muss */
   var imp = document.getElementById('hm-important'); imp.innerHTML = '';
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });
@@ -4985,6 +5053,47 @@ function rowAmount(i) {
 }
 function posRab(i) { var r = invRows[i]; if (!r || r.type === 'rabatt') return 0; var g = r2(numIn(r.qty) * numIn(r.price)); return r.rabArt === 'eur' ? r2(Math.min(g, numIn(r.rab))) : r2(g * Math.min(100, numIn(r.rab)) / 100); }
 function invTotal() { var t = 0; for (var i = 0; i < invRows.length; i++) t += rowAmount(i) - posRab(i); return r2(t); }
+/* Gesamtpreis festlegen: die Preise aller Positionen (ohne Auslagen) werden mit demselben Faktor angepasst, bis die Summe passt.
+   Rabatt-Zeilen und Rabatte je Position bleiben bestehen (Prozent-Rabatte laufen mit, Euro-Rabatte nicht). Rest-Cent gleicht die App über eine Position mit Menge 1 aus. */
+var invFixBak = null;
+function invFixRows() { var l = []; invRows.forEach(function (r, i) { if (r.type !== 'rabatt' && !r.auslage && numIn(r.price) > 0 && numIn(r.qty) > 0) l.push(i); }); return l; }
+function invScaleTo(target) {
+  var rows = invFixRows(), orig = {}; rows.forEach(function (i) { orig[i] = numIn(invRows[i].price); });
+  var set = function (f) { rows.forEach(function (i) { invRows[i].price = String(r2(orig[i] * f)).replace('.', ','); }); return invTotal(); };
+  if (set(0) > target + 0.004) return null;
+  var hi = 1, guard = 0; while (set(hi) < target && guard++ < 40) hi *= 2;
+  if (set(hi) < target) return null;
+  var lo = 0; for (var k = 0; k < 60; k++) { var mid = (lo + hi) / 2; if (set(mid) < target) lo = mid; else hi = mid; }
+  var fa = lo, fb = hi, ta = set(fa), tb = set(fb), f = Math.abs(ta - target) <= Math.abs(tb - target) ? fa : fb, t = set(f);
+  if (Math.abs(t - target) >= 0.005) {
+    var ones = rows.filter(function (i) { return numIn(invRows[i].qty) === 1; }).sort(function (a, b) { return numIn(invRows[b].price) - numIn(invRows[a].price); }), done = false;
+    ones.forEach(function (i) {
+      if (done) return; var p0 = numIn(invRows[i].price);
+      for (var c = 1; c <= 30 && !done; c++) [c, -c].forEach(function (d) { if (done) return; invRows[i].price = String(r2(p0 + d / 100)).replace('.', ','); if (Math.abs(invTotal() - target) < 0.005) done = true; });
+      if (!done) invRows[i].price = String(p0).replace('.', ',');
+    });
+  }
+  return { f: f, total: invTotal() };
+}
+async function invFestpreis() {
+  var rows = invFixRows(); if (!rows.length) { alert('Es gibt noch keine Position mit Preis.'); return; }
+  var v = await kaPrompt('Gesamtpreis festlegen (€):\nAlle Positionen (außer Auslagen) werden prozentual angepasst.', nf(invTotal()), { ok: 'Anpassen' }); if (v === null) return;
+  var target = r2(numIn(v)); if (!(target > 0)) { alert('Bitte einen Gesamtpreis größer als 0 eingeben.'); return; }
+  if (Math.abs(target - invTotal()) < 0.005) return;
+  var bak = JSON.parse(JSON.stringify(invRows)), r = invScaleTo(target);
+  if (!r) { invRows = bak; renderInvRows(); alert('Dieser Gesamtpreis ist mit den vorhandenen Positionen nicht erreichbar (feste Auslagen oder Euro-Rabatte sind schon höher).'); return; }
+  invFixBak = bak; renderInvRows(); document.getElementById('inv-fix-undo').style.display = '';
+  var hint = ''; try {
+    var hoch = []; invRows.forEach(function (x) {
+      if (x.type === 'rabatt' || x.auslage || x.goae || x.goaeOff) return;
+      var kg = (settings.katalog || []).filter(function (y) { return y.name.trim().toLowerCase() === String(x.text || '').trim().toLowerCase(); })[0], gp = kg ? lsGoaePos(kg) : [];
+      if (gp.length) { var c = goaeCalc(gp, kg.auslageNet, numIn(x.price), x.rate); if (c && c.f > 2.3) hoch.push(x.text); }
+    });
+    if (hoch.length) hint = '\nAchtung GOÄ: Bei ' + hoch.join(', ') + ' liegt der Steigerungsfaktor jetzt über 2,3.';
+  } catch (x) {}
+  alert('Preise um ' + String(r2((r.f - 1) * 100)).replace('.', ',') + ' % angepasst. Gesamt: ' + eurP(r.total) + (Math.abs(r.total - target) >= 0.005 ? ' (genau ' + eurP(target) + ' ist mit Menge und Rundung nicht erreichbar)' : '') + '.' + hint);
+}
+function invFestpreisUndo() { if (!invFixBak) return; invRows = invFixBak; invFixBak = null; renderInvRows(); document.getElementById('inv-fix-undo').style.display = 'none'; }
 function paidSum(inv) { return (inv.payments || []).reduce(function (a, p) { return a + p.amount; }, 0); }
 function invState(inv) {
   var n = (inv.payments || []).length, sum = paidSum(inv);
@@ -5458,7 +5567,7 @@ function kvToInvoice() {
 }
 function openInvoice(p) {
   if (!invKeepMode) invMode = 'rechnung'; invKeepMode = false;
-  invP = p; invEdit = null; if (document.getElementById('inv-title')) invEditUi(false);
+  invP = p; invEdit = null; if (document.getElementById('inv-title')) invEditUi(false); invFixBak = null; var fu = document.getElementById('inv-fix-undo'); if (fu) fu.style.display = 'none';
   document.getElementById('inv-patient').value = p ? nameKey(p) : '';
   document.getElementById('inv-adresse').value = p && p.adresse ? p.adresse : '';
   var t = iso(new Date());
@@ -6183,7 +6292,7 @@ async function cuDelete(it) {
   else if (it.l) p.log = (p.log || []).filter(function (x) { return x !== it.l; });
   cuAfter();
 }
-if (KA_AUFRAEUMEN) { var cuTag = document.createElement('div'); cuTag.id = 'cu-tag'; cuTag.textContent = 'AUFRÄUM-VERSION · Löschen möglich'; document.body.appendChild(cuTag); }
+if (KA_AUFRAEUMEN) { var cuTag = document.createElement('div'); cuTag.id = 'cu-tag'; cuTag.setAttribute('role', 'img'); cuTag.setAttribute('aria-label', 'Aufräum-Version aktiv, Löschen möglich'); document.body.appendChild(cuTag); }
 async function deleteInvoice() {
   var inv = invCur(); if (!inv) return;
   if (KA_AUFRAEUMEN && !invIsDraft(inv)) { if (await cuAsk('Rechnung ' + inv.nr + ' für ' + inv.name + (inv.stornoRef || inv.stornoFor ? ' samt Storno-Partner' : '') + ' und ihre PDF-Datei')) cuPurgeInvoice(inv); return; }
@@ -6921,6 +7030,7 @@ try { if (window.ResizeObserver) new ResizeObserver(function () { akteNameFit();
 function renderHead() {
   var p = curP, box = document.getElementById('a-head'), ttl = document.getElementById('a-title'); box.innerHTML = ''; ttl.innerHTML = '';
   if (stammEdit || tileEdit) aInfoApply(false);   /* beim Bearbeiten klappt die Info-Karte auf */
+  try { aInfoSum(); } catch (x) {}
   var pidn = mk('span', 'a-pid', '#' + patNr(p)); pidn.title = 'Nummer ändern'; pidn.style.cursor = 'pointer'; pidn.onclick = function () { changePatNr(p); };
   var sx = { Frau: ['♀', 'weiblich'], Herr: ['♂', 'männlich'], Divers: ['⚧', 'divers'] }[p.anrede];
   var topBar = document.querySelector('.a-top'); if (topBar) { topBar.classList.remove('sx-w', 'sx-m', 'sx-d'); var sxc = { Frau: 'sx-w', Herr: 'sx-m', Divers: 'sx-d' }[p.anrede]; if (sxc) topBar.classList.add(sxc); }
@@ -7515,13 +7625,13 @@ function tlRow(it) {
   if (it.t === 'termin') {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
-    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
-    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; sh.body.appendChild(dsm);
-    /* Ein Termin öffnet beim Antippen immer die Termin-Übersicht (nicht die Dokumentation, nicht den Kalender); ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Dokumentation öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; }
+    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; sh.body.appendChild(dsm);
+    /* In der Akte öffnet das Antippen eines Termins (oder seiner Dokumentation) die Dokumentation; die Termin-Maske öffnet nur der Kalender. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
     sh.row.addEventListener('click', function (ev) {
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
       if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;
-      openTerminView(e.id);
+      openDok(e.id);
     });
     sh.body.appendChild(attachBlock(curP, 'e' + e.id));
     tlPlus(sh, [['Termin bearbeiten', function () { editTermin(e.id, true); }]]
@@ -8033,7 +8143,7 @@ function openDokEv(e) {
   var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
-  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || evLeistungen(e).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
+  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
   var lrow = mk('div', 'dk-lrow'), lwrap = mk('div', 'dk-lwrap'), lin = mk('input', 'form-control'); lin.type = 'text'; lin.placeholder = 'Leistung eintippen oder wählen'; lin.autocomplete = 'off'; lin.setAttribute('aria-label', 'Leistung');
   var dd = mk('div', 'dk-dd'), chips = mk('div', 'dk-chips');
   var lget = function () { return lta.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); };
@@ -9668,7 +9778,7 @@ function aDockBuild() {
   box.innerHTML = '';
   dockIds().forEach(function (id) {
     var d = AM_DOCK.filter(function (x) { return x.act === id; })[0]; if (!d) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'a-cat ' + d.c; b.title = d.t; b.setAttribute('aria-label', d.t); b.innerHTML = tvSvg(d.ic);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'a-cat ' + d.c; b.title = d.t; b.setAttribute('aria-label', d.t); b.innerHTML = '<span class="a-ci">' + tvSvg(d.ic) + '</span><span class="a-lb">' + esc(d.t.split(' ')[0]) + '</span>';
     b.onclick = function (ev) { ev.stopPropagation(); document.getElementById('a-menu').style.display = 'none'; aAct(d.act); }; box.appendChild(b);
   });
 }
@@ -9694,7 +9804,7 @@ function aFabFit() {
   var f = document.querySelector('.a-fab'); if (!f || !document.body.classList.contains('akte-open')) return;
   var bs = [].slice.call(f.querySelectorAll('.a-cats .a-cat'));
   bs.forEach(function (b) { b.classList.remove('ov'); });
-  if (!aFabMq.matches) return;
+  if (!aFabMq.matches || f.classList.contains('in-top')) return;
   bs.forEach(function (b) { b.classList.remove('xk-off'); });
   var top = document.querySelector('.a-top'), lim = top ? top.getBoundingClientRect().bottom + 12 : 140, fb = f.getBoundingClientRect(), one = (bs[0] ? bs[0].offsetHeight : 42) + 6;
   var rest = [].slice.call(f.children).filter(function (x) { return !x.classList.contains('a-cats') && x.offsetHeight; }).reduce(function (t, x) { return t + x.offsetHeight + 6; }, 0);
@@ -12116,9 +12226,33 @@ function kaTimeField(el) {
 }
 ['t-zeit', 't-ende', 'vbe-zeit'].forEach(function (id) { try { kaTimeField(document.getElementById(id)); } catch (x) {} });
 /* Info-Karte ein- und ausklappen (Handy hochkant); die Wahl bleibt auf diesem Gerät gemerkt, beim Bearbeiten einer Kachel klappt sie von selbst auf */
-function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); }
+function aInfoApply(zu) { var sd = document.querySelector('.a-side'), b = document.getElementById('a-info-tog'); if (sd) sd.classList.toggle('zu', !!zu); if (b) b.setAttribute('aria-expanded', zu ? 'false' : 'true'); aInfoSum(); }
+/* Zugeklappt steht in der Zeile, was in der Akte sofort zählt: Allergie, Medikation */
+function aInfoSum() {
+  var sp = document.querySelector('#a-info-tog > span'), sd = document.querySelector('.a-side'); if (!sp || !sd) return;
+  var p = (typeof curP !== 'undefined') ? curP : null;
+  if (!sd.classList.contains('zu') || !p) { sp.textContent = 'Informationen'; return; }
+  sp.textContent = '';
+  var parts = [];
+  if (hasAllergy(p)) { var a = mk('span', 'a-sum-al', 'Allergie: ' + p.allergien); parts.push(a); }
+  var md = (p.medikation || []).filter(Boolean); if (md.length) parts.push(document.createTextNode(md.join(', ')));
+  if (!parts.length) parts.push(document.createTextNode('Informationen'));
+  parts.forEach(function (n, i) { if (i) sp.appendChild(document.createTextNode(' · ')); sp.appendChild(n); });
+}
+/* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
+var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');
+function aFabPlace() {
+  var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
+  if (aTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
+  else if (f.parentNode === top) { var mt = document.getElementById('modal-tview'); if (mt && mt.parentNode) mt.parentNode.insertBefore(f, mt); }
+  f.classList.toggle('in-top', aTopMq.matches);
+  try { aFabFit(); } catch (x) {}
+}
+window.addEventListener('resize', function () { try { aFabPlace(); } catch (x) {} });
+try { aTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
+aFabPlace();
 function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
-try { aInfoApply(kaGet('ka_infozu') === '1'); } catch (x) {}
+try { var iz = kaGet('ka_infozu'); aInfoApply(iz === '1' || (iz == null && aTopMq.matches)); } catch (x) {}
 /* Stifte erscheinen beim Antippen der Kachel bzw. der Namensleiste (Touch); mit der Maus genügt das Überfahren */
 document.addEventListener('click', function (ev) {
   var t = ev.target; if (!t || !t.closest) return;
