@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "90977958f3598830952bc3de53b9d29300da2629931511bfd9755b86ba56bc4d",
+  "sha256": "35a8be938511c1c3382b2414cf6a54b41393fdb5685fba3ba22978e10a2d8601",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -750,209 +750,209 @@
       "art": "js",
       "titel": "Rechnungen",
       "ab_zeile": 4953,
-      "zeilen": 54
+      "zeilen": 95
     },
     {
       "datei": "js/1080-leistungskategorien.js",
       "art": "js",
       "titel": "Leistungskategorien ",
-      "ab_zeile": 5007,
+      "ab_zeile": 5048,
       "zeilen": 145
     },
     {
       "datei": "js/1090-goae.js",
       "art": "js",
       "titel": "GOÄ",
-      "ab_zeile": 5152,
+      "ab_zeile": 5193,
       "zeilen": 834
     },
     {
       "datei": "js/1100-alle-tabellen.js",
       "art": "js",
       "titel": "Alle Tabellen",
-      "ab_zeile": 5986,
+      "ab_zeile": 6027,
       "zeilen": 160
     },
     {
       "datei": "js/1110-aufraeum-version.js",
       "art": "js",
       "titel": "AUFRÄUM-VERSION ",
-      "ab_zeile": 6146,
+      "ab_zeile": 6187,
       "zeilen": 120
     },
     {
       "datei": "js/1120-pdf-erzeugung.js",
       "art": "js",
       "titel": "PDF-Erzeugung ",
-      "ab_zeile": 6266,
+      "ab_zeile": 6307,
       "zeilen": 48
     },
     {
       "datei": "js/1130-qr-code-erzeugung.js",
       "art": "js",
       "titel": "QR-Code-Erzeugung ",
-      "ab_zeile": 6314,
+      "ab_zeile": 6355,
       "zeilen": 280
     },
     {
       "datei": "js/1140-briefumschlag-c6.js",
       "art": "js",
       "titel": "Briefumschlag C6 ",
-      "ab_zeile": 6594,
+      "ab_zeile": 6635,
       "zeilen": 559
     },
     {
       "datei": "js/1150-doppelte-akten-zusammenlegen.js",
       "art": "js",
       "titel": "Doppelte Akten zusammenlegen",
-      "ab_zeile": 7153,
+      "ab_zeile": 7194,
       "zeilen": 737
     },
     {
       "datei": "js/1160-dokumentation-eines-termins.js",
       "art": "js",
       "titel": "Dokumentation eines Termins ",
-      "ab_zeile": 7890,
+      "ab_zeile": 7931,
       "zeilen": 269
     },
     {
       "datei": "js/1170-statistik.js",
       "art": "js",
       "titel": "Statistik",
-      "ab_zeile": 8159,
+      "ab_zeile": 8200,
       "zeilen": 74
     },
     {
       "datei": "js/1180-zahlungen-und-ausgaben.js",
       "art": "js",
       "titel": "Zahlungen und Ausgaben",
-      "ab_zeile": 8233,
+      "ab_zeile": 8274,
       "zeilen": 108
     },
     {
       "datei": "js/1190-nachrichtenvorlagen-und-textbausteine.js",
       "art": "js",
       "titel": "Nachrichtenvorlagen und Textbausteine",
-      "ab_zeile": 8341,
+      "ab_zeile": 8382,
       "zeilen": 359
     },
     {
       "datei": "js/1200-kategorien-und-vorlagen.js",
       "art": "js",
       "titel": "Kategorien und Vorlagen",
-      "ab_zeile": 8700,
+      "ab_zeile": 8741,
       "zeilen": 361
     },
     {
       "datei": "js/1210-unterschrift-am-tablet-in-die-original-pdf-geste.js",
       "art": "js",
       "titel": "Unterschrift am Tablet, in die Original-PDF gestempelt",
-      "ab_zeile": 9061,
+      "ab_zeile": 9102,
       "zeilen": 240
     },
     {
       "datei": "js/1220-medien.js",
       "art": "js",
       "titel": "Medien",
-      "ab_zeile": 9301,
+      "ab_zeile": 9342,
       "zeilen": 491
     },
     {
       "datei": "js/1230-webformulare.js",
       "art": "js",
       "titel": "Webformulare",
-      "ab_zeile": 9792,
+      "ab_zeile": 9833,
       "zeilen": 278
     },
     {
       "datei": "js/1240-rechnungen-aus-pdf-importieren.js",
       "art": "js",
       "titel": "Rechnungen aus PDF importieren ",
-      "ab_zeile": 10070,
+      "ab_zeile": 10111,
       "zeilen": 198
     },
     {
       "datei": "js/1250-produktlager.js",
       "art": "js",
       "titel": "Produktlager",
-      "ab_zeile": 10268,
+      "ab_zeile": 10309,
       "zeilen": 549
     },
     {
       "datei": "js/1260-import-von-patienten-zips-aus-dem-altsystem.js",
       "art": "js",
       "titel": "Import von Patienten-ZIPs aus dem Altsystem ",
-      "ab_zeile": 10817,
+      "ab_zeile": 10858,
       "zeilen": 254
     },
     {
       "datei": "js/1270-sicherung.js",
       "art": "js",
       "titel": "Sicherung ",
-      "ab_zeile": 11071,
+      "ab_zeile": 11112,
       "zeilen": 219
     },
     {
       "datei": "js/1280-sicherung-als-zip.js",
       "art": "js",
       "titel": "Sicherung als ZIP",
-      "ab_zeile": 11290,
+      "ab_zeile": 11331,
       "zeilen": 319
     },
     {
       "datei": "js/1290-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 11609,
+      "ab_zeile": 11650,
       "zeilen": 40
     },
     {
       "datei": "js/1300-geschuetzte-pdf-per-e-mail.js",
       "art": "js",
       "titel": "Geschützte PDF per E-Mail ",
-      "ab_zeile": 11649,
+      "ab_zeile": 11690,
       "zeilen": 344
     },
     {
       "datei": "js/1310-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 11993,
+      "ab_zeile": 12034,
       "zeilen": 140
     },
     {
       "datei": "html/1320-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 12133,
+      "ab_zeile": 12174,
       "zeilen": 1
     },
     {
       "datei": "js/1330-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 12134,
+      "ab_zeile": 12175,
       "zeilen": 0
     },
     {
       "datei": "html/1340-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 12134,
+      "ab_zeile": 12175,
       "zeilen": 9
     },
     {
       "datei": "js/1350-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 12143,
+      "ab_zeile": 12184,
       "zeilen": 12
     },
     {
       "datei": "html/1360-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 12155,
+      "ab_zeile": 12196,
       "zeilen": 2
     }
   ]
