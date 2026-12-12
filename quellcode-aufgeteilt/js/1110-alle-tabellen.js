@@ -151,6 +151,14 @@ function invoiceDOM(inv) {
 function viewInvoice(id) {
   viewInvId = id; var inv = invCur(); if (!inv) return;
   var box = document.getElementById('inv-view'); box.innerHTML = ''; box.appendChild(invoiceDOM(inv)); if (!invIsDraft(inv)) box.appendChild(invPayBlock(inv));
+  /* Offene Rechnung: Zahlungserinnerung senden (freundlicher Text, ohne Frist und Gebühren) */
+  if (!invIsDraft(inv) && inv.kind !== 'kv' && !inv.stornoFor && !invState(inv).full) {
+    var rw = mk('div', 'no-print'); rw.style.cssText = 'margin-top:14px; text-align:center;';
+    var rb = mk('button', 'btn btn-secondary btn-sm', 'Zahlungserinnerung senden'); rb.type = 'button'; rb.id = 'inv-remind-btn';
+    rb.onclick = function () { sendInvoice(true); }; rw.appendChild(rb);
+    if (inv.remindedAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt erinnert am ' + fmtD(iso(new Date(inv.remindedAt))) + '.'));
+    box.appendChild(rw);
+  }
   document.getElementById('inv-pay-btn').style.display = invIsDraft(inv) || invState(inv).full ? 'none' : 'inline-block';
   document.getElementById('inv-kv-btn').style.display = inv.kind === 'kv' ? '' : 'none';
   document.getElementById('inv-copykv-btn').style.display = invIsDraft(inv) || inv.stornoFor ? 'none' : '';

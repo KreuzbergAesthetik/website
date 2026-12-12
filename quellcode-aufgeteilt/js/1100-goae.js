@@ -795,6 +795,7 @@ function renderInvoices() {
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });
   var sg = document.getElementById('inv-seg'); sg.innerHTML = '';
   [['', 'Alle'], ['offen', 'Offen'], ['ueberfaellig', 'Überfällig'], ['bezahlt', 'Bezahlt'], ['storno', 'Storno'], ['kv', 'KV']].forEach(function (f) {
+    if (!cnt[f[0]] && invF !== f[0] && (f[0] === 'ueberfaellig' || f[0] === 'storno' || f[0] === 'kv')) return;   /* leere Sonderfilter blenden sich aus */
     var bt = mk('button', 'za-b' + (invF === f[0] ? ' on' : '')); bt.type = 'button'; bt.appendChild(document.createTextNode(f[1] + ' ')); bt.appendChild(mk('b', '', String(cnt[f[0]])));
     bt.onclick = function () { invF = (invF === f[0]) ? '' : f[0]; renderInvoices(); }; sg.appendChild(bt);
   });

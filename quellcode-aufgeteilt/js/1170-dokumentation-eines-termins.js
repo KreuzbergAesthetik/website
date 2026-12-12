@@ -140,7 +140,7 @@ function openDokEv(e) {
   DK_VERW.forEach(function (v) { var l = mk('label', 'tm-chk'); l.style.cssText = 'display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; margin:0;'; var c = mk('input'); c.type = 'checkbox'; c.id = 'dk-v-' + v[0]; c.checked = !!vs[v[0]]; l.appendChild(c); l.appendChild(document.createTextNode(v[1])); vg.appendChild(l); });
   var vt = dkTa('dk-verwtext', vs.text, 1); vt.placeholder = 'Freitext zur Verwaltung'; vt.classList.add('dk-grow'); vt.addEventListener('input', function () { autoGrow(vt); }); if (!String(vs.text || '').trim()) vt.style.display = 'none'; vw.appendChild(vt);
   var vsec = dkSec('Verwaltung', vw), vh = vsec.firstChild; vh.classList.add('dk-hrow');
-  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
+  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function (ev) { ev.stopPropagation(); vsec.classList.remove('closed'); vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
   var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
@@ -172,7 +172,7 @@ function openDokEv(e) {
   box.appendChild(dkSec('Leistung', lw));
   box.appendChild(dkT.behandlung);
   box.appendChild(dkFold(dkTextSec('dk-aufklaerung', 'Aufklärung', d.aufklaerung), d.aufklaerung));
-  box.appendChild(vsec);
+  box.appendChild(dkFold(vsec, DK_VERW.filter(function (v) { return vs[v[0]]; }).map(function (v) { return v[1]; }).join(', ') + (String(vs.text || '').trim() ? ' ' + vs.text : '')));
   box.appendChild(dkFold(dkTextSec('dk-ausblick', 'Ausblick und Procedere', d.ausblick), d.ausblick));
   var rs = dkTextSec('dk-rechnung', 'Text für die Rechnung', d.rechnung, 3); rs.appendChild(mk('div', 'hm-empty', 'Wird nicht automatisch übertragen. In der Rechnung kannst Du diesen Text bei Bedarf einfügen.')); box.appendChild(dkFold(rs, d.rechnung));
   var tw = mk('div'); var tl = mk('div'); tl.id = 'dk-todos'; tw.appendChild(tl);

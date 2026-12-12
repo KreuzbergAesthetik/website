@@ -1774,6 +1774,8 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .hm-st-o { background:#ffedd5; color:#c2410c; } .hm-st-g { background:#dcfce7; color:#166534; } .hm-st-b { background:#e0e7ff; color:var(--pf-navy); } .hm-st-n { background:#e2e8f0; color:#475569; }
 .hm-acts { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
 .hm-row.hm-done { opacity:.6; }
+/* Rechnungsliste: Prüfen und Import sind seltene Handgriffe, daher ruhig als graue Textknöpfe */
+#inv-b-check, #inv-b-imp { background:none !important; border:none !important; box-shadow:none !important; color:#64748b !important; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 /* Handy hochkant: Info-Karte der Akte (Kontakt, Notiz, Medikation …) lässt sich ein- und ausklappen */
 .a-info-tog { display:none; }
 @media (max-width:699px) and (orientation:portrait) {
@@ -3464,7 +3466,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-d';
+var KA_V = '2026-12-12-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -6056,6 +6058,7 @@ function renderInvoices() {
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });
   var sg = document.getElementById('inv-seg'); sg.innerHTML = '';
   [['', 'Alle'], ['offen', 'Offen'], ['ueberfaellig', 'Überfällig'], ['bezahlt', 'Bezahlt'], ['storno', 'Storno'], ['kv', 'KV']].forEach(function (f) {
+    if (!cnt[f[0]] && invF !== f[0] && (f[0] === 'ueberfaellig' || f[0] === 'storno' || f[0] === 'kv')) return;   /* leere Sonderfilter blenden sich aus */
     var bt = mk('button', 'za-b' + (invF === f[0] ? ' on' : '')); bt.type = 'button'; bt.appendChild(document.createTextNode(f[1] + ' ')); bt.appendChild(mk('b', '', String(cnt[f[0]])));
     bt.onclick = function () { invF = (invF === f[0]) ? '' : f[0]; renderInvoices(); }; sg.appendChild(bt);
   });
@@ -6246,6 +6249,14 @@ function invoiceDOM(inv) {
 function viewInvoice(id) {
   viewInvId = id; var inv = invCur(); if (!inv) return;
   var box = document.getElementById('inv-view'); box.innerHTML = ''; box.appendChild(invoiceDOM(inv)); if (!invIsDraft(inv)) box.appendChild(invPayBlock(inv));
+  /* Offene Rechnung: Zahlungserinnerung senden (freundlicher Text, ohne Frist und Gebühren) */
+  if (!invIsDraft(inv) && inv.kind !== 'kv' && !inv.stornoFor && !invState(inv).full) {
+    var rw = mk('div', 'no-print'); rw.style.cssText = 'margin-top:14px; text-align:center;';
+    var rb = mk('button', 'btn btn-secondary btn-sm', 'Zahlungserinnerung senden'); rb.type = 'button'; rb.id = 'inv-remind-btn';
+    rb.onclick = function () { sendInvoice(true); }; rw.appendChild(rb);
+    if (inv.remindedAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt erinnert am ' + fmtD(iso(new Date(inv.remindedAt))) + '.'));
+    box.appendChild(rw);
+  }
   document.getElementById('inv-pay-btn').style.display = invIsDraft(inv) || invState(inv).full ? 'none' : 'inline-block';
   document.getElementById('inv-kv-btn').style.display = inv.kind === 'kv' ? '' : 'none';
   document.getElementById('inv-copykv-btn').style.display = invIsDraft(inv) || inv.stornoFor ? 'none' : '';
@@ -6786,13 +6797,18 @@ async function sendDokument(p, rec) {
   return false;
 }
 /* Rechnung als PDF über das Teilen-Menü des Geräts senden und als versendet vermerken */
-async function sendInvoice() {
-  var inv = invCur(); if (!inv) return;
+async function sendInvoice(rem) {
+  var inv = invCur(); if (!inv) return; rem = rem === true;
   var p = patients.filter(function (x) { return x.id === inv.pid; })[0] || curP, name = invFile(inv), dr = DRAFT[inv.kind], what = dr ? dr.name : 'Rechnung ' + inv.nr;
   var betreff = what + ' - Kreuzberg Ästhetik', text = fillPlatzhalter('{AnredeInformell},\n\nanbei ' + (dr ? 'der ' + dr.name : 'die Rechnung ' + inv.nr) + '.\n\nManuel - Kreuzberg Ästhetik', p);
+  if (rem) {
+    /* Zahlungserinnerung: freundlich, ohne Frist und ohne Gebühren; Text ist vor dem Senden im Mailprogramm änderbar */
+    what = 'Zahlungserinnerung zu Rechnung ' + inv.nr; betreff = what + ' - Kreuzberg Ästhetik';
+    text = fillPlatzhalter('{AnredeInformell},\n\nzu Deiner Rechnung ' + inv.nr + ' vom ' + fmtD(inv.date) + ' über ' + eur(inv.total - paidSum(inv)) + ' konnte ich noch keinen Zahlungseingang feststellen. Falls Du bereits überwiesen hast, betrachte diese Nachricht bitte als gegenstandslos.\n\nDie Rechnung findest Du im Anhang.\n\nManuel - Kreuzberg Ästhetik', p);
+  }
   var file; try { file = new File([buildInvoicePdf(inv, getLogoJpeg())], name, { type: 'application/pdf' }); } catch (x) { alert('Die PDF konnte nicht erstellt werden.'); return; }
   var done = function (via) {
-    inv.sentAt = Date.now();
+    if (rem) inv.remindedAt = Date.now(); else inv.sentAt = Date.now();
     if (p) p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: what + ' gesendet (' + via + ')' }]);
     persist(); try { renderPatients(); } catch (x) {} if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
   };
@@ -6804,7 +6820,7 @@ async function sendInvoice() {
   /* Computer: PDF laden und Mail vorbereiten, Anhang hängt der Nutzer selbst an */
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   if (p && p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
-  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\nRechnung jetzt als versendet markieren?')) done('Mailprogramm');
+  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\n' + (rem ? 'Zahlungserinnerung jetzt in der Zeitleiste vermerken?' : 'Rechnung jetzt als versendet markieren?'))) done('Mailprogramm');
 }
 function invFile(inv) { var dr = DRAFT[inv.kind]; return dr ? dr.datei + '-' + String(inv.name || '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_') + '-' + inv.date + '.pdf' : 'Rechnung-' + inv.nr + '.pdf'; }
 function printInvoice() {
@@ -8140,7 +8156,7 @@ function openDokEv(e) {
   DK_VERW.forEach(function (v) { var l = mk('label', 'tm-chk'); l.style.cssText = 'display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; margin:0;'; var c = mk('input'); c.type = 'checkbox'; c.id = 'dk-v-' + v[0]; c.checked = !!vs[v[0]]; l.appendChild(c); l.appendChild(document.createTextNode(v[1])); vg.appendChild(l); });
   var vt = dkTa('dk-verwtext', vs.text, 1); vt.placeholder = 'Freitext zur Verwaltung'; vt.classList.add('dk-grow'); vt.addEventListener('input', function () { autoGrow(vt); }); if (!String(vs.text || '').trim()) vt.style.display = 'none'; vw.appendChild(vt);
   var vsec = dkSec('Verwaltung', vw), vh = vsec.firstChild; vh.classList.add('dk-hrow');
-  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
+  var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function (ev) { ev.stopPropagation(); vsec.classList.remove('closed'); vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
   var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
@@ -8172,7 +8188,7 @@ function openDokEv(e) {
   box.appendChild(dkSec('Leistung', lw));
   box.appendChild(dkT.behandlung);
   box.appendChild(dkFold(dkTextSec('dk-aufklaerung', 'Aufklärung', d.aufklaerung), d.aufklaerung));
-  box.appendChild(vsec);
+  box.appendChild(dkFold(vsec, DK_VERW.filter(function (v) { return vs[v[0]]; }).map(function (v) { return v[1]; }).join(', ') + (String(vs.text || '').trim() ? ' ' + vs.text : '')));
   box.appendChild(dkFold(dkTextSec('dk-ausblick', 'Ausblick und Procedere', d.ausblick), d.ausblick));
   var rs = dkTextSec('dk-rechnung', 'Text für die Rechnung', d.rechnung, 3); rs.appendChild(mk('div', 'hm-empty', 'Wird nicht automatisch übertragen. In der Rechnung kannst Du diesen Text bei Bedarf einfügen.')); box.appendChild(dkFold(rs, d.rechnung));
   var tw = mk('div'); var tl = mk('div'); tl.id = 'dk-todos'; tw.appendChild(tl);
@@ -9154,7 +9170,7 @@ async function vlStandard() {
       if (d.match) { var re = new RegExp(d.match, 'i'); (settings.katalog || []).forEach(function (k) { if (re.test(k.name) && (k.vorlagen = k.vorlagen || []).indexOf(t.id) < 0) k.vorlagen.push(t.id); }); }
     }
     settings.vlVer = VL_VER; persist(); renderTemplates();
-    if (made) alert(made + ' Vorlagen wurden angelegt (Nachsorge und Aufklärungen). Sie sind bei passenden Leistungen verknüpft (unter Leistungen änderbar).');
+    if (made) alert(made + ' Vorlagen wurden angelegt und passenden Leistungen zugeordnet.');
   } catch (x) {} finally { vlBusy = false; }
 }
 function renderTemplates() {
