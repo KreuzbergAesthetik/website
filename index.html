@@ -472,7 +472,7 @@ body.akte-open .a-fab { display:flex; align-items:center; gap:8px; }
 .nv-phs { display:flex; flex-wrap:wrap; gap:5px; } .nv-phs button { background:#e0f2fe; color:#075985; border:0; border-radius:6px; padding:4px 8px; font-size:12.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; } .nv-phs button.more { background:#f1f5f9; color:#475569; font-family:inherit; }
 .nv-pop { position:fixed; z-index:200; background:#fff; border-radius:10px; box-shadow:0 6px 22px rgba(15,23,42,.25); padding:4px; } .nv-pop button { display:block; background:none; border:0; padding:10px 14px; font-size:14px; color:#334155; cursor:pointer; white-space:nowrap; border-radius:8px; } .nv-pop button:hover { background:#f1f5f9; }
 .hm-chips { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; gap:4px; margin-top:5px; } .hm-chips .badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
-.hm-time { width:96px; font-weight:600; flex:none; font-size:14px; }
+.hm-time { width:96px; font-weight:600; flex:none; font-size:14px; } .hm-time .hm-dur { display:block; font-weight:500; font-size:11.5px; color:#64748b; }
 .hm-main { flex:1; min-width:0; } .hm-main small { display:block; color:#64748b; font-size:12px; }
 .hm-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px) { .hm-grid { grid-template-columns:1fr; } }
 .hm-sec { font-size:13px; font-weight:700; color:#475569; margin:2px 0 6px; text-transform:uppercase; letter-spacing:.04em; }
@@ -3487,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-k';
+var KA_V = '2026-12-12-l';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -4681,8 +4681,9 @@ function renderHome() {
       if (e.status === 'Bestätigt' && !ended) ex.appendChild(mk('span', 'hm-st hm-st-b', 'Bestätigt'));
     }
     var endStr = pad(Math.floor(end / 60)) + ':' + pad(end % 60);
-    var tl = HM_F === 'heute' ? e.time + ' bis ' + endStr : fmtD(e.date) + ' ' + e.time;
+    var tl = HM_F === 'heute' ? e.time : fmtD(e.date) + ' ' + e.time;
     var row = hmRow(tl, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, (isNext ? 'next' : '') + (abg || (ended && dok && !unb) ? ' hm-done' : ''));
+    if (HM_F === 'heute') { var tmEl = row.querySelector('.hm-time'); if (tmEl) tmEl.appendChild(mk('small', 'hm-dur', 'bis ' + endStr)); }
     var acts = mk('div', 'hm-acts');
     if (p) { var ba = mk('button', 'btn btn-secondary btn-sm', 'Akte'); ba.type = 'button'; ba.onclick = function (ev) { ev.stopPropagation(); viewAkte(p); }; acts.appendChild(ba); }
     if (!abg && ended && !dok) { var bd = mk('button', 'btn btn-save btn-sm', 'Dokumentieren'); bd.type = 'button'; bd.onclick = function (ev) { ev.stopPropagation(); openDokuFromTermin(e.id); }; acts.appendChild(bd); }

@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `e7c2ca9b017c9014…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `01e757baeaeb2f52…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (34 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (37 Teile)
@@ -125,36 +125,36 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1020-hinweise-an-patienten.js` | Hinweise an Patienten | 3742 | 378 |
 | `js/1030-globale-suche-im-kopfbereich.js` | Globale Suche im Kopfbereich | 4120 | 175 |
 | `js/1040-kalender.js` | Kalender | 4295 | 302 |
-| `js/1050-startseite.js` | Startseite | 4597 | 335 |
-| `js/1060-patienten-termine-doku.js` | Patienten, Termine, Doku | 4932 | 84 |
-| `js/1070-dateispeicher.js` | Dateispeicher  | 5016 | 60 |
-| `js/1080-rechnungen.js` | Rechnungen | 5076 | 95 |
-| `js/1090-leistungskategorien.js` | Leistungskategorien  | 5171 | 145 |
-| `js/1100-goae.js` | GOÄ | 5316 | 835 |
-| `js/1110-alle-tabellen.js` | Alle Tabellen | 6151 | 173 |
-| `js/1120-aufraeum-version.js` | AUFRÄUM-VERSION  | 6324 | 120 |
-| `js/1130-pdf-erzeugung.js` | PDF-Erzeugung  | 6444 | 48 |
-| `js/1140-qr-code-erzeugung.js` | QR-Code-Erzeugung  | 6492 | 280 |
-| `js/1150-briefumschlag-c6.js` | Briefumschlag C6  | 6772 | 570 |
-| `js/1160-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7342 | 737 |
-| `js/1170-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 8079 | 269 |
-| `js/1180-statistik.js` | Statistik | 8348 | 74 |
-| `js/1190-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8422 | 108 |
-| `js/1200-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8530 | 359 |
-| `js/1210-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8889 | 361 |
-| `js/1220-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 9250 | 240 |
-| `js/1230-medien.js` | Medien | 9490 | 515 |
-| `js/1240-webformulare.js` | Webformulare | 10005 | 278 |
-| `js/1250-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10283 | 198 |
-| `js/1260-produktlager.js` | Produktlager | 10481 | 549 |
-| `js/1270-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 11030 | 254 |
-| `js/1280-sicherung.js` | Sicherung  | 11284 | 219 |
-| `js/1290-sicherung-als-zip.js` | Sicherung als ZIP | 11503 | 319 |
-| `js/1300-geraete-abgleich.js` | Geräte-Abgleich | 11822 | 40 |
-| `js/1310-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11862 | 344 |
-| `js/1320-eingangskorb.js` | Eingangskorb | 12206 | 164 |
-| `html/1330-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12370 | 1 |
-| `js/1340-app-start.js` | app-start | 12371 | 0 |
-| `html/1350-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12371 | 9 |
-| `js/1360-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12380 | 12 |
-| `html/1370-dokument-ende.html` | dokument-ende | 12392 | 2 |
+| `js/1050-startseite.js` | Startseite | 4597 | 336 |
+| `js/1060-patienten-termine-doku.js` | Patienten, Termine, Doku | 4933 | 84 |
+| `js/1070-dateispeicher.js` | Dateispeicher  | 5017 | 60 |
+| `js/1080-rechnungen.js` | Rechnungen | 5077 | 95 |
+| `js/1090-leistungskategorien.js` | Leistungskategorien  | 5172 | 145 |
+| `js/1100-goae.js` | GOÄ | 5317 | 835 |
+| `js/1110-alle-tabellen.js` | Alle Tabellen | 6152 | 173 |
+| `js/1120-aufraeum-version.js` | AUFRÄUM-VERSION  | 6325 | 120 |
+| `js/1130-pdf-erzeugung.js` | PDF-Erzeugung  | 6445 | 48 |
+| `js/1140-qr-code-erzeugung.js` | QR-Code-Erzeugung  | 6493 | 280 |
+| `js/1150-briefumschlag-c6.js` | Briefumschlag C6  | 6773 | 570 |
+| `js/1160-doppelte-akten-zusammenlegen.js` | Doppelte Akten zusammenlegen | 7343 | 737 |
+| `js/1170-dokumentation-eines-termins.js` | Dokumentation eines Termins  | 8080 | 269 |
+| `js/1180-statistik.js` | Statistik | 8349 | 74 |
+| `js/1190-zahlungen-und-ausgaben.js` | Zahlungen und Ausgaben | 8423 | 108 |
+| `js/1200-nachrichtenvorlagen-und-textbausteine.js` | Nachrichtenvorlagen und Textbausteine | 8531 | 359 |
+| `js/1210-kategorien-und-vorlagen.js` | Kategorien und Vorlagen | 8890 | 361 |
+| `js/1220-unterschrift-am-tablet-in-die-original-pdf-geste.js` | Unterschrift am Tablet, in die Original-PDF gestempelt | 9251 | 240 |
+| `js/1230-medien.js` | Medien | 9491 | 515 |
+| `js/1240-webformulare.js` | Webformulare | 10006 | 278 |
+| `js/1250-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10284 | 198 |
+| `js/1260-produktlager.js` | Produktlager | 10482 | 549 |
+| `js/1270-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 11031 | 254 |
+| `js/1280-sicherung.js` | Sicherung  | 11285 | 219 |
+| `js/1290-sicherung-als-zip.js` | Sicherung als ZIP | 11504 | 319 |
+| `js/1300-geraete-abgleich.js` | Geräte-Abgleich | 11823 | 40 |
+| `js/1310-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11863 | 344 |
+| `js/1320-eingangskorb.js` | Eingangskorb | 12207 | 164 |
+| `html/1330-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12371 | 1 |
+| `js/1340-app-start.js` | app-start | 12372 | 0 |
+| `html/1350-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12372 | 9 |
+| `js/1360-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12381 | 12 |
+| `html/1370-dokument-ende.html` | dokument-ende | 12393 | 2 |
