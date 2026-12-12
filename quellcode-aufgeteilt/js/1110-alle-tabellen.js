@@ -157,6 +157,11 @@ function viewInvoice(id) {
     var rb = mk('button', 'btn btn-secondary btn-sm', 'Zahlungserinnerung senden'); rb.type = 'button'; rb.id = 'inv-remind-btn';
     rb.onclick = function () { sendInvoice(true); }; rw.appendChild(rb);
     if (inv.remindedAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt erinnert am ' + fmtD(iso(new Date(inv.remindedAt))) + '.'));
+    var zz = parseInt(settings.zahlungsziel, 10) || 14;
+    if (Math.round((new Date(iso(new Date())) - new Date(inv.date)) / 86400000) > zz) {
+      var mb2 = mk('button', 'btn btn-secondary btn-sm', 'Mahnung senden'); mb2.type = 'button'; mb2.id = 'inv-mahn-btn'; mb2.style.marginTop = '8px'; mb2.onclick = function () { sendInvoice('mahn'); }; rw.appendChild(mb2);
+      if (inv.mahnAt) rw.appendChild(mk('div', 'hm-empty', 'Zuletzt gemahnt am ' + fmtD(iso(new Date(inv.mahnAt))) + '.'));
+    }
     box.appendChild(rw);
   }
   document.getElementById('inv-pay-btn').style.display = invIsDraft(inv) || invState(inv).full ? 'none' : 'inline-block';

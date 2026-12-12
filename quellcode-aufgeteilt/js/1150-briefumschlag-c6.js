@@ -84,17 +84,22 @@ async function sendDokument(p, rec) {
 }
 /* Rechnung als PDF über das Teilen-Menü des Geräts senden und als versendet vermerken */
 async function sendInvoice(rem) {
-  var inv = invCur(); if (!inv) return; rem = rem === true;
+  var inv = invCur(); if (!inv) return; var mahn = rem === 'mahn'; rem = rem === true || mahn;
   var p = patients.filter(function (x) { return x.id === inv.pid; })[0] || curP, name = invFile(inv), dr = DRAFT[inv.kind], what = dr ? dr.name : 'Rechnung ' + inv.nr;
   var betreff = what + ' - Kreuzberg Ästhetik', text = fillPlatzhalter('{AnredeInformell},\n\nanbei ' + (dr ? 'der ' + dr.name : 'die Rechnung ' + inv.nr) + '.\n\nManuel - Kreuzberg Ästhetik', p);
   if (rem) {
     /* Zahlungserinnerung: freundlich, ohne Frist und ohne Gebühren; Text ist vor dem Senden im Mailprogramm änderbar */
-    what = 'Zahlungserinnerung zu Rechnung ' + inv.nr; betreff = what + ' - Kreuzberg Ästhetik';
+    what = (mahn ? 'Mahnung' : 'Zahlungserinnerung') + ' zu Rechnung ' + inv.nr; betreff = what + ' - Kreuzberg Ästhetik';
+    if (mahn) {
+      /* Mahnung: Frist 14 Tage, Hinweis auf gesetzliche Verzugszinsen (§ 286, § 288 BGB); keine pauschalen Mahngebühren */
+      var frist = fmtD(iso(addDays(new Date(), 14)));
+      text = fillPlatzhalter('{AnredeInformell},\n\nzu meiner Rechnung ' + inv.nr + ' vom ' + fmtD(inv.date) + ' über ' + eur(inv.total - paidSum(inv)) + ' ist trotz Zahlungserinnerung bisher keine Zahlung eingegangen. Ich bitte Dich, den offenen Betrag bis zum ' + frist + ' auf das in der Rechnung genannte Konto zu überweisen.\n\nSollte der Betrag bis dahin nicht eingegangen sein, behalte ich mir vor, gesetzliche Verzugszinsen zu berechnen und weitere Schritte einzuleiten. Falls Du bereits bezahlt hast, betrachte dieses Schreiben bitte als gegenstandslos.\n\nDie Rechnung findest Du erneut im Anhang.\n\nManuel - Kreuzberg Ästhetik', p);
+    } else
     text = fillPlatzhalter('{AnredeInformell},\n\nzu Deiner Rechnung ' + inv.nr + ' vom ' + fmtD(inv.date) + ' über ' + eur(inv.total - paidSum(inv)) + ' konnte ich noch keinen Zahlungseingang feststellen. Falls Du bereits überwiesen hast, betrachte diese Nachricht bitte als gegenstandslos.\n\nDie Rechnung findest Du im Anhang.\n\nManuel - Kreuzberg Ästhetik', p);
   }
   var file; try { file = new File([buildInvoicePdf(inv, getLogoJpeg())], name, { type: 'application/pdf' }); } catch (x) { alert('Die PDF konnte nicht erstellt werden.'); return; }
   var done = function (via) {
-    if (rem) inv.remindedAt = Date.now(); else inv.sentAt = Date.now();
+    if (mahn) inv.mahnAt = Date.now(); else if (rem) inv.remindedAt = Date.now(); else inv.sentAt = Date.now();
     if (p) p.log = (p.log || []).concat([{ ts: Date.now(), type: 'mail', text: what + ' gesendet (' + via + ')' }]);
     persist(); try { renderPatients(); } catch (x) {} if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
   };
@@ -106,7 +111,7 @@ async function sendInvoice(rem) {
   /* Computer: PDF laden und Mail vorbereiten, Anhang hängt der Nutzer selbst an */
   var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   if (p && p.email) window.location.href = 'mailto:' + mailAdr(p.email) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
-  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\n' + (rem ? 'Zahlungserinnerung jetzt in der Zeitleiste vermerken?' : 'Rechnung jetzt als versendet markieren?'))) done('Mailprogramm');
+  if (await kaConfirm('Die PDF wurde heruntergeladen. Bitte im Mailprogramm anhängen und senden.\n\n' + (rem ? (mahn ? 'Mahnung' : 'Zahlungserinnerung') + ' jetzt in der Zeitleiste vermerken?' : 'Rechnung jetzt als versendet markieren?'))) done('Mailprogramm');
 }
 function invFile(inv) { var dr = DRAFT[inv.kind]; return dr ? dr.datei + '-' + String(inv.name || '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_') + '-' + inv.date + '.pdf' : 'Rechnung-' + inv.nr + '.pdf'; }
 function printInvoice() {

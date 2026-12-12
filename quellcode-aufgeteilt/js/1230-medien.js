@@ -348,7 +348,7 @@ function renderPick() {
 /* Aktionsmenü der Akte: vier Kategorien mit eigenem Symbol, das + öffnet alle */
 var AM_GROUPS = [
   { t: 'Dokumentieren', ic: 'book', items: [['doku', 'book', 'Dokumentation'], ['notiz', 'pen', 'Notiz'], ['produkt', 'box', 'Produkt']] },
-  { t: 'Termin und Abrechnung', ic: 'cal', items: [['termin', 'cal', 'Termin'], ['rechnung', 'euro', 'Rechnung']] },
+  { t: 'Termin und Abrechnung', ic: 'cal', items: [['termin', 'cal', 'Termin'], ['rechnung', 'euro', 'Rechnung'], ['rueckruf', 'phone', 'Rückruf vormerken'], ['warteliste', 'list', 'Auf die Warteliste']] },
   { t: 'Nachrichten', ic: 'mail', items: [['mail', 'mail', 'E-Mail'], ['anammail', 'mail', 'Anamnese E-Mail'], ['anamlink', 'link', 'Anamnese-Link'], ['umschlag', 'form', 'Briefumschlag C6 (PDF)']] },
   { t: 'Dateien', ic: 'img', items: [['bild', 'img', 'Bilder'], ['dokument', 'form', 'Datei'], ['auto', 'auto', 'Dateien zuordnen']] },
   { t: 'Medikamente', ic: 'pill', items: [['med', 'pill', 'Medikament hinzufügen'], ['rezept', 'rx', 'Rezept erstellen']] }
@@ -464,6 +464,28 @@ document.addEventListener('keydown', function (ev) {
   var open = [].slice.call(document.querySelectorAll('.modal-overlay.active'));
   if (open.length) { var top = open[open.length - 1]; if (top.id === 'modal-termin') closeTermin(); else closeModal(top.id); }
 });
+/* Rückruf: wird als To-Do vorgemerkt (heute fällig), mit Name und Telefonnummer im Text */
+async function akRueckruf(p) {
+  var n = await kaPrompt('Rückruf vormerken für ' + nameKey(p) + (p.phone ? ' (' + p.phone + ')' : '') + '. Worum geht es? (optional)', '');
+  if (n === null) return;
+  todos.push({ id: newId(), text: 'Rückruf: ' + nameKey(p) + (p.phone ? ', ' + p.phone : '') + (n.trim() ? ' – ' + n.trim() : ''), prio: 'mittel', due: iso(new Date()), done: false, created: Date.now(), pid: p.id, kind: 'rueckruf' });
+  persist(); try { refreshTodoViews(); renderHome(); } catch (x) {}
+  alert('Rückruf ist als To-Do vorgemerkt (heute fällig).');
+}
+/* Warteliste: Wunschtermine, falls etwas frei wird. settings.warteliste = [{ id, pid, wunsch, created }] */
+async function akWarteliste(p) {
+  var w = await kaPrompt('Auf die Warteliste: ' + nameKey(p) + '. Wunsch (Behandlung, gewünschter Zeitraum)?', '');
+  if (w === null) return;
+  (settings.warteliste = settings.warteliste || []).push({ id: newId(), pid: p.id, wunsch: w.trim(), created: Date.now() });
+  persist(); try { renderHome(); } catch (x) {}
+  alert(nameKey(p) + ' steht auf der Warteliste.');
+}
+async function wlEntfernen(id) {
+  var w = (settings.warteliste || []).filter(function (x) { return x.id === id; })[0]; if (!w) return;
+  var p = patients.filter(function (x) { return x.id === w.pid; })[0];
+  if (!await kaConfirm((p ? nameKey(p) : 'Eintrag') + ' von der Warteliste nehmen?', { ok: 'Entfernen', danger: true })) return;
+  settings.warteliste = settings.warteliste.filter(function (x) { return x.id !== id; }); persist(); renderHome();
+}
 function aAct(x) {
   document.getElementById('a-menu').style.display = 'none';
   if (x === 'med') { stammEdit = false; tileEdit = 'med'; renderHead(); document.getElementById('a-med-in').focus(); }
@@ -474,6 +496,8 @@ function aAct(x) {
     openTermin(iso(n), pad(n.getHours()) + ':' + pad(n.getMinutes()), true);
     document.getElementById('t-patient').value = nameKey(p);
   }
+  else if (x === 'rueckruf') akRueckruf(curP);
+  else if (x === 'warteliste') akWarteliste(curP);
   else if (x === 'bild') { zuNext = null; document.getElementById('a-img-in').click(); }
   else if (x === 'dokument') { dokPick = true; renderPick(); }
   else if (x === 'mail') openMail();

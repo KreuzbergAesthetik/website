@@ -85,6 +85,14 @@ document.addEventListener('click', function (ev) { var m = document.getElementBy
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var m = document.getElementById('pt-pop'); if (m) m.classList.remove('on'); } });
 window.addEventListener('scroll', function () { var m = document.getElementById('pt-pop'); if (m) m.classList.remove('on'); }, true);
 /* Alle Hinweise eines Patienten (Allergie, To-Do, Rechnung usw.) als kleines Pop-up, wenn mehr als drei Punkte da sind */
+/* Hinweise in der Patientenliste als kleine beschriftete Etiketten (Tags) */
+function ptTagLabel(el) {
+  var c = el.className, t = el.getAttribute('title') || '';
+  if (/d-todo/.test(c)) return 'To-Do'; if (/d-inv/.test(c)) return 'Rechnung fehlt';
+  if (/d-anam/.test(c)) return /fehlt/.test(t) ? 'Anamnese fehlt' : /älter/.test(t) ? 'Anamnese fällig' : 'Anamnese läuft ab';
+  if (/d-rem/.test(c)) return 'Erinnerung fällig'; if (/d-next/.test(c)) return 'Termin gebucht'; if (/d-send/.test(c)) return 'Nicht gesendet';
+  return '';
+}
 function ptHintPop(btn, infos) {
   var m = document.getElementById('pt-hintpop');
   if (!m) { m = mk('div', 'pt-hintpop'); m.id = 'pt-hintpop'; m.setAttribute('role', 'menu'); document.body.appendChild(m); }

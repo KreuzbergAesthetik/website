@@ -333,14 +333,14 @@ function renderPatients() {
     var wrap = mk('div', 'pt-wrap'), left = mk('div', 'pt-l');
     [].slice.call(c1.children).forEach(function (n) { if (n !== dots) left.appendChild(n); });
     /* Hinweise als kleine Punkte unter dem Namen (der Strich ist durchgehend blau) */
-    var hintc = mk('div', 'pt-hints'); [].forEach.call(dots.children, function (d) { if (!d.classList.contains('d-none')) hintc.appendChild(d.cloneNode(true)); });
-    if (String(p.allergien || '').trim()) { var ad = mk('span', 'pt-dot d-allergy'); ad.title = 'Allergie: ' + String(p.allergien).replace(/\s+/g, ' ').trim(); ad.setAttribute('aria-label', ad.title); hintc.insertBefore(ad, hintc.firstChild); }
+    var hintc = mk('div', 'pt-hints'); [].forEach.call(dots.children, function (d) { if (!d.classList.contains('d-none')) { var cl = d.cloneNode(true); cl.textContent = ptTagLabel(cl); hintc.appendChild(cl); } });
+    if (String(p.allergien || '').trim()) { var ad = mk('span', 'pt-dot d-allergy', 'Allergie'); ad.title = 'Allergie: ' + String(p.allergien).replace(/\s+/g, ' ').trim(); ad.setAttribute('aria-label', ad.title); hintc.insertBefore(ad, hintc.firstChild); }
     /* Höchstens drei Punkte: Allergie immer oben, der dritte wird bei mehr als drei zum Plus mit Liste aller Hinweise */
     (function () {
       var all = [].slice.call(hintc.children); if (all.length <= 3) return;
       var infos = all.map(function (d) { return { cls: d.className.replace('pt-dot', '').trim(), t: d.getAttribute('title') || d.getAttribute('aria-label') || '' }; });
       all.slice(2).forEach(function (d) { hintc.removeChild(d); });
-      var mb = mk('button', 'pt-dot d-more', '+'); mb.type = 'button'; mb.title = 'Alle Hinweise (' + infos.length + ')'; mb.setAttribute('aria-label', mb.title); mb.setAttribute('aria-haspopup', 'true');
+      var mb = mk('button', 'pt-dot d-more', '+' + (infos.length - 2)); mb.type = 'button'; mb.title = 'Alle Hinweise (' + infos.length + ')'; mb.setAttribute('aria-label', mb.title); mb.setAttribute('aria-haspopup', 'true');
       mb.onclick = function (ev) { ev.stopPropagation(); ptHintPop(mb, infos); };
       hintc.appendChild(mb);
     })();

@@ -96,6 +96,25 @@ function renderHome() {
   });
   if (list.length > MAXR && HM_F !== 'heute') rowsT.push(mk('div', 'hm-empty', 'und ' + (list.length - MAXR) + ' weitere'));
   hmFill('hm-today', rowsT, HM_F === 'heute' ? 'Heute stehen keine Termine an.' : 'Nichts offen.');
+  /* Warteliste: nur sichtbar, wenn jemand darauf steht */
+  var wl = (settings.warteliste || []).filter(function (w) { return patients.some(function (x) { return x.id === w.pid; }); }), wc = document.getElementById('hm-wait-card');
+  if (wc) {
+    wc.style.display = wl.length ? '' : 'none'; document.getElementById('hm-wcount').textContent = wl.length ? wl.length + (wl.length === 1 ? ' Person' : ' Personen') : '';
+    var wb = document.getElementById('hm-wait'); wb.innerHTML = '';
+    wl.forEach(function (w) {
+      var wp = patients.filter(function (x) { return x.id === w.pid; })[0];
+      var sub = (w.wunsch || 'ohne Angabe') + (wp.phone ? ' · ' + wp.phone : '') + ' · seit ' + fmtD(iso(new Date(w.created)));
+      var row = hmRow(null, nmEl(dnP(wp)), sub, function () { viewAkte(wp); });
+      var acts = mk('div', 'hm-acts'); acts.style.justifyContent = 'space-between';
+      var del = mk('button', 'hm-del'); del.type = 'button'; del.title = 'Von der Warteliste nehmen'; del.setAttribute('aria-label', del.title);
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+      del.onclick = function (ev) { ev.stopPropagation(); wlEntfernen(w.id); };
+      acts.appendChild(del);
+      var bt = mk('button', 'btn btn-save btn-sm', 'Termin'); bt.type = 'button';
+      bt.onclick = function (ev) { ev.stopPropagation(); var n = new Date(); openTermin(iso(n), pad(n.getHours()) + ':' + pad(n.getMinutes()), true); document.getElementById('t-patient').value = nameKey(wp); };
+      acts.appendChild(bt); row.querySelector('.hm-main').appendChild(acts); wb.appendChild(row);
+    });
+  }
   /* Heute wichtig: nur, was heute erledigt werden muss */
   var imp = document.getElementById('hm-important'); imp.innerHTML = '';
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });
@@ -168,6 +187,8 @@ function renderHome() {
 /* Terminansicht (angelehnt an die Termin-Karte des Altsystems): Details, Schnellaktionen, Ablauf-Status */
 var TV_PH = [['', 'Patient noch nicht erschienen', '#d9edf7', '#31708f', 'Patient im Warteraum'], ['Warteraum', 'Patient im Warteraum', '#fef3c7', '#92400e', 'Behandlung starten'], ['Behandlung', 'Patient in Behandlung', '#d1fae5', '#065f46', 'Abschließen'], ['Fertig', 'Behandlung abgeschlossen', '#e2e8f0', '#334155', 'Wieder öffnen'], ['Abgesagt', 'Termin abgesagt', '#fee2e2', '#991b1b', 'Wieder aktivieren']];
 var TV_I = {
+  phone: '<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.2-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   clip: '<path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/>',
   merge: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/>',
@@ -210,6 +231,8 @@ function tvBestaetigung(p, e) {
 async function tvCancel(e, p) {
   if (!await kaConfirm('Termin am ' + fmtD(e.date) + ' um ' + e.time + ' absagen? Er bleibt als abgesagt im Kalender stehen.')) return;
   e.phase = 'Abgesagt'; e.mod = Date.now(); persist(); renderCal(); closeModal('modal-tview'); bestAbgleich();
+  var wlN = (settings.warteliste || []).map(function (w) { var wp = patients.filter(function (x) { return x.id === w.pid; })[0]; return wp ? nameKey(wp) + (w.wunsch ? ' (' + w.wunsch + ')' : '') : ''; }).filter(Boolean);
+  if (wlN.length) alert('Der Termin ist wieder frei. Auf der Warteliste: ' + wlN.join(', ') + '.');
   if (p && p.email && await kaConfirm('Absagebestätigung per E-Mail an ' + nameKey(p) + ' vorbereiten?')) { setTimeout(function () { phEvent = e; try { tvMail(p, 'Bestätigung Terminabsage (E-Mail)', ['Bestätigung Deiner Terminabsage', '{AnredeInformell},\n\nDein Termin am {TerminDatum} um {Uhrzeit} Uhr wurde erfolgreich abgesagt.\n\nManuel von Kreuzberg Ästhetik']); } finally { phEvent = null; } }, 100); }
 }
 function openTerminView(id, keep) {

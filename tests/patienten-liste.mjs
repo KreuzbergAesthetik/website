@@ -26,7 +26,7 @@ try {
     const sa = strich(rows.find(t => /MUSTER/i.test(t.textContent))), sb = strich(rows.find(t => /PROBE/i.test(t.textContent)));
     out.keinHinweis = sb.voll && sb.blau && sb.farben.length === 0;
     out.mehrfarbig = sa.voll && sa.blau && sa.farben.length >= 2 && new Set(sa.farben).size === sa.farben.length;
-    out.zeileKompakt = rows.every(tr => tr.getBoundingClientRect().height <= 80);
+    out.zeileKompakt = rows.every(tr => tr.getBoundingClientRect().height <= 110);
     out.nurDreiPunkte = rows.every(tr => tr.querySelectorAll('.pt-acts > .pt-ib').length === 1 && getComputedStyle(tr.querySelector('.pt-quick')).opacity === '0' && getComputedStyle(tr.querySelector('.pt-acts')).opacity === '1');
     const mc = getComputedStyle(rows[0].querySelector('.pt-ib.ib-more')); out.punkteOhneKnopf = mc.boxShadow === 'none' && mc.backgroundColor === 'rgba(0, 0, 0, 0)' && mc.borderTopWidth === '0px';
     const btn = rows[0].querySelector('.pt-ib.ib-more'); btn.click(); await wait(200);
