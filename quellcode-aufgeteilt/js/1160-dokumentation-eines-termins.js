@@ -143,7 +143,7 @@ function openDokEv(e) {
   var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
-  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || evLeistungen(e).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
+  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
   var lrow = mk('div', 'dk-lrow'), lwrap = mk('div', 'dk-lwrap'), lin = mk('input', 'form-control'); lin.type = 'text'; lin.placeholder = 'Leistung eintippen oder wählen'; lin.autocomplete = 'off'; lin.setAttribute('aria-label', 'Leistung');
   var dd = mk('div', 'dk-dd'), chips = mk('div', 'dk-chips');
   var lget = function () { return lta.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); };

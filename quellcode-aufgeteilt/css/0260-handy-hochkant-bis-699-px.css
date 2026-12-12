@@ -73,7 +73,8 @@ header .hd-logo { background:none; }
 .hero #hm-greet { color:var(--pf-navy); } .hero #hm-date { color:#4a5d86; }
 /* Knöpfe ohne Verlauf: 1 Dunkelblau mit weißer Schrift, 2 transparent mit dunkelblauem Rahmen und Schrift, 3 Sonderknöpfe (Speichern, Senden) dunkelgrün mit weißer Schrift */
 .btn { background:var(--pf-navy); color:#fff; border:1px solid var(--pf-navy); } .btn:hover { background:#0a2f80; }
-.btn-secondary, .btn.btn-cancel { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover, .btn.btn-cancel:hover { background:rgba(1,34,101,.08); }
+.btn-secondary { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover { background:rgba(1,34,101,.08); }
+.btn.btn-cancel { background:#fff; color:#475569; border:1px solid #c3cedf; box-shadow:none; } .btn.btn-cancel:hover { background:#f1f5f9; }
 .btn.btn-save { background:var(--pf-green); color:#fff; border:1px solid var(--pf-green); } .btn.btn-save:hover { background:#003a11; }
 .seg button.on { background:var(--pf-navy); color:#fff; }
 /* Knöpfe in Pillenform */

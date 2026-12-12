@@ -47,6 +47,7 @@
 .tm-chip i { width:14px; height:14px; background:#16a34a; display:inline-block; }
 .tm-link { text-align:right; font-size:13px; color:#2563eb; cursor:pointer; padding:4px 0; }
 .tm-chk { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; margin-bottom:6px; }
+.ev.ev-1l { white-space:nowrap; text-overflow:ellipsis; line-height:1.5; } .ev.ev-1l .ev-sub { color:#475569; }
 .ev { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; }
 .ev.drag { box-shadow:0 4px 12px rgba(0,0,0,.3); opacity:.92; z-index:5; }
 .logo-img { width:46px; height:46px; display:block; flex:none; }

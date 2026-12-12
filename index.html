@@ -209,6 +209,7 @@ textarea.form-control { font-size:15px; }
 .tm-chip i { width:14px; height:14px; background:#16a34a; display:inline-block; }
 .tm-link { text-align:right; font-size:13px; color:#2563eb; cursor:pointer; padding:4px 0; }
 .tm-chk { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; margin-bottom:6px; }
+.ev.ev-1l { white-space:nowrap; text-overflow:ellipsis; line-height:1.5; } .ev.ev-1l .ev-sub { color:#475569; }
 .ev { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; }
 .ev.drag { box-shadow:0 4px 12px rgba(0,0,0,.3); opacity:.92; z-index:5; }
 .logo-img { width:46px; height:46px; display:block; flex:none; }
@@ -1333,7 +1334,8 @@ header .hd-logo { background:none; }
 .hero #hm-greet { color:var(--pf-navy); } .hero #hm-date { color:#4a5d86; }
 /* Knöpfe ohne Verlauf: 1 Dunkelblau mit weißer Schrift, 2 transparent mit dunkelblauem Rahmen und Schrift, 3 Sonderknöpfe (Speichern, Senden) dunkelgrün mit weißer Schrift */
 .btn { background:var(--pf-navy); color:#fff; border:1px solid var(--pf-navy); } .btn:hover { background:#0a2f80; }
-.btn-secondary, .btn.btn-cancel { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover, .btn.btn-cancel:hover { background:rgba(1,34,101,.08); }
+.btn-secondary { background:transparent; color:var(--pf-navy); border:1px solid var(--pf-navy); box-shadow:none; } .btn-secondary:hover { background:rgba(1,34,101,.08); }
+.btn.btn-cancel { background:#fff; color:#475569; border:1px solid #c3cedf; box-shadow:none; } .btn.btn-cancel:hover { background:#f1f5f9; }
 .btn.btn-save { background:var(--pf-green); color:#fff; border:1px solid var(--pf-green); } .btn.btn-save:hover { background:#003a11; }
 .seg button.on { background:var(--pf-navy); color:#fff; }
 /* Knöpfe in Pillenform */
@@ -1381,6 +1383,15 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .tv-acts .tv-tool.tv-menu .tv-ic svg + svg { width:12px !important; height:12px !important; margin-left:-2px; }
 .tv-foot .tv-fbtn:not(.tv-fdel) svg { width:20px; height:20px; }
 @media (hover:hover) { .tv-acts .tv-tool[data-tip]:hover::after { display:block !important; } }
+/* Beschriftung wieder sichtbar: Symbol im Kreis, Text darunter; Absagen als Pille mit Text */
+.tv-acts { align-items:flex-start; gap:8px !important; }
+.tv-acts .tv-tool { width:auto !important; min-width:58px !important; height:auto !important; padding:0 !important; border:none !important; background:transparent !important; border-radius:0 !important; flex-direction:column !important; align-items:center; gap:4px !important; }
+.tv-acts .tv-tool .tv-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); justify-content:center; }
+.tv-acts .tv-tool .tv-lbl { display:block !important; font-size:11px !important; line-height:1.1; letter-spacing:0 !important; color:#475569 !important; font-weight:600; }
+.tv-acts .tv-tool[data-tip]:hover::after { display:none !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) { width:auto !important; min-width:0 !important; height:36px !important; padding:0 14px !important; border-radius:999px !important; flex-direction:row !important; gap:6px !important; }
+.tv-foot .tv-fbtn:not(.tv-fdel) span { display:inline !important; font-size:13px !important; font-weight:600; }
+.tv-foot .tv-fbtn:not(.tv-fdel) svg { width:18px; height:18px; }
 .iv-bar { gap:8px; }
 .iv-b:not(.iv-back):not(.iv-del) { flex:none !important; width:40px !important; height:40px !important; padding:0 !important; border-radius:50% !important; background:#fff !important; border:1px solid var(--pf-navy) !important; color:var(--pf-navy) !important; box-shadow:none !important; }
 .iv-b:not(.iv-back):not(.iv-del) span { display:none !important; } .iv-b:not(.iv-back):not(.iv-del) svg { color:var(--pf-navy) !important; stroke:currentColor; }
@@ -2218,7 +2229,7 @@ function kaStart() {
         <button type="button" class="btn btn-sm" onclick="openModal('modal-patient')" title="Neuer Patient" aria-label="Neuer Patient"><svg class="np-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/></svg><span class="np-t">+ Patient</span></button>
       </div>
       <input type="text" id="p-filter" class="form-control" placeholder="Name, Telefon, Geburtsdatum, #ID..." autocomplete="off" oninput="renderPatients()" style="display:none;">
-      <div class="pt-leg" id="pt-leg" style="display:none"><span><i class="lg-allergy" style="background:#b91c1c"></i>Allergie</span><span><i style="background:#ef4444"></i>To-Do</span><span><i style="background:#3b82f6"></i>Rechnung offen</span><span><i style="background:#06b6d4"></i>Anamnese</span><span><i style="background:#f97316"></i>Erinnerung fällig</span><span><i style="background:#22c55e"></i>Termin gebucht</span><span><i style="background:#eab308"></i>Rechnung nicht versendet</span></div>
+      <div class="pt-leg" id="pt-leg" style="display:none"><span><i class="lg-allergy" style="background:#b91c1c"></i>Allergie</span><span><i style="background:#ef4444"></i>To-Do</span><span><i style="background:#3b82f6"></i>Rechnung fehlt</span><span><i style="background:#06b6d4"></i>Anamnese</span><span><i style="background:#f97316"></i>Erinnerung fällig</span><span><i style="background:#22c55e"></i>Termin gebucht</span><span><i style="background:#eab308"></i>Rechnung nicht versendet</span></div>
       <div id="pt-er-row" style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button type="button" class="btn btn-sm btn-secondary" id="pt-er-btn" onclick="ptToggleEr()" title="Spalte „Erstellt am“ ein- oder ausblenden" aria-label="Erstellt am ein- oder ausblenden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
       <div class="scroll">
         <table class="pt">
@@ -3425,7 +3436,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-b';
+var KA_V = '2026-12-12-c';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3760,7 +3771,7 @@ function evFlag(e) { var m = flagsMap(), p = eventPatient(e); return p && m.get(
 function flagPills(p, noTodo) {
   var f = flagsMap().get(p), out = [];
   if (f.todos.length && !noTodo) { var a = mk('span', 'fl fl-red', 'To-Do' + (f.todos.length > 1 ? ' ×' + f.todos.length : '')); a.title = f.todos.map(function (t) { return t.text; }).join('\n'); out.push(a); }
-  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung offen: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung offen'); out.push(b); }
+  if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung fehlt'); out.push(b); }
   if (f.anam) { var c = mk('span', 'fl fl-amb', 'Anamnese'); c.title = anamText(f.anam.info) + ' · Termin ' + fmtTermin(f.anam.e); out.push(c); }
   if (f.wieder) { var w = mk('span', 'fl fl-orange', 'Wiedervorstellung'); w.title = 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder); out.push(w); }
   return out;
@@ -3784,7 +3795,7 @@ function flagItems(p) {
   }
   var cutT = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   if (f.todos.length) out.push({ cls: 'fl-red', label: 'To-Dos', n: f.todos.length, subs: f.todos.map(function (t) { return { label: cutT(t.text, 70) + (t.due ? ' · fällig ' + fmtD(t.due) : ''), fn: function () { openTodo(t.id); } }; }) });
-  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung offen', n: f.unb.length, subs: f.unb.map(function (e) {
+  if (f.unb.length) out.push({ cls: 'fl-blue', label: 'Rechnung fehlt', n: f.unb.length, subs: f.unb.map(function (e) {
     var d = e.date.split('-');
     return { label: d[2] + '.' + d[1] + '.' + d[0].slice(2), sub: e.behandlung || '', fn: function () { openInvoice(p); document.getElementById('inv-termin').value = String(e.id); invTerminChanged(); }, alt: ['Keine Rechnung nötig', function () { e.keineRechnung = true; persist(); if (curP === p) { renderFlags(); } renderPatients(); }] };
   }) });
@@ -3968,7 +3979,7 @@ function renderPatients() {
     var nrow = mk('div', 'pn-row'), fl0 = flagsMap().get(p), dots = mk('span', 'pt-dots');
     var addDot = function (cls, t) { var d = mk('span', 'pt-dot ' + cls); d.title = t; d.setAttribute('aria-label', t); dots.appendChild(d); };
     if (fl0.todos.length) addDot('d-todo', 'Offene To-Dos: ' + fl0.todos.map(function (t) { return t.text; }).join(', '));
-    if (fl0.unb.length) addDot('d-inv', 'Rechnung offen: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
+    if (fl0.unb.length) addDot('d-inv', 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
     if (fl0.anam) addDot('d-anam', anamText(fl0.anam.info));
     if (fl0.rem) addDot('d-rem', 'Terminerinnerung fällig: ' + fmtTermin(fl0.rem));
     if (fl0.next) addDot('d-next', 'Nächster Termin gebucht: ' + fmtTermin(fl0.next));
@@ -4244,7 +4255,7 @@ function evBlock(e, lane, lanes) {
   var pos = lanes > 1 ? 'left:calc(' + (lane * 100 / lanes) + '% + 2px);right:auto;width:calc(' + (100 / lanes) + '% - 4px);' : '';
   var cats = evKats(e), seg = '', chips = '';
   if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + c.color + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + c.color + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
-  return '<div class="ev' + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + '<br>' + esc(e.behandlung) + chips + '</div>';
+  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips + '</div>';
 }
 
 /* Überlappende Termine nebeneinander statt übereinander */
@@ -8073,7 +8084,7 @@ function openDokEv(e) {
   var vplus = mk('button', 'dk-plus', '+ Text'); vplus.type = 'button'; vplus.onclick = function () { vt.style.display = ''; autoGrow(vt); vt.focus(); vplus.style.display = 'none'; };
   if (String(vs.text || '').trim()) vplus.style.display = 'none'; vh.appendChild(vplus);
   /* Leistungen und Produkte: eine Leiste zum Tippen oder Auswählen, darunter die gewählten Leistungen und die abgebuchten Produkte */
-  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || evLeistungen(e).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
+  var lw = mk('div'), lta = dkTa('dk-leist', d.leist || (evLeistungen(e).length ? evLeistungen(e) : (e.behandlung ? [e.behandlung] : [])).join('\n'), 2); lta.style.display = 'none'; lw.appendChild(lta);
   var lrow = mk('div', 'dk-lrow'), lwrap = mk('div', 'dk-lwrap'), lin = mk('input', 'form-control'); lin.type = 'text'; lin.placeholder = 'Leistung eintippen oder wählen'; lin.autocomplete = 'off'; lin.setAttribute('aria-label', 'Leistung');
   var dd = mk('div', 'dk-dd'), chips = mk('div', 'dk-chips');
   var lget = function () { return lta.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); };
