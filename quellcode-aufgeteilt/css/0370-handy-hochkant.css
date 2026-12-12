@@ -10,8 +10,7 @@
 .tb-grp-h::after { content:'⌄'; font-size:17px; color:#64748b; transform:rotate(-90deg); margin-left:8px; } .tb-grp[open] > .tb-grp-h::after { transform:none; }
 .tb-grp-n { margin-left:auto; font-size:12px; font-weight:600; color:#64748b; }
 .tb-grp[open] > .tb-grp-h { border-bottom:1px solid #dbe3f0; }
-#cu-tag { position:fixed; left:8px; bottom:8px; z-index:9000; background:#b91c1c; color:#fff; font:700 11px/1 sans-serif; letter-spacing:.04em; padding:6px 10px; border-radius:999px; pointer-events:none; opacity:.92; }
-@media (max-width:699px) and (orientation:portrait) { #cu-tag { bottom:calc(72px + env(safe-area-inset-bottom)); } }
+#cu-tag { position:fixed; right:3px; top:calc(3px + env(safe-area-inset-top)); width:7px; height:7px; z-index:9000; background:#dc2626; border-radius:50%; pointer-events:none; opacity:.85; }
 /* Anhangs-Zeilen in der Zeitleiste: Vorschaubild immer ganz rechts oben, links davon die Aktionen und das Menü */
 .tl-body .md-doc { align-items:flex-start; }
 .tl-body .md-doc > .md-ic { order:3; margin-left:auto; flex:none; width:30px; height:38px; align-self:flex-start; }

@@ -37,7 +37,7 @@ async function cuDelete(it) {
   else if (it.l) p.log = (p.log || []).filter(function (x) { return x !== it.l; });
   cuAfter();
 }
-if (KA_AUFRAEUMEN) { var cuTag = document.createElement('div'); cuTag.id = 'cu-tag'; cuTag.textContent = 'AUFRÄUM-VERSION · Löschen möglich'; document.body.appendChild(cuTag); }
+if (KA_AUFRAEUMEN) { var cuTag = document.createElement('div'); cuTag.id = 'cu-tag'; cuTag.setAttribute('role', 'img'); cuTag.setAttribute('aria-label', 'Aufräum-Version aktiv, Löschen möglich'); document.body.appendChild(cuTag); }
 async function deleteInvoice() {
   var inv = invCur(); if (!inv) return;
   if (KA_AUFRAEUMEN && !invIsDraft(inv)) { if (await cuAsk('Rechnung ' + inv.nr + ' für ' + inv.name + (inv.stornoRef || inv.stornoFor ? ' samt Storno-Partner' : '') + ' und ihre PDF-Datei')) cuPurgeInvoice(inv); return; }

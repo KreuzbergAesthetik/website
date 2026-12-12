@@ -362,13 +362,13 @@ function tlRow(it) {
   if (it.t === 'termin') {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
-    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
-    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; sh.body.appendChild(dsm);
-    /* Ein Termin öffnet beim Antippen immer die Termin-Übersicht (nicht die Dokumentation, nicht den Kalender); ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Dokumentation öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; }
+    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; sh.body.appendChild(dsm);
+    /* In der Akte öffnet das Antippen eines Termins (oder seiner Dokumentation) die Dokumentation; die Termin-Maske öffnet nur der Kalender. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
     sh.row.addEventListener('click', function (ev) {
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
       if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;
-      openTerminView(e.id);
+      openDok(e.id);
     });
     sh.body.appendChild(attachBlock(curP, 'e' + e.id));
     tlPlus(sh, [['Termin bearbeiten', function () { editTermin(e.id, true); }]]
