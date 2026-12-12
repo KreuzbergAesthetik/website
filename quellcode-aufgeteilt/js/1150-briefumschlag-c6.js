@@ -327,6 +327,7 @@ try { if (window.ResizeObserver) new ResizeObserver(function () { akteNameFit();
 function renderHead() {
   var p = curP, box = document.getElementById('a-head'), ttl = document.getElementById('a-title'); box.innerHTML = ''; ttl.innerHTML = '';
   if (stammEdit || tileEdit) aInfoApply(false);   /* beim Bearbeiten klappt die Info-Karte auf */
+  try { aInfoSum(); } catch (x) {}
   var pidn = mk('span', 'a-pid', '#' + patNr(p)); pidn.title = 'Nummer ändern'; pidn.style.cursor = 'pointer'; pidn.onclick = function () { changePatNr(p); };
   var sx = { Frau: ['♀', 'weiblich'], Herr: ['♂', 'männlich'], Divers: ['⚧', 'divers'] }[p.anrede];
   var topBar = document.querySelector('.a-top'); if (topBar) { topBar.classList.remove('sx-w', 'sx-m', 'sx-d'); var sxc = { Frau: 'sx-w', Herr: 'sx-m', Divers: 'sx-d' }[p.anrede]; if (sxc) topBar.classList.add(sxc); }
