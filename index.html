@@ -1807,12 +1807,12 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .seg { border-color:#cbd5e1 !important; }
 body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst über dem Zurück-Knopf der Akte */
 /* Ruhigere Umrisse: Knöpfe und Filter grau umrandet, Navy nur für die aktuelle Auswahl; Symbole in den Kreisen ohne Rahmen auf hellblauer Fläche */
-.btn-secondary, .hm-fchip:not(.on), .za-b:not(.on), .inv-flt, .tv-ib:not(.tv-tool), .btn-secondary.btn-sm, .seg button:not(.on), #inv-kind button:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; background:#fff !important; }
+.btn-secondary:not(.icon-btn), .hm-fchip:not(.on), .za-b:not(.on), .inv-flt, .tv-ib:not(.tv-tool), .btn-secondary.btn-sm:not(.icon-btn), .seg button:not(.on), #inv-kind button:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; background:#fff !important; }
 .hm-fchip.has:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-acts .tv-tool .tv-ic, body.akte-open .a-top .a-fab .a-ci { border:none !important; background:#eaf0f9 !important; color:var(--pf-navy) !important; }
 .tv-foot .tv-fbtn:not(.tv-fdel) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .pt-ib, .ak-act, .iv-b:not(.iv-back):not(.iv-del), .fab-search, .plus-btn { border-color:#cbd5e1 !important; }
-.card-header .btn-secondary { border-color:#cbd5e1 !important; color:#334155 !important; }
+.card-header .btn-secondary:not(.icon-btn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-hd .tv-ib, .tv-ib:not(.tv-tool):not(.tv-fbtn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 </style>
 <script src="dialoge.js"></script>
@@ -3487,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-j';
+var KA_V = '2026-12-12-k';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],

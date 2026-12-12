@@ -19,10 +19,10 @@
 .seg { border-color:#cbd5e1 !important; }
 body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst über dem Zurück-Knopf der Akte */
 /* Ruhigere Umrisse: Knöpfe und Filter grau umrandet, Navy nur für die aktuelle Auswahl; Symbole in den Kreisen ohne Rahmen auf hellblauer Fläche */
-.btn-secondary, .hm-fchip:not(.on), .za-b:not(.on), .inv-flt, .tv-ib:not(.tv-tool), .btn-secondary.btn-sm, .seg button:not(.on), #inv-kind button:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; background:#fff !important; }
+.btn-secondary:not(.icon-btn), .hm-fchip:not(.on), .za-b:not(.on), .inv-flt, .tv-ib:not(.tv-tool), .btn-secondary.btn-sm:not(.icon-btn), .seg button:not(.on), #inv-kind button:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; background:#fff !important; }
 .hm-fchip.has:not(.on) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-acts .tv-tool .tv-ic, body.akte-open .a-top .a-fab .a-ci { border:none !important; background:#eaf0f9 !important; color:var(--pf-navy) !important; }
 .tv-foot .tv-fbtn:not(.tv-fdel) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .pt-ib, .ak-act, .iv-b:not(.iv-back):not(.iv-del), .fab-search, .plus-btn { border-color:#cbd5e1 !important; }
-.card-header .btn-secondary { border-color:#cbd5e1 !important; color:#334155 !important; }
+.card-header .btn-secondary:not(.icon-btn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-hd .tv-ib, .tv-ib:not(.tv-tool):not(.tv-fbtn) { border-color:#cbd5e1 !important; color:#334155 !important; }
