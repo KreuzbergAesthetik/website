@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-// Zeitleiste in der Akte, Termin: Antippen öffnet IMMER die Terminübersicht (nie direkt die Dokumentation). Anhänge antippen öffnet nichts davon.
+// Zeitleiste in der Akte, Termin: Das Wort „Termin“ oben öffnet die Terminübersicht; ein Tipp in die Zeile (Zusammenfassung, freie Fläche) öffnet gleich die Dokumentation. Anhänge antippen öffnet nichts davon.
 // Der Knopf bei „Anhang“ ist ein Menü (⋯, kein Stift). In Anhangs-Zeilen steht die Vorschau ganz rechts oben, links davon das Menü. Erfundene Daten.
 const base = process.env.APP_URL || 'http://127.0.0.1:4173/index.html';
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
@@ -30,8 +30,8 @@ try {
     // Antippen: Beschriftung, Zusammenfassung, freie Fläche
     const klick = el => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); };
     klick(karte.querySelector('.tl-label')); await wait(250); out.labelOeffnetUebersicht = tv() && !dk(); schliessen(); await wait(100);
-    klick(karte.querySelector('.tl-first') || karte.querySelector('.tl-body > div:nth-child(2)')); await wait(250); out.zusammenfassungOeffnetUebersicht = tv() && !dk(); schliessen(); await wait(100);
-    klick(karte.querySelector('.tl-body')); await wait(250); out.flaecheOeffnetUebersicht = tv() && !dk(); schliessen(); await wait(100);
+    klick(karte.querySelector('.tl-first') || karte.querySelector('.tl-body > div:nth-child(2)')); await wait(250); out.zusammenfassungOeffnetDoku = dk() && !tv(); schliessen(); await wait(100);
+    klick(karte.querySelector('.tl-body')); await wait(250); out.flaecheOeffnetDoku = dk() && !tv(); schliessen(); await wait(100);
     // Anhang antippen öffnet die Übersicht nicht
     klick(karte.querySelector('.md-doc .md-nm')); await wait(200); out.anhangNichtUebersicht = !tv() && !dk(); schliessen();
     klick(ab); await wait(150); out.menueOeffnet = /Dokument hinzufügen|Alle einem anderen Eintrag zuordnen/.test((document.getElementById('tl-menu') || {}).textContent || ''); document.getElementById('tl-menu').style.display = 'none';

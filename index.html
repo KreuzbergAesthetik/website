@@ -3487,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-13-c';
+var KA_V = '2026-12-13-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -4767,7 +4767,7 @@ function renderHome() {
   fin.appendChild(tb);
   /* offene Punkte */
   var nd = events.filter(function (e) { var end = toMin(e.time) + (e.dur || 60); return !e.alt && !dokFilled(e) && (e.date < today || (e.date === today && end <= nowMin)); }).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
-  var ndRows = nd.slice(0, 5).map(function (e) { return hmRow(null, nmEl(eventPatientDisplay(e)), fmtTermin(e) + (e.behandlung ? ' · ' + e.behandlung : ''), function () { openTerminView(e.id); }); });
+  var ndRows = nd.slice(0, 5).map(function (e) { return hmRow(null, nmEl(eventPatientDisplay(e)), fmtTermin(e) + (e.behandlung ? ' · ' + e.behandlung : ''), function () { openDokuFromTermin(e.id); }); });
   if (nd.length > 5) ndRows.push(mk('div', 'hm-empty', 'und ' + (nd.length - 5) + ' weitere'));
   hmFill('hm-nodoku', ndRows, 'Alles dokumentiert.');
   var op = invoices.filter(function (i) { return !invState(i).full; }).sort(function (a, b) { return a.date.localeCompare(b.date); }), sum = 0;
@@ -7705,12 +7705,12 @@ function tlRow(it) {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
     var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
-    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; sh.body.appendChild(dsm);
-    /* Antippen eines Termins öffnet IMMER die Terminübersicht (nie direkt die Dokumentation); die Dokumentation öffnet man in der Terminübersicht (Knopf „Dokumentation“ oder Kachel). Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; sh.body.appendChild(dsm);
+    /* Festgelegt vom Praxisinhaber: In der Akte öffnet nur das Wort „Termin“ (Beschriftung) oben die Terminübersicht; ein Tipp in die Zeile (Zusammenfassung, freie Fläche) öffnet gleich die Dokumentation. Im Kalender öffnet der Termin die Terminübersicht. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
     sh.row.addEventListener('click', function (ev) {
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
       if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;
-      openTerminView(e.id);
+      openDok(e.id);
     });
     sh.body.appendChild(attachBlock(curP, 'e' + e.id));
     tlPlus(sh, [['Termin bearbeiten', function () { editTermin(e.id, true); }]]

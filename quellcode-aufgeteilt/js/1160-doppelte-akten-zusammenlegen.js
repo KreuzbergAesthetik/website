@@ -363,12 +363,12 @@ function tlRow(it) {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
     var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
-    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; sh.body.appendChild(dsm);
-    /* Antippen eines Termins öffnet IMMER die Terminübersicht (nie direkt die Dokumentation); die Dokumentation öffnet man in der Terminübersicht (Knopf „Dokumentation“ oder Kachel). Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; sh.body.appendChild(dsm);
+    /* Festgelegt vom Praxisinhaber: In der Akte öffnet nur das Wort „Termin“ (Beschriftung) oben die Terminübersicht; ein Tipp in die Zeile (Zusammenfassung, freie Fläche) öffnet gleich die Dokumentation. Im Kalender öffnet der Termin die Terminübersicht. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
     sh.row.addEventListener('click', function (ev) {
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
       if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;
-      openTerminView(e.id);
+      openDok(e.id);
     });
     sh.body.appendChild(attachBlock(curP, 'e' + e.id));
     tlPlus(sh, [['Termin bearbeiten', function () { editTermin(e.id, true); }]]
