@@ -85,8 +85,9 @@ function renderHome() {
       if (e.status === 'Bestätigt' && !ended) ex.appendChild(mk('span', 'hm-st hm-st-b', 'Bestätigt'));
     }
     var endStr = pad(Math.floor(end / 60)) + ':' + pad(end % 60);
-    var tl = HM_F === 'heute' ? e.time + ' bis ' + endStr : fmtD(e.date) + ' ' + e.time;
+    var tl = HM_F === 'heute' ? e.time : fmtD(e.date) + ' ' + e.time;
     var row = hmRow(tl, nmAkte(e, nmEl(eventPatientDisplay(e))), e.behandlung || '', function () { showInCal(e); }, null, (isNext ? 'next' : '') + (abg || (ended && dok && !unb) ? ' hm-done' : ''));
+    if (HM_F === 'heute') { var tmEl = row.querySelector('.hm-time'); if (tmEl) tmEl.appendChild(mk('small', 'hm-dur', 'bis ' + endStr)); }
     var acts = mk('div', 'hm-acts');
     if (p) { var ba = mk('button', 'btn btn-secondary btn-sm', 'Akte'); ba.type = 'button'; ba.onclick = function (ev) { ev.stopPropagation(); viewAkte(p); }; acts.appendChild(ba); }
     if (!abg && ended && !dok) { var bd = mk('button', 'btn btn-save btn-sm', 'Dokumentieren'); bd.type = 'button'; bd.onclick = function (ev) { ev.stopPropagation(); openDokuFromTermin(e.id); }; acts.appendChild(bd); }
