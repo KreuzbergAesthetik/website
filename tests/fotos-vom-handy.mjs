@@ -21,6 +21,17 @@ try {
     patients.push(mk('f1', 'Frieda', 'Foto'), mk('f2', 'Andere', 'Akte')); FLC = null; persist();
     viewAkte(patients[0]); await new Promise(r => setTimeout(r, 400));
   });
+  // Menü „Hinzufügen“ in Anlagen: „Fotos vom Handy“ öffnet die Fotoauswahl (Quick Share-Empfang), der QR-Weg steht darunter
+  const menue = await tablet.evaluate(async () => {
+    window.medFilter = 'bild'; const b = document.createElement('button'); document.body.appendChild(b);
+    medAddMenu({ stopPropagation() {}, currentTarget: b }); await new Promise(r => setTimeout(r, 100));
+    const m = document.getElementById('tl-menu'), t = m ? m.textContent : '', it = [...(m ? m.querySelectorAll('button') : [])].find(x => x.firstChild && x.firstChild.textContent === 'Fotos vom Handy');
+    let geklickt = 0; const inp = document.getElementById('a-img-in'); inp.click = () => { geklickt++; };
+    if (it) it.click(); await new Promise(r => setTimeout(r, 100));
+    m && (m.style.display = 'none'); b.remove();
+    return { t, geklickt, multiple: inp.multiple };
+  });
+  assert.match(menue.t, /Fotos vom Handy per QR-Code/); assert.match(menue.t, /Quick Share/); assert.equal(menue.geklickt, 1, 'Fotos vom Handy öffnet die Fotoauswahl'); assert.ok(menue.multiple);
   await tablet.evaluate(() => kvOpen('foto'));
   await tablet.waitForFunction(() => window.KV && KV.last && KV.last.code, null, { timeout: 15000 });
   assert.match(await tablet.textContent('#kv-title'), /Fotos vom Handy · FOTO, Frieda/);

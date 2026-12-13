@@ -532,7 +532,7 @@ body { overflow-x:clip; }
 .a-top #a-edit.a-pen { width:24px; height:24px; background:none; border:none; color:#b4bfcc; } .a-top #a-edit.a-pen svg { width:13px; height:13px; } .a-top #a-edit.a-pen:hover { background:#f1f5f9; color:#64748b; }
 /* Terminansicht: heller Kopf in Kategoriefarbe, Kacheln */
 .tv-box { border-radius:18px !important; box-shadow:0 18px 50px rgba(15,23,42,.35); }
-.tv-hd { display:flex; align-items:flex-start; gap:10px; padding:16px 14px 14px 16px; border-left:6px solid var(--tvc,#94a3b8); background:color-mix(in srgb, var(--tvc,#94a3b8) 13%, #fff); }
+.tv-hd { display:flex; align-items:flex-start; gap:10px; padding:16px 14px 14px 19px; border-left:3px solid var(--tvc,#94a3b8); background:color-mix(in srgb, var(--tvc,#94a3b8) 9%, #fff); }
 .tv-hm { flex:1; min-width:0; }
 .tv-wann { font-size:13.5px; color:#475569; } .tv-wann b { color:#0f172a; } .tv-wann span { color:#64748b; }
 .tv-name { display:block; font-size:22px; font-weight:800; color:#0f172a; margin-top:3px; text-decoration:none; overflow-wrap:anywhere; } .tv-name:hover { color:#1e3a8a; }
@@ -3487,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-12-l';
+var KA_V = '2026-12-13-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -9118,7 +9118,8 @@ function medAddMenu(ev) {
     items.push(['Foto', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Aufnehmen oder aus der Galerie wählen']);
     items.push(['Video', function () { document.getElementById('a-vid-in').click(); }, 'Nur auf diesem Gerät gespeichert']);
   }
-  items.push(['Fotos vom Handy', function () { kvOpen('foto'); }, 'Am Handy aufnehmen, kommen direkt und verschlüsselt in diese Akte']);
+  items.push(['Fotos vom Handy', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Am Handy: Fotos wählen, Teilen, Quick Share, Tablet. Hier die empfangenen Fotos wählen (Ordner Download oder Bilder)']);
+  items.push(['Fotos vom Handy per QR-Code', function () { kvOpen('foto'); }, 'Alternative: Verbindung mit zwei QR-Codes, Fotos kommen direkt in diese Akte']);
   items.push(['Datei hochladen', function () { zuNext = null; document.getElementById('a-doc-in').click(); }, 'PDF, Brief oder Foto vom Gerät; ausgefüllte Formulare werden erkannt']);
   var tp = templates.filter(function (t) { return !t.neu; });
   if (tp.length) items.push(['Vorlage in die Akte legen …', sub(tp.map(function (t) { return [t.name, function () { addTplsTo(p, [t], null, renderUnterlagen); }, tplDoc(p, t) ? 'schon in der Akte, wird noch einmal mit Datum im Namen angelegt' : '']; })), 'z. B. Honorarvereinbarung zum Ausfüllen und Unterschreiben; auch mehrfach möglich']);
