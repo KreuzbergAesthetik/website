@@ -233,3 +233,8 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - **Aufräum-Version** bleibt aktiv bis zum Launch (`KA_AUFRAEUMEN = true`, nur kleiner roter Punkt oben rechts).
 - **Design**: Umrisse grau statt navy (Block am Ende des `<style>`), Navy nur für Auswahl; Abbrechen grau; Rechnungsliste blendet leere Sonderfilter aus.
 - Neue Tests: `startseite-arbeitsliste`, `verbesserungen-1212e`, `mahnung-rueckruf-warteliste`, `rechnung-gesamtpreis`, `import-ohne-zip`.
+
+## Fotos vom Handy ohne Scan (13.12.2026, Version 2026-12-13-b)
+- Menü „Hinzufügen“ in Anlagen (`medAddMenu`): **„Fotos vom Handy“** öffnet die Fotoauswahl (`#a-img-in`, mehrere Fotos). Gedacht für Android: am Handy Teilen → Quick Share → Tablet, am Tablet die empfangenen Fotos (Ordner Download/Bilder) wählen. Kein Server, kein Scan; Android übernimmt die Übertragung, die App nur den Import. Auf echten Geräten noch nicht geprüft.
+- Der bisherige Weg mit zwei QR-Codes heißt jetzt „Fotos vom Handy per QR-Code“ (`kvOpen('foto')`, `verbindung.js`) und bleibt als Reserve.
+- Termin-Ansicht: Farbband links 3 statt 6 Pixel (`.tv-hd`), Tönung 9 %.

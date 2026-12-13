@@ -229,7 +229,8 @@ function medAddMenu(ev) {
     items.push(['Foto', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Aufnehmen oder aus der Galerie wählen']);
     items.push(['Video', function () { document.getElementById('a-vid-in').click(); }, 'Nur auf diesem Gerät gespeichert']);
   }
-  items.push(['Fotos vom Handy', function () { kvOpen('foto'); }, 'Am Handy aufnehmen, kommen direkt und verschlüsselt in diese Akte']);
+  items.push(['Fotos vom Handy', function () { zuNext = null; document.getElementById('a-img-in').click(); }, 'Am Handy: Fotos wählen, Teilen, Quick Share, Tablet. Hier die empfangenen Fotos wählen (Ordner Download oder Bilder)']);
+  items.push(['Fotos vom Handy per QR-Code', function () { kvOpen('foto'); }, 'Alternative: Verbindung mit zwei QR-Codes, Fotos kommen direkt in diese Akte']);
   items.push(['Datei hochladen', function () { zuNext = null; document.getElementById('a-doc-in').click(); }, 'PDF, Brief oder Foto vom Gerät; ausgefüllte Formulare werden erkannt']);
   var tp = templates.filter(function (t) { return !t.neu; });
   if (tp.length) items.push(['Vorlage in die Akte legen …', sub(tp.map(function (t) { return [t.name, function () { addTplsTo(p, [t], null, renderUnterlagen); }, tplDoc(p, t) ? 'schon in der Akte, wird noch einmal mit Datum im Namen angelegt' : '']; })), 'z. B. Honorarvereinbarung zum Ausfüllen und Unterschreiben; auch mehrfach möglich']);
