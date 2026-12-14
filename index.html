@@ -3487,7 +3487,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-13-b';
+var KA_V = '2026-12-13-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -7704,9 +7704,9 @@ function tlRow(it) {
   if (it.t === 'termin') {
     var e = it.e;
     sh = tlShell(it.k, 'Termin');
-    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Dokumentation öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; }
+    var tlb = sh.body.querySelector('.tl-label'); if (tlb) { tlb.style.cursor = 'pointer'; tlb.title = 'Termin öffnen'; tlb.onclick = function (ev) { ev.stopPropagation(); openTerminView(e.id); }; }
     var dsm = dokSummary(e); dsm.onclick = function (ev) { ev.stopPropagation(); openDok(e.id); }; sh.body.appendChild(dsm);
-    /* In der Akte öffnet das Antippen eines Termins (oder seiner Dokumentation) die Dokumentation; die Termin-Maske öffnet nur der Kalender. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
+    /* Festgelegt vom Praxisinhaber: In der Akte öffnet nur das Wort „Termin“ (Beschriftung) oben die Terminübersicht; ein Tipp in die Zeile (Zusammenfassung, freie Fläche) öffnet gleich die Dokumentation. Im Kalender öffnet der Termin die Terminübersicht. Ausgenommen Knöpfe, Anhänge und Links. Am Touch-Gerät zeigt das Antippen von Uhrzeit und Symbol links die Schnellaktionen. */
     sh.row.addEventListener('click', function (ev) {
       if (ev.target.closest('button, a, input, textarea, select, .tl-quick, .tl-att, .md-doc, .tl-docp, .docbox, img, .mi-cmp')) return;
       if (ev.target.closest('.tl-date') && !window.matchMedia('(any-hover:hover)').matches) return;

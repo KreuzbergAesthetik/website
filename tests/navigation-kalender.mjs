@@ -56,7 +56,7 @@ try {
     closeModal('modal-tview');
     viewAkte(p); await wait(400);
     const tl = [...document.querySelectorAll('#a-verlauf .tl-item.tl-termin .tl-label')][0];
-    out.zeitleisteTermin = !!tl; if (tl) { tl.click(); await wait(400); out.zeitleisteTerminKalender = !document.getElementById('modal-tview').classList.contains('active') && document.getElementById('modal-dok').classList.contains('active'); }
+    out.zeitleisteTermin = !!tl; if (tl) { tl.click(); await wait(400); /* Das Wort „Termin“ in der Akte öffnet die Terminübersicht (nicht die Dokumentation); die Zeile öffnet die Dokumentation (tests/termin-antippen.mjs) */ out.zeitleisteTerminKalender = document.getElementById('modal-tview').classList.contains('active') && !document.getElementById('modal-dok').classList.contains('active'); }
     closeModal('modal-dok');
     // Zahlung führt zur Zahlungsmaske, Name zur Akte
     openInvoiceKind(p, 'rechnung'); invRows = [{ type: 'pos', text: 'Erfundene Leistung', qty: '1', price: '100', rate: '19', datum: '', note: '', rab: '' }]; renderInvRows(); await saveInvoice(); closeModal('modal-invview');
