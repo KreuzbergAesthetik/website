@@ -38,10 +38,13 @@ try {
     out.aktePille = /Anamnese ausgefüllt am [^|]*Unterschrift fehlt/.test(document.getElementById('a-flagcard').textContent);
     setAkTab('anl'); await wait(400);
     out.anlagenZeile = /Unterschrift vor Ort fehlt/.test(document.getElementById('modal-akte').textContent);
+    // Andere Formulare kommen vom Patienten unterschrieben zurück: nicht als offen gekennzeichnet
+    p.dokumente.push({ id: 'z1', ts: Date.now() - 1000, name: 'Einwilligung_Probe.pdf', kat: 'Einwilligung und Datenschutz', form: 'aufklaerung' }, { id: 'z2', ts: Date.now() - 2000, name: 'Aufklaerung_Probe.pdf', kat: 'Aufklärung' });
+    out.andereNichtOffen = docTodo(p.dokumente[1]) === '' && docTodo(p.dokumente[2]) === '' && docTodo(p.dokumente[0]) === 'Unterschrift fehlt';
     // Zeitleiste: das Dokument ist an seiner Stelle als „Unterschrift fehlt“ gekennzeichnet
     renderVerlauf(); await wait(200);
     const dz = document.querySelector('#a-verlauf .tl-item.tl-dokument.tl-todo');
-    out.zeitleisteMarke = !!dz && /Unterschrift fehlt/.test(dz.textContent);
+    out.zeitleisteMarke = !!dz && /Unterschrift fehlt/.test(dz.textContent) && document.querySelectorAll('#a-verlauf .tl-item.tl-dokument.tl-todo').length === 1;
     // Bestätigen: alles verschwindet
     anamConfirm(p); FLC = null; renderPatients(); renderHome(); await wait(200);
     renderVerlauf(); await wait(200);
