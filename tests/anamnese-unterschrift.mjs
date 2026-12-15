@@ -38,9 +38,15 @@ try {
     out.aktePille = /Anamnese ausgefüllt am [^|]*Unterschrift fehlt/.test(document.getElementById('a-flagcard').textContent);
     setAkTab('anl'); await wait(400);
     out.anlagenZeile = /Unterschrift vor Ort fehlt/.test(document.getElementById('modal-akte').textContent);
+    // Zeitleiste: das Dokument ist an seiner Stelle als „Unterschrift fehlt“ gekennzeichnet
+    renderVerlauf(); await wait(200);
+    const dz = document.querySelector('#a-verlauf .tl-item.tl-dokument.tl-todo');
+    out.zeitleisteMarke = !!dz && /Unterschrift fehlt/.test(dz.textContent);
     // Bestätigen: alles verschwindet
     anamConfirm(p); FLC = null; renderPatients(); renderHome(); await wait(200);
+    renderVerlauf(); await wait(200);
     out.danachNichtOffen = !anamOffen(p);
+    out.zeitleisteMarkeWeg = !document.querySelector('#a-verlauf .tl-item.tl-dokument.tl-todo') && /vor Ort bestätigt/.test(document.getElementById('a-verlauf').textContent);
     out.startseiteWeg = ![...document.getElementById('hm-important').querySelectorAll('.hm-row')].some(x => /Anamnese ausgefüllt .*Unterschrift fehlt/.test(x.textContent));
     out.listenTagWeg = ![...document.querySelectorAll('#tab-patienten .pt-hints .pt-dot')].some(x => /Anamnese unterschreiben/.test(x.textContent));
     // Eine neue Rücksendung macht sie wieder offen

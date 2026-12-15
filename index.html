@@ -1814,6 +1814,10 @@ body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst �
 .pt-ib, .ak-act, .iv-b:not(.iv-back):not(.iv-del), .fab-search, .plus-btn { border-color:#cbd5e1 !important; }
 .card-header .btn-secondary:not(.icon-btn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-hd .tv-ib, .tv-ib:not(.tv-tool):not(.tv-fbtn) { border-color:#cbd5e1 !important; color:#334155 !important; }
+.tl-item.tl-todo .tl-body, .tl-day .tl-item.tl-todo .tl-body { border-left-color:#f59e0b !important; }
+.tl-item.tl-todo .tl-label { color:#b45309 !important; }
+.tl-docs.todo { display:inline-block; background:#fef3c7; color:#92400e; font-weight:700; border-radius:999px; padding:1px 9px; font-size:12px; }
+.tl-day.tl-all .tl-item.tl-todo { --tlc:#f59e0b; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3487,7 +3491,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-15-a';
+var KA_V = '2026-12-15-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3794,7 +3798,8 @@ function anamOffen(p) {
 }
 function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.state === 'faellig' ? 'Anamnese älter als 1 Jahr' : 'Anamnese läuft in ' + ai.left + ' Tagen ab'; }
 function anamConfirm(p) {
-  bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
+  bestAdd(p, 'anamnese', 'vorOrt'); (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese' && !d.sig && !d.vorOrt) d.vorOrt = Date.now(); });   /* Anamnese-PDFs gelten damit als bestätigt */
+  p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
 }
 /* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
@@ -7712,9 +7717,9 @@ function linkDokuToTermin(d, eid) {
 }
 var tlEditLog = null;
 /* Dokument in der Zeitleiste: kleines Vorschaublatt, Antippen öffnet das vorhandene Dokument */
-function tlDocPreview(dd, sub) {
+function tlDocPreview(dd, sub, cls) {
   var w = mk('div', 'tl-docp'), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '', ic = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase());
-  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs', sub));
+  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs' + (cls ? ' ' + cls : ''), sub));
   w.appendChild(ic); w.appendChild(tx);
   w.onclick = function (ev) { ev.stopPropagation(); if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
   return w;
@@ -7764,7 +7769,9 @@ function tlRow(it) {
       [['Ansehen', 'search', function () { viewInvoice(iv.id); }], ['Senden (E-Mail, Teilen)', 'mail', function () { viewInvoice(iv.id); sendInvoice(); }], ['Zahlung erfassen', 'euro', function () { viewInvoice(iv.id); openPay(); }]]);
   } else if (it.t === 'dokument') {
     sh = tlShell(it.k, 'Dokument');
-    sh.body.appendChild(tlDocPreview(it.dd, it.dd.sig ? 'unterschrieben' : katOf(it.dd)));
+    var dtodo = docTodo(it.dd);
+    sh.body.appendChild(tlDocPreview(it.dd, dtodo || (it.dd.sig ? 'unterschrieben' : it.dd.vorOrt ? 'vor Ort bestätigt' : katOf(it.dd)), dtodo ? 'todo' : ''));
+    if (dtodo) sh.row.classList.add('tl-todo');
     tlPlus(sh, [['Zuordnen', function () { openZu(curP, [it.dd]); }], ['Senden (E-Mail, Teilen)', function () { sendDokument(curP, it.dd); }]],
       [['Öffnen', 'search', function () { docPreview(it.dd); }], ['Bearbeiten', 'pen', function () { pdfEdit(curP, it.dd); }], ['Senden (E-Mail, Teilen)', 'mail', function () { sendDokument(curP, it.dd); }]]);
   } else if (it.t === 'audit') {
@@ -9299,6 +9306,8 @@ function tplState(p, t) {
 function sigCfg2(rec) { var t = tplFor(rec), c = sigCfg(rec); return t && t.sig2 && t.sig2.on && !t.sig2.free ? { page: c.page, w: c.w, x: t.sig2.x, y: t.sig2.y } : null; }
 function needSig2(rec) { var t = tplFor(rec); return !!(rec.sig && !rec.sig2 && t && t.sig && t.sig.on && t.sig2 && t.sig2.on); }
 function sigCfg(rec) { var t = tplFor(rec); return t && t.sig && t.sig.on ? t.sig : DEF_SIG; }
+/* Was bei einer Datei noch zu tun ist (Unterschrift fehlt); leer = nichts. Gilt für Zeitleiste und Anlagen. */
+function docTodo(dd) { return dd.sig ? (needSig2(dd) ? 'Arzt-Unterschrift fehlt' : '') : dd.vorOrt ? '' : signable(dd) ? 'Unterschrift fehlt' : ''; }
 function signable(dd) { return /\.pdf$/i.test(dd.name) && !dd.sig && [KATS[0], KATS[1], KATS[2]].indexOf(katOf(dd)) >= 0; }
 function pdfText(t) { return String(t).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '?'); }
 function stampPdf(srcBlob, cfg, sigBlob, text) {
@@ -9695,7 +9704,7 @@ function docPreview(dd) {
 }
 var medNoRestore = false;
 function medDocRow(p, dd, tab) {
-  var r = mk('div', 'md-doc' + (dd.sig && !needSig2(dd) ? ' md-ok' : dd.sig || signable(dd) ? ' md-wait' : '')), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '';
+  var r = mk('div', 'md-doc' + (dd.sig && !needSig2(dd) || (!dd.sig && dd.vorOrt) ? ' md-ok' : dd.sig || signable(dd) ? ' md-wait' : '')), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '';
   var ic0 = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase()); r.appendChild(ic0); docThumb(dd, ic0); ic0.onclick = function () { if (ic0.classList.contains('th')) docPreview(dd); };
   var a = mk('a', 'md-nm', dd.name); a.href = '#'; a.title = dd.name + ' · ' + fmtD(iso(new Date(tsOf(dd))));
   fileURL(dd).then(function (u) { if (u) { a.href = u; if (/\.pdf$/i.test(dd.name)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = dd.name; } });
@@ -9704,7 +9713,7 @@ function medDocRow(p, dd, tab) {
   var dl = mk('span', 'md-date', fmtD(iso(new Date(tsOf(dd))))); l2.appendChild(dl);
   if (dd.hiddenFromView && !medNoRestore) l2.appendChild(restoreVisibilityButton(function () { fileHide(p, dd); }));
   /* Unterschrift: schwarzes Symbol = noch zu unterschreiben, grünes = vorhanden (Datum beim Darüberfahren) */
-  var stx = dd.sig && !needSig2(dd) ? ['unterschrieben', 'ok'] : dd.sig ? ['Arzt-Unterschrift fehlt', 'wait'] : signable(dd) ? ['Unterschrift fehlt', 'wait'] : null;
+  var stx = dd.sig && !needSig2(dd) ? ['unterschrieben', 'ok'] : dd.sig ? ['Arzt-Unterschrift fehlt', 'wait'] : dd.vorOrt ? ['vor Ort bestätigt', 'ok'] : signable(dd) ? ['Unterschrift fehlt', 'wait'] : null;
   if (dd.sig) { var sg = mk('span', 'md-sig on'); sg.title = 'Unterschrieben am ' + fmtD(iso(new Date(dd.sig.ts))) + (dd.sig2 ? ', Arzt am ' + fmtD(iso(new Date(dd.sig2.ts))) : ''); sg.setAttribute('aria-label', sg.title); sg.innerHTML = ICON_SIGN; l2.appendChild(sg); if (needSig2(dd)) { var sb2 = mk('button', 'md-sig'); sb2.type = 'button'; sb2.title = 'Als Arzt unterschreiben'; sb2.setAttribute('aria-label', sb2.title); sb2.innerHTML = ICON_SIGN; sb2.onclick = function () { openSign(p, dd, true); }; l2.appendChild(sb2); } }
   if ((/\.pdf$/i.test(dd.name || '') || dd.tid) && !isVideoDoc(dd)) { var eb = mk('button', 'md-edit'); eb.type = 'button'; eb.title = 'Bearbeiten (Stift, Text, Markieren, Unterschrift)'; eb.setAttribute('aria-label', eb.title); eb.innerHTML = tvSvg('pen'); eb.onclick = function (ev) { ev.stopPropagation(); pdfEdit(p, dd); }; l2.appendChild(eb); }
   if (stx) l2.appendChild(mk('span', 'md-stx ' + stx[1], stx[0]));
