@@ -89,6 +89,7 @@ window.addEventListener('scroll', function () { var m = document.getElementById(
 function ptTagLabel(el) {
   var c = el.className, t = el.getAttribute('title') || '';
   if (/d-todo/.test(c)) return 'To-Do'; if (/d-inv/.test(c)) return 'Rechnung fehlt';
+  if (/d-sign/.test(c)) return 'Anamnese unterschreiben';
   if (/d-anam/.test(c)) return /fehlt/.test(t) ? 'Anamnese fehlt' : /älter/.test(t) ? 'Anamnese fällig' : 'Anamnese läuft ab';
   if (/d-rem/.test(c)) return 'Erinnerung fällig'; if (/d-next/.test(c)) return 'Termin gebucht'; if (/d-send/.test(c)) return 'Nicht gesendet';
   return '';

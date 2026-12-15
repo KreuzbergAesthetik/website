@@ -167,7 +167,13 @@ function renderUnterlagen() {
     if (hid(f[0])) { nHid++; return; }
     var st = formSt(p, f[0]), got = st.got || 0, sent = st.sent || 0, anm = formSt(p, 'anmeldung');
     if (f[0] === 'anamnese') {
-      var ai = anamInfo(p);
+      var ai = anamInfo(p), ao = anamOffen(p);
+      if (ao) {
+        var bo = mk('span'); bo.style.cssText = 'display:inline-flex; gap:6px; align-items:center; flex:none;';
+        if (ao.dd) bo.appendChild(bt('Ansehen', false, function () { docPreview(ao.dd); }));
+        bo.appendChild(bt('Unterschrieben', true, function () { anamConfirm(p); }));
+        row('wait', '✎', f[1], 'ausgefüllt am ' + dm(ao.ts) + ' · Unterschrift vor Ort fehlt', bo, f[0]); return;
+      }
       if (ai.ts) {
         var sub2 = ai.state === 'ok' ? 'bestätigt ' + dm(ai.ts) + ' · gültig bis ' + dm(ai.due) : ai.state === 'bald' ? 'gültig bis ' + dm(ai.due) + ' · bald erneuern' : 'vom ' + dm(ai.ts) + ' · älter als 1 Jahr';
         if (sent && sent > ai.ts) sub2 += ' · Erneuerung gesendet ' + dm(sent);

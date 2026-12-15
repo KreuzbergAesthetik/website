@@ -257,6 +257,7 @@ async function formularImport(entries) {
       String(z.medikamente || '').split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (m) { if (p.medikation.indexOf(m) < 0) p.medikation.push(m); });
       (z.diagnosen || []).forEach(addDiag);
       var hw = (z.hinweise || []); if (hw.length) p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese, Hinweise:\n' + hw.join('\n') });
+      bestAdd(p, 'anamnese', 'offen');   /* ausgefüllt zurückgekommen, Unterschrift folgt in der Praxis (siehe anamOffen) */
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnesebogen übernommen (Unterschrift vor Ort noch nötig)' + (created ? ' (Patient angelegt)' : '') });
     }
     if (Array.isArray(d.extra) && d.extra.length) p.log.push({ ts: Date.now(), type: 'notiz', text: 'Zusatzangaben (' + ({ anmeldung: 'Anmeldung', anamnese: 'Anamnese', erinnerung: 'Terminerinnerung' }[d.typ] || d.typ) + '):\n' + d.extra.map(function (x) { return x.label + ': ' + (x.wert || '-'); }).join('\n') });
