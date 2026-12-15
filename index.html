@@ -3491,7 +3491,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-15-c';
+var KA_V = '2026-12-15-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -11585,16 +11585,19 @@ async function doExport() {
   if (!(window.crypto && crypto.subtle)) { alert('Verschlüsseln ist in dieser Ansicht nicht verfügbar.'); return; }
   closeModal('modal-bk'); progOpen('Sicherung wird erstellt');
   try {
-    var files = await fAll(), salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkKey(pw, salt, BK_ITER), sid = newId(), parts = [new ZipPart()], meta = [], now = new Date();
-    for (var i = 0; i < files.length; i++) {
-      var f = files[i], name = 'dateien/' + f.id + '.enc';
-      progSet(files.length ? (i / files.length) * 88 : 88, 'Datei ' + (i + 1) + ' von ' + files.length + ' wird verschlüsselt');
+    var fkeys = await fKeys(), salt = crypto.getRandomValues(new Uint8Array(16)), key = await bkKey(pw, salt, BK_ITER), sid = newId(), parts = [new ZipPart()], meta = [], now = new Date();
+    /* Dateien einzeln lesen und entschlüsseln (nicht alle auf einmal): spart Arbeitsspeicher, sonst stürzt die App am Tablet bei vielen Dateien ab */
+    for (var i = 0; i < fkeys.length; i++) {
+      var f = await fGet(fkeys[i]); if (!f) throw new Error('Eine Datei ließ sich nicht lesen (' + fkeys[i] + ')');
+      var name = 'dateien/' + f.id + '.enc';
+      progSet(fkeys.length ? (i / fkeys.length) * 88 : 88, 'Datei ' + (i + 1) + ' von ' + fkeys.length + ' wird verschlüsselt');
       var raw = new Uint8Array(await f.blob.arrayBuffer()), hash = await sha256Hex(raw), e = await encEntry(key, raw), eb = new Blob([e]), crc = (crcBytes(e, 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0;
       var part = parts[parts.length - 1];
       if (part.ents.length && part.off + eb.size > BK_PART) { part = new ZipPart(); parts.push(part); }
       part.add(name, eb, crc);
       meta.push({ id: f.id, name: f.name, type: f.type || '', size: raw.byteLength, teil: parts.length, sha256: hash });
-      if (i % 20 === 19) await new Promise(function (r) { setTimeout(r, 0); });
+      raw = null; f = null;
+      if (i % 5 === 4) await new Promise(function (r) { setTimeout(r, 0); });
     }
     progSet(90, 'Daten und Prüfsummen werden geschrieben...');
     var data = { format: 'ka-sicherung', version: 4, id: sid, exportiert: now.toISOString(), events: events, patients: patients, templates: templates, invoices: invoices, settings: settings, lager: lager, ausgaben: ausgaben, entw: entw, todos: todos, dateien: meta };

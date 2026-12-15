@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `4da1386b3f6a1acf…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `228081054cb76029…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (35 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (37 Teile)
@@ -150,12 +150,12 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1270-produktlager.js` | Produktlager | 10525 | 549 |
 | `js/1280-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 11074 | 254 |
 | `js/1290-sicherung.js` | Sicherung  | 11328 | 219 |
-| `js/1300-sicherung-als-zip.js` | Sicherung als ZIP | 11547 | 319 |
-| `js/1310-geraete-abgleich.js` | Geräte-Abgleich | 11866 | 40 |
-| `js/1320-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11906 | 344 |
-| `js/1330-eingangskorb.js` | Eingangskorb | 12250 | 164 |
-| `html/1340-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12414 | 1 |
-| `js/1350-app-start.js` | app-start | 12415 | 0 |
-| `html/1360-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12415 | 9 |
-| `js/1370-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12424 | 12 |
-| `html/1380-dokument-ende.html` | dokument-ende | 12436 | 2 |
+| `js/1300-sicherung-als-zip.js` | Sicherung als ZIP | 11547 | 322 |
+| `js/1310-geraete-abgleich.js` | Geräte-Abgleich | 11869 | 40 |
+| `js/1320-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 11909 | 344 |
+| `js/1330-eingangskorb.js` | Eingangskorb | 12253 | 164 |
+| `html/1340-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12417 | 1 |
+| `js/1350-app-start.js` | app-start | 12418 | 0 |
+| `html/1360-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12418 | 9 |
+| `js/1370-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12427 | 12 |
+| `html/1380-dokument-ende.html` | dokument-ende | 12439 | 2 |

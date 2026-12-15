@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "4da1386b3f6a1acf17dd5d7d429035fb58a2b2a43caeaca9186923d760a7561a",
+  "sha256": "228081054cb7602919578fa079e5ea5dbe673e6c4ff15dde9452683c33809c86",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -911,62 +911,62 @@
       "art": "js",
       "titel": "Sicherung als ZIP",
       "ab_zeile": 11547,
-      "zeilen": 319
+      "zeilen": 322
     },
     {
       "datei": "js/1310-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 11866,
+      "ab_zeile": 11869,
       "zeilen": 40
     },
     {
       "datei": "js/1320-geschuetzte-pdf-per-e-mail.js",
       "art": "js",
       "titel": "Geschützte PDF per E-Mail ",
-      "ab_zeile": 11906,
+      "ab_zeile": 11909,
       "zeilen": 344
     },
     {
       "datei": "js/1330-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 12250,
+      "ab_zeile": 12253,
       "zeilen": 164
     },
     {
       "datei": "html/1340-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 12414,
+      "ab_zeile": 12417,
       "zeilen": 1
     },
     {
       "datei": "js/1350-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 12415,
+      "ab_zeile": 12418,
       "zeilen": 0
     },
     {
       "datei": "html/1360-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 12415,
+      "ab_zeile": 12418,
       "zeilen": 9
     },
     {
       "datei": "js/1370-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 12424,
+      "ab_zeile": 12427,
       "zeilen": 12
     },
     {
       "datei": "html/1380-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 12436,
+      "ab_zeile": 12439,
       "zeilen": 2
     }
   ]
