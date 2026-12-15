@@ -350,9 +350,9 @@ function linkDokuToTermin(d, eid) {
 }
 var tlEditLog = null;
 /* Dokument in der Zeitleiste: kleines Vorschaublatt, Antippen öffnet das vorhandene Dokument */
-function tlDocPreview(dd, sub) {
+function tlDocPreview(dd, sub, cls) {
   var w = mk('div', 'tl-docp'), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '', ic = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase());
-  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs', sub));
+  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs' + (cls ? ' ' + cls : ''), sub));
   w.appendChild(ic); w.appendChild(tx);
   w.onclick = function (ev) { ev.stopPropagation(); if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
   return w;
@@ -402,7 +402,9 @@ function tlRow(it) {
       [['Ansehen', 'search', function () { viewInvoice(iv.id); }], ['Senden (E-Mail, Teilen)', 'mail', function () { viewInvoice(iv.id); sendInvoice(); }], ['Zahlung erfassen', 'euro', function () { viewInvoice(iv.id); openPay(); }]]);
   } else if (it.t === 'dokument') {
     sh = tlShell(it.k, 'Dokument');
-    sh.body.appendChild(tlDocPreview(it.dd, it.dd.sig ? 'unterschrieben' : katOf(it.dd)));
+    var dtodo = docTodo(it.dd);
+    sh.body.appendChild(tlDocPreview(it.dd, dtodo || (it.dd.sig ? 'unterschrieben' : it.dd.vorOrt ? 'vor Ort bestätigt' : katOf(it.dd)), dtodo ? 'todo' : ''));
+    if (dtodo) sh.row.classList.add('tl-todo');
     tlPlus(sh, [['Zuordnen', function () { openZu(curP, [it.dd]); }], ['Senden (E-Mail, Teilen)', function () { sendDokument(curP, it.dd); }]],
       [['Öffnen', 'search', function () { docPreview(it.dd); }], ['Bearbeiten', 'pen', function () { pdfEdit(curP, it.dd); }], ['Senden (E-Mail, Teilen)', 'mail', function () { sendDokument(curP, it.dd); }]]);
   } else if (it.t === 'audit') {

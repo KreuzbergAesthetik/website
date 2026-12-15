@@ -3,7 +3,7 @@ var FLC = null, FLT = 0;
 function flagsMap() {
   var now = Date.now(); if (FLC && now - FLT < 60000) return FLC;
   var byName = {}, m = { byId: {}, byName: byName }, cut = now - 180 * 86400000, inv = {}, invEv = {};
-  patients.forEach(function (p) { byName[nameKey(p)] = p; m.byId[p.id] = { todos: [], unb: [] }; });
+  patients.forEach(function (p) { byName[nameKey(p)] = p; m.byId[p.id] = { todos: [], unb: [], sig: anamOffen(p) }; });
   todos.forEach(function (t) { if (!t.done && t.pid && m.byId[t.pid]) m.byId[t.pid].todos.push(t); });
   invoices.forEach(function (i) { if (i.eid) invEv[i.eid] = 1; if (i.pid) { inv[i.pid + '|' + i.date] = 1; if (i.leistung) inv[i.pid + '|' + i.leistung] = 1; } });
   events.forEach(function (e) {
@@ -42,9 +42,19 @@ function anamInfo(p) {
   var due = ts + 365 * 86400000, left = Math.ceil((due - Date.now()) / 86400000);
   return { ts: ts, due: due, left: left, state: !ts ? 'fehlt' : left < 0 ? 'faellig' : left <= 30 ? 'bald' : 'ok' };
 }
+/* Anamnese ausgefüllt zurückgekommen, aber noch nicht unterschrieben (wird erst in der Praxis unterschrieben).
+   Offen, bis „vor Ort bestätigt“ oder eine Unterschrift auf dem Anamnese-PDF folgt. Ältere Akten ohne Vermerk 'offen' sind nie betroffen. */
+function anamDatum(ts) { return fmtD(iso(new Date(ts))); }
+function anamOffen(p) {
+  var t0 = bestLast(p, 'anamnese', 'offen'); if (!t0) return null;
+  var sg = bestLast(p, 'anamnese', 'vorOrt'), dd = null;
+  (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese') { if (d.sig) sg = Math.max(sg, d.sig.ts || 0); if (!dd || (d.ts || 0) > (dd.ts || 0)) dd = d; } });
+  return t0 > sg ? { ts: t0, dd: dd } : null;
+}
 function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.state === 'faellig' ? 'Anamnese älter als 1 Jahr' : 'Anamnese läuft in ' + ai.left + ' Tagen ab'; }
 function anamConfirm(p) {
-  bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
+  bestAdd(p, 'anamnese', 'vorOrt'); (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese' && !d.sig && !d.vorOrt) d.vorOrt = Date.now(); });   /* Anamnese-PDFs gelten damit als bestätigt */
+  p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
 }
 /* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
@@ -82,12 +92,14 @@ function flagPills(p, noTodo) {
   var f = flagsMap().get(p), out = [];
   if (f.todos.length && !noTodo) { var a = mk('span', 'fl fl-red', 'To-Do' + (f.todos.length > 1 ? ' ×' + f.todos.length : '')); a.title = f.todos.map(function (t) { return t.text; }).join('\n'); out.push(a); }
   if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung fehlt'); out.push(b); }
+  if (f.sig) { var c0 = mk('span', 'fl fl-amb', 'Anamnese unterschreiben'); c0.title = 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts) + ', Unterschrift vor Ort fehlt'; out.push(c0); }
   if (f.anam) { var c = mk('span', 'fl fl-amb', 'Anamnese'); c.title = anamText(f.anam.info) + ' · Termin ' + fmtTermin(f.anam.e); out.push(c); }
   if (f.wieder) { var w = mk('span', 'fl fl-orange', 'Wiedervorstellung'); w.title = 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder); out.push(w); }
   return out;
 }
 function flagItems(p) {
   var f = flagsMap().get(p), out = [];
+  if (f.sig) out.push({ cls: 'fl-amb', label: 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts) + ', Unterschrift fehlt', menu: (f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
   if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT, p)); }], ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
@@ -290,6 +302,7 @@ function renderPatients() {
     var addDot = function (cls, t) { var d = mk('span', 'pt-dot ' + cls); d.title = t; d.setAttribute('aria-label', t); dots.appendChild(d); };
     if (fl0.todos.length) addDot('d-todo', 'Offene To-Dos: ' + fl0.todos.map(function (t) { return t.text; }).join(', '));
     if (fl0.unb.length) addDot('d-inv', 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
+    if (fl0.sig) addDot('d-sign', 'Anamnese ausgefüllt am ' + anamDatum(fl0.sig.ts) + ', Unterschrift fehlt');
     if (fl0.anam) addDot('d-anam', anamText(fl0.anam.info));
     if (fl0.rem) addDot('d-rem', 'Terminerinnerung fällig: ' + fmtTermin(fl0.rem));
     if (fl0.next) addDot('d-next', 'Nächster Termin gebucht: ' + fmtTermin(fl0.next));

@@ -648,7 +648,7 @@ header nav #btn-kalender.nav-btn.active { --nc:var(--c-kal); } header nav #btn-p
 .entw-row { display:flex; width:100%; gap:10px; align-items:baseline; padding:12px 10px; margin-bottom:8px; border:1px solid #dbe3f0; background:#f2f5fc; border-radius:10px; text-align:left; cursor:pointer; font-size:14px; } .entw-n { flex:1; min-width:0; font-weight:600; color:#0f172a; } .entw-d { color:#64748b; font-size:13px; }
 .pt-ib { position:relative; } .pt-ib.st-ok { background:#dcfce7; border-color:#16a34a; color:#15803d; } .pt-ib.st-ok svg { opacity:.3; } .pt-ib.st-ok::after { content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800; color:#15803d; } .pt-ib.st-wait { background:#fef9c3; border-color:#ca8a04; color:#a16207; }
 .pt-acts { display:grid; grid-template-columns:repeat(2,40px); gap:4px; margin-top:0; } .pt-acts .pt-ib { width:40px; height:40px; flex:none; } .pt-ib { width:34px; height:30px; border-radius:8px; color:#94a3b8; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; } .pt-ib svg { width:21px; height:21px; } .pt-ib:hover { background:#f1f5f9; }
-.pt-dot { width:8px; height:8px; border-radius:50%; } .pt-dot.d-todo { background:#ef4444; } .pt-dot.d-inv { background:#3b82f6; } .pt-dot.d-anam { background:#06b6d4; } .pt-dot.d-rem { background:#f97316; } .pt-dot.d-next { background:#22c55e; } .pt-dot.d-none { background:#cbd5e1; } .pt-dot.d-send { background:#eab308; }
+.pt-dot { width:8px; height:8px; border-radius:50%; } .pt-dot.d-todo { background:#ef4444; } .pt-dot.d-inv { background:#3b82f6; } .pt-dot.d-anam { background:#06b6d4; } .pt-dot.d-sign { background:#f59e0b; } .pt-dot.d-rem { background:#f97316; } .pt-dot.d-next { background:#22c55e; } .pt-dot.d-none { background:#cbd5e1; } .pt-dot.d-send { background:#eab308; }
 .pt-leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:#64748b; margin:2px 0 10px; } .pt-leg i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
 /* Akten optisch voneinander trennen: jede Zeile als eigene Karte */
 #tab-patienten .pt { border-collapse:separate; border-spacing:0; }
@@ -1315,7 +1315,7 @@ html:has(body.akte-open), body.akte-open { overscroll-behavior-y:none; overscrol
 #tab-patienten .pt-hints .pt-dot:not(.d-more) { width:auto; height:auto; border-radius:999px; padding:2px 8px; font:700 11px/1.25 Inter,Arial,sans-serif; white-space:nowrap; position:static; margin:0; }
 #tab-patienten .pt-hints .pt-dot.d-allergy { background:#b91c1c !important; color:#fff; } #tab-patienten .pt-hints .pt-dot.d-allergy::after { content:none; }
 #tab-patienten .pt-hints .pt-dot.d-todo { background:#fee2e2 !important; color:#b91c1c; } #tab-patienten .pt-hints .pt-dot.d-inv { background:#dbeafe !important; color:#1d4ed8; }
-#tab-patienten .pt-hints .pt-dot.d-anam { background:#cffafe !important; color:#0e7490; } #tab-patienten .pt-hints .pt-dot.d-rem { background:#ffedd5 !important; color:#c2410c; }
+#tab-patienten .pt-hints .pt-dot.d-anam { background:#cffafe !important; color:#0e7490; } #tab-patienten .pt-hints .pt-dot.d-sign { background:#fef3c7 !important; color:#92400e; } #tab-patienten .pt-hints .pt-dot.d-rem { background:#ffedd5 !important; color:#c2410c; }
 #tab-patienten .pt-hints .pt-dot.d-next { background:#dcfce7 !important; color:#166534; } #tab-patienten .pt-hints .pt-dot.d-send { background:#fef9c3 !important; color:#854d0e; }
 #tab-patienten .pt-hints .pt-dot.d-more { width:auto; height:auto; padding:2px 8px; border-radius:999px; background:#e2e8f0; color:#475569; font:700 11px/1.25 Inter,Arial,sans-serif; }
 .pt-hintpop { display:none; position:fixed; z-index:70; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,.2); padding:8px 12px; max-width:min(300px, calc(100vw - 16px)); }
@@ -1814,6 +1814,10 @@ body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst �
 .pt-ib, .ak-act, .iv-b:not(.iv-back):not(.iv-del), .fab-search, .plus-btn { border-color:#cbd5e1 !important; }
 .card-header .btn-secondary:not(.icon-btn) { border-color:#cbd5e1 !important; color:#334155 !important; }
 .tv-hd .tv-ib, .tv-ib:not(.tv-tool):not(.tv-fbtn) { border-color:#cbd5e1 !important; color:#334155 !important; }
+.tl-item.tl-todo .tl-body, .tl-day .tl-item.tl-todo .tl-body { border-left-color:#f59e0b !important; }
+.tl-item.tl-todo .tl-label { color:#b45309 !important; }
+.tl-docs.todo { display:inline-block; background:#fef3c7; color:#92400e; font-weight:700; border-radius:999px; padding:1px 9px; font-size:12px; }
+.tl-day.tl-all .tl-item.tl-todo { --tlc:#f59e0b; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3487,7 +3491,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-13-d';
+var KA_V = '2026-12-15-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3744,7 +3748,7 @@ var FLC = null, FLT = 0;
 function flagsMap() {
   var now = Date.now(); if (FLC && now - FLT < 60000) return FLC;
   var byName = {}, m = { byId: {}, byName: byName }, cut = now - 180 * 86400000, inv = {}, invEv = {};
-  patients.forEach(function (p) { byName[nameKey(p)] = p; m.byId[p.id] = { todos: [], unb: [] }; });
+  patients.forEach(function (p) { byName[nameKey(p)] = p; m.byId[p.id] = { todos: [], unb: [], sig: anamOffen(p) }; });
   todos.forEach(function (t) { if (!t.done && t.pid && m.byId[t.pid]) m.byId[t.pid].todos.push(t); });
   invoices.forEach(function (i) { if (i.eid) invEv[i.eid] = 1; if (i.pid) { inv[i.pid + '|' + i.date] = 1; if (i.leistung) inv[i.pid + '|' + i.leistung] = 1; } });
   events.forEach(function (e) {
@@ -3783,9 +3787,19 @@ function anamInfo(p) {
   var due = ts + 365 * 86400000, left = Math.ceil((due - Date.now()) / 86400000);
   return { ts: ts, due: due, left: left, state: !ts ? 'fehlt' : left < 0 ? 'faellig' : left <= 30 ? 'bald' : 'ok' };
 }
+/* Anamnese ausgefüllt zurückgekommen, aber noch nicht unterschrieben (wird erst in der Praxis unterschrieben).
+   Offen, bis „vor Ort bestätigt“ oder eine Unterschrift auf dem Anamnese-PDF folgt. Ältere Akten ohne Vermerk 'offen' sind nie betroffen. */
+function anamDatum(ts) { return fmtD(iso(new Date(ts))); }
+function anamOffen(p) {
+  var t0 = bestLast(p, 'anamnese', 'offen'); if (!t0) return null;
+  var sg = bestLast(p, 'anamnese', 'vorOrt'), dd = null;
+  (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese') { if (d.sig) sg = Math.max(sg, d.sig.ts || 0); if (!dd || (d.ts || 0) > (dd.ts || 0)) dd = d; } });
+  return t0 > sg ? { ts: t0, dd: dd } : null;
+}
 function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.state === 'faellig' ? 'Anamnese älter als 1 Jahr' : 'Anamnese läuft in ' + ai.left + ' Tagen ab'; }
 function anamConfirm(p) {
-  bestAdd(p, 'anamnese', 'vorOrt'); p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
+  bestAdd(p, 'anamnese', 'vorOrt'); (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese' && !d.sig && !d.vorOrt) d.vorOrt = Date.now(); });   /* Anamnese-PDFs gelten damit als bestätigt */
+  p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
 }
 /* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
@@ -3823,12 +3837,14 @@ function flagPills(p, noTodo) {
   var f = flagsMap().get(p), out = [];
   if (f.todos.length && !noTodo) { var a = mk('span', 'fl fl-red', 'To-Do' + (f.todos.length > 1 ? ' ×' + f.todos.length : '')); a.title = f.todos.map(function (t) { return t.text; }).join('\n'); out.push(a); }
   if (f.unb.length) { var b = mk('span', 'fl fl-blue fl-ico'); b.innerHTML = tvSvg('euro'); b.title = 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + f.unb.length + ')'; b.setAttribute('aria-label', 'Rechnung fehlt'); out.push(b); }
+  if (f.sig) { var c0 = mk('span', 'fl fl-amb', 'Anamnese unterschreiben'); c0.title = 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts) + ', Unterschrift vor Ort fehlt'; out.push(c0); }
   if (f.anam) { var c = mk('span', 'fl fl-amb', 'Anamnese'); c.title = anamText(f.anam.info) + ' · Termin ' + fmtTermin(f.anam.e); out.push(c); }
   if (f.wieder) { var w = mk('span', 'fl fl-orange', 'Wiedervorstellung'); w.title = 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder); out.push(w); }
   return out;
 }
 function flagItems(p) {
   var f = flagsMap().get(p), out = [];
+  if (f.sig) out.push({ cls: 'fl-amb', label: 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts) + ', Unterschrift fehlt', menu: (f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
   if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT, p)); }], ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
@@ -4031,6 +4047,7 @@ function renderPatients() {
     var addDot = function (cls, t) { var d = mk('span', 'pt-dot ' + cls); d.title = t; d.setAttribute('aria-label', t); dots.appendChild(d); };
     if (fl0.todos.length) addDot('d-todo', 'Offene To-Dos: ' + fl0.todos.map(function (t) { return t.text; }).join(', '));
     if (fl0.unb.length) addDot('d-inv', 'Rechnung fehlt: vergangene Termine ohne Rechnung (' + fl0.unb.length + ')');
+    if (fl0.sig) addDot('d-sign', 'Anamnese ausgefüllt am ' + anamDatum(fl0.sig.ts) + ', Unterschrift fehlt');
     if (fl0.anam) addDot('d-anam', anamText(fl0.anam.info));
     if (fl0.rem) addDot('d-rem', 'Terminerinnerung fällig: ' + fmtTermin(fl0.rem));
     if (fl0.next) addDot('d-next', 'Nächster Termin gebucht: ' + fmtTermin(fl0.next));
@@ -4208,6 +4225,7 @@ window.addEventListener('scroll', function () { var m = document.getElementById(
 function ptTagLabel(el) {
   var c = el.className, t = el.getAttribute('title') || '';
   if (/d-todo/.test(c)) return 'To-Do'; if (/d-inv/.test(c)) return 'Rechnung fehlt';
+  if (/d-sign/.test(c)) return 'Anamnese unterschreiben';
   if (/d-anam/.test(c)) return /fehlt/.test(t) ? 'Anamnese fehlt' : /älter/.test(t) ? 'Anamnese fällig' : 'Anamnese läuft ab';
   if (/d-rem/.test(c)) return 'Erinnerung fällig'; if (/d-next/.test(c)) return 'Termin gebucht'; if (/d-send/.test(c)) return 'Nicht gesendet';
   return '';
@@ -4715,6 +4733,13 @@ function renderHome() {
   /* Heute wichtig: nur, was heute erledigt werden muss */
   var imp = document.getElementById('hm-important'); imp.innerHTML = '';
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });
+  /* Anamnese ausgefüllt zurückgekommen: Unterschrift vor Ort fehlt noch (mit Ansehen schon vor dem Termin) */
+  patients.map(function (q) { return { p: q, o: anamOffen(q) }; }).filter(function (x) { return x.o; }).sort(function (a, b) { return a.o.ts - b.o.ts; }).forEach(function (x) {
+    var row = hmImportantRow(nmEl(dnP(x.p)), 'Anamnese ausgefüllt ' + anamDatum(x.o.ts) + ' · Unterschrift fehlt', function () { viewAkte(x.p); setAkTab('anl'); }, x.o.dd ? 'Ansehen' : 'Akte', function () { if (x.o.dd) docPreview(x.o.dd); else { viewAkte(x.p); setAkTab('anl'); } });
+    var okb = mk('button', 'btn btn-save btn-sm', 'Unterschrieben'); okb.type = 'button'; okb.title = 'Vor Ort unterschrieben bzw. bestätigt'; okb.onclick = function (ev) { ev.stopPropagation(); anamConfirm(x.p); };
+    var ex = row.lastChild; if (ex && ex.tagName === 'BUTTON') { var w = mk('span'); w.style.cssText = 'display:inline-flex; gap:6px; flex:none;'; row.replaceChild(w, ex); w.appendChild(ex); w.appendChild(okb); } else row.appendChild(okb);
+    imp.appendChild(row);
+  });
   var us = ustvaInfo(now);
   if (us && (settings.ustvaDone || []).indexOf(us.key) < 0) {
     var late = iso(us.due) < today;
@@ -7692,9 +7717,9 @@ function linkDokuToTermin(d, eid) {
 }
 var tlEditLog = null;
 /* Dokument in der Zeitleiste: kleines Vorschaublatt, Antippen öffnet das vorhandene Dokument */
-function tlDocPreview(dd, sub) {
+function tlDocPreview(dd, sub, cls) {
   var w = mk('div', 'tl-docp'), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '', ic = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase());
-  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs', sub));
+  docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs' + (cls ? ' ' + cls : ''), sub));
   w.appendChild(ic); w.appendChild(tx);
   w.onclick = function (ev) { ev.stopPropagation(); if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
   return w;
@@ -7744,7 +7769,9 @@ function tlRow(it) {
       [['Ansehen', 'search', function () { viewInvoice(iv.id); }], ['Senden (E-Mail, Teilen)', 'mail', function () { viewInvoice(iv.id); sendInvoice(); }], ['Zahlung erfassen', 'euro', function () { viewInvoice(iv.id); openPay(); }]]);
   } else if (it.t === 'dokument') {
     sh = tlShell(it.k, 'Dokument');
-    sh.body.appendChild(tlDocPreview(it.dd, it.dd.sig ? 'unterschrieben' : katOf(it.dd)));
+    var dtodo = docTodo(it.dd);
+    sh.body.appendChild(tlDocPreview(it.dd, dtodo || (it.dd.sig ? 'unterschrieben' : it.dd.vorOrt ? 'vor Ort bestätigt' : katOf(it.dd)), dtodo ? 'todo' : ''));
+    if (dtodo) sh.row.classList.add('tl-todo');
     tlPlus(sh, [['Zuordnen', function () { openZu(curP, [it.dd]); }], ['Senden (E-Mail, Teilen)', function () { sendDokument(curP, it.dd); }]],
       [['Öffnen', 'search', function () { docPreview(it.dd); }], ['Bearbeiten', 'pen', function () { pdfEdit(curP, it.dd); }], ['Senden (E-Mail, Teilen)', 'mail', function () { sendDokument(curP, it.dd); }]]);
   } else if (it.t === 'audit') {
@@ -9056,7 +9083,13 @@ function renderUnterlagen() {
     if (hid(f[0])) { nHid++; return; }
     var st = formSt(p, f[0]), got = st.got || 0, sent = st.sent || 0, anm = formSt(p, 'anmeldung');
     if (f[0] === 'anamnese') {
-      var ai = anamInfo(p);
+      var ai = anamInfo(p), ao = anamOffen(p);
+      if (ao) {
+        var bo = mk('span'); bo.style.cssText = 'display:inline-flex; gap:6px; align-items:center; flex:none;';
+        if (ao.dd) bo.appendChild(bt('Ansehen', false, function () { docPreview(ao.dd); }));
+        bo.appendChild(bt('Unterschrieben', true, function () { anamConfirm(p); }));
+        row('wait', '✎', f[1], 'ausgefüllt am ' + dm(ao.ts) + ' · Unterschrift vor Ort fehlt', bo, f[0]); return;
+      }
       if (ai.ts) {
         var sub2 = ai.state === 'ok' ? 'bestätigt ' + dm(ai.ts) + ' · gültig bis ' + dm(ai.due) : ai.state === 'bald' ? 'gültig bis ' + dm(ai.due) + ' · bald erneuern' : 'vom ' + dm(ai.ts) + ' · älter als 1 Jahr';
         if (sent && sent > ai.ts) sub2 += ' · Erneuerung gesendet ' + dm(sent);
@@ -9273,6 +9306,8 @@ function tplState(p, t) {
 function sigCfg2(rec) { var t = tplFor(rec), c = sigCfg(rec); return t && t.sig2 && t.sig2.on && !t.sig2.free ? { page: c.page, w: c.w, x: t.sig2.x, y: t.sig2.y } : null; }
 function needSig2(rec) { var t = tplFor(rec); return !!(rec.sig && !rec.sig2 && t && t.sig && t.sig.on && t.sig2 && t.sig2.on); }
 function sigCfg(rec) { var t = tplFor(rec); return t && t.sig && t.sig.on ? t.sig : DEF_SIG; }
+/* Was bei einer Datei noch zu tun ist (Unterschrift fehlt); leer = nichts. Gilt für Zeitleiste und Anlagen. */
+function docTodo(dd) { return dd.sig ? (needSig2(dd) ? 'Arzt-Unterschrift fehlt' : '') : dd.vorOrt ? '' : signable(dd) ? 'Unterschrift fehlt' : ''; }
 function signable(dd) { return /\.pdf$/i.test(dd.name) && !dd.sig && [KATS[0], KATS[1], KATS[2]].indexOf(katOf(dd)) >= 0; }
 function pdfText(t) { return String(t).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '?'); }
 function stampPdf(srcBlob, cfg, sigBlob, text) {
@@ -9669,7 +9704,7 @@ function docPreview(dd) {
 }
 var medNoRestore = false;
 function medDocRow(p, dd, tab) {
-  var r = mk('div', 'md-doc' + (dd.sig && !needSig2(dd) ? ' md-ok' : dd.sig || signable(dd) ? ' md-wait' : '')), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '';
+  var r = mk('div', 'md-doc' + (dd.sig && !needSig2(dd) || (!dd.sig && dd.vorOrt) ? ' md-ok' : dd.sig || signable(dd) ? ' md-wait' : '')), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '';
   var ic0 = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase()); r.appendChild(ic0); docThumb(dd, ic0); ic0.onclick = function () { if (ic0.classList.contains('th')) docPreview(dd); };
   var a = mk('a', 'md-nm', dd.name); a.href = '#'; a.title = dd.name + ' · ' + fmtD(iso(new Date(tsOf(dd))));
   fileURL(dd).then(function (u) { if (u) { a.href = u; if (/\.pdf$/i.test(dd.name)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = dd.name; } });
@@ -9678,7 +9713,7 @@ function medDocRow(p, dd, tab) {
   var dl = mk('span', 'md-date', fmtD(iso(new Date(tsOf(dd))))); l2.appendChild(dl);
   if (dd.hiddenFromView && !medNoRestore) l2.appendChild(restoreVisibilityButton(function () { fileHide(p, dd); }));
   /* Unterschrift: schwarzes Symbol = noch zu unterschreiben, grünes = vorhanden (Datum beim Darüberfahren) */
-  var stx = dd.sig && !needSig2(dd) ? ['unterschrieben', 'ok'] : dd.sig ? ['Arzt-Unterschrift fehlt', 'wait'] : signable(dd) ? ['Unterschrift fehlt', 'wait'] : null;
+  var stx = dd.sig && !needSig2(dd) ? ['unterschrieben', 'ok'] : dd.sig ? ['Arzt-Unterschrift fehlt', 'wait'] : dd.vorOrt ? ['vor Ort bestätigt', 'ok'] : signable(dd) ? ['Unterschrift fehlt', 'wait'] : null;
   if (dd.sig) { var sg = mk('span', 'md-sig on'); sg.title = 'Unterschrieben am ' + fmtD(iso(new Date(dd.sig.ts))) + (dd.sig2 ? ', Arzt am ' + fmtD(iso(new Date(dd.sig2.ts))) : ''); sg.setAttribute('aria-label', sg.title); sg.innerHTML = ICON_SIGN; l2.appendChild(sg); if (needSig2(dd)) { var sb2 = mk('button', 'md-sig'); sb2.type = 'button'; sb2.title = 'Als Arzt unterschreiben'; sb2.setAttribute('aria-label', sb2.title); sb2.innerHTML = ICON_SIGN; sb2.onclick = function () { openSign(p, dd, true); }; l2.appendChild(sb2); } }
   if ((/\.pdf$/i.test(dd.name || '') || dd.tid) && !isVideoDoc(dd)) { var eb = mk('button', 'md-edit'); eb.type = 'button'; eb.title = 'Bearbeiten (Stift, Text, Markieren, Unterschrift)'; eb.setAttribute('aria-label', eb.title); eb.innerHTML = tvSvg('pen'); eb.onclick = function (ev) { ev.stopPropagation(); pdfEdit(p, dd); }; l2.appendChild(eb); }
   if (stx) l2.appendChild(mk('span', 'md-stx ' + stx[1], stx[0]));
@@ -10263,6 +10298,7 @@ async function formularImport(entries) {
       String(z.medikamente || '').split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (m) { if (p.medikation.indexOf(m) < 0) p.medikation.push(m); });
       (z.diagnosen || []).forEach(addDiag);
       var hw = (z.hinweise || []); if (hw.length) p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese, Hinweise:\n' + hw.join('\n') });
+      bestAdd(p, 'anamnese', 'offen');   /* ausgefüllt zurückgekommen, Unterschrift folgt in der Praxis (siehe anamOffen) */
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnesebogen übernommen (Unterschrift vor Ort noch nötig)' + (created ? ' (Patient angelegt)' : '') });
     }
     if (Array.isArray(d.extra) && d.extra.length) p.log.push({ ts: Date.now(), type: 'notiz', text: 'Zusatzangaben (' + ({ anmeldung: 'Anmeldung', anamnese: 'Anamnese', erinnerung: 'Terminerinnerung' }[d.typ] || d.typ) + '):\n' + d.extra.map(function (x) { return x.label + ': ' + (x.wert || '-'); }).join('\n') });

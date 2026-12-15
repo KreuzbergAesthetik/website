@@ -238,3 +238,10 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - Menü „Hinzufügen“ in Anlagen (`medAddMenu`): **„Fotos vom Handy“** öffnet die Fotoauswahl (`#a-img-in`, mehrere Fotos). Gedacht für Android: am Handy Teilen → Quick Share → Tablet, am Tablet die empfangenen Fotos (Ordner Download/Bilder) wählen. Kein Server, kein Scan; Android übernimmt die Übertragung, die App nur den Import. Auf echten Geräten noch nicht geprüft.
 - Der bisherige Weg mit zwei QR-Codes heißt jetzt „Fotos vom Handy per QR-Code“ (`kvOpen('foto')`, `verbindung.js`) und bleibt als Reserve.
 - Termin-Ansicht: Farbband links 3 statt 6 Pixel (`.tv-hd`), Tönung 9 %.
+
+## Anamnese: Unterschrift fehlt, Eingang auf der Startseite (15.12.2026, Version 2026-12-15-a)
+- Kommt ein ausgefüllter Anamnesebogen zurück (`formularImport`, Typ `anamnese`), wird zusätzlich `bestAdd(p, 'anamnese', 'offen')` vermerkt (nur neuer Eintrag in `p.best`, ältere Akten bleiben unberührt, keine Migration).
+- `anamOffen(p)`: offen, solange kein `vorOrt` (Knopf „Unterschrieben“ / `anamConfirm`) oder keine Unterschrift auf dem Anamnese-PDF (`d.form === 'anamnese'`, `d.sig`) neuer ist. Eine neue Rücksendung macht sie wieder offen.
+- Angezeigt: Startseite „Heute wichtig“ (Zeile mit „Ansehen“ = PDF, „Unterschrieben“), Patientenliste (Tag „Anamnese unterschreiben“, `d-sign`), Akte (Hinweise `flagPills`/`flagItems`, Zeile im Reiter Anlagen).
+- Test: `anamnese-unterschrift`.
+- Zeitleiste (Version 2026-12-15-b): Dokumente mit offener Unterschrift tragen an ihrer Stelle die gelbe Marke „Unterschrift fehlt“ / „Arzt-Unterschrift fehlt“ und einen gelben Streifen (`docTodo(dd)`, Klasse `tl-todo`). Gilt für alle unterschreibbaren PDFs (Aufnahme/Anamnese, Aufklärung, Einwilligung). „Unterschrieben“ bei der Anamnese (`anamConfirm`) setzt `dd.vorOrt` an den Anamnese-PDFs; sie zeigen dann „vor Ort bestätigt“. Für „editierbar“ gibt es keinen eigenen Erledigt-Zustand, nur die Unterschrift wird verfolgt.
