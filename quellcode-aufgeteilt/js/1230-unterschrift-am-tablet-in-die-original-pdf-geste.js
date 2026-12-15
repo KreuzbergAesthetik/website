@@ -22,9 +22,15 @@ function tplState(p, t) {
 function sigCfg2(rec) { var t = tplFor(rec), c = sigCfg(rec); return t && t.sig2 && t.sig2.on && !t.sig2.free ? { page: c.page, w: c.w, x: t.sig2.x, y: t.sig2.y } : null; }
 function needSig2(rec) { var t = tplFor(rec); return !!(rec.sig && !rec.sig2 && t && t.sig && t.sig.on && t.sig2 && t.sig2.on); }
 function sigCfg(rec) { var t = tplFor(rec); return t && t.sig && t.sig.on ? t.sig : DEF_SIG; }
-/* Was bei einer Datei noch zu tun ist (Unterschrift fehlt); leer = nichts. Gilt für Zeitleiste und Anlagen. */
-function docTodo(dd) { return dd.sig ? (needSig2(dd) ? 'Arzt-Unterschrift fehlt' : '') : dd.vorOrt ? '' : signable(dd) ? 'Unterschrift fehlt' : ''; }
-function signable(dd) { return /\.pdf$/i.test(dd.name) && !dd.sig && [KATS[0], KATS[1], KATS[2]].indexOf(katOf(dd)) >= 0; }
+/* Was bei einer Datei noch zu tun ist; leer = nichts. Gilt für Zeitleiste und Anlagen.
+   Nur was in der Praxis unterschrieben wird: die Anamnese (zurückgekommen, `form: 'anamnese'`) und Vorlagen mit eingerichtetem Unterschriftsfeld.
+   Andere Formulare (Aufklärung, Einwilligung, Datenschutz) kommen vom Patienten unterschrieben zurück und werden nicht als offen gekennzeichnet. */
+function docTodo(dd) {
+  if (dd.sig) return needSig2(dd) ? 'Arzt-Unterschrift fehlt' : '';
+  if (dd.vorOrt || !/\.pdf$/i.test(dd.name || '')) return '';
+  var t = tplFor(dd);
+  return dd.form === 'anamnese' || (t && t.sig && t.sig.on) ? 'Unterschrift fehlt' : '';
+}
 function pdfText(t) { return String(t).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '?'); }
 function stampPdf(srcBlob, cfg, sigBlob, text) {
   return loadPdfLib().then(function (L) {

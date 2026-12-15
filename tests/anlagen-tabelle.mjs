@@ -15,10 +15,10 @@ try {
   const r = await page.evaluate(async () => {
     const out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.alert = () => {};
     const L = await loadPdfLib(), mk = async (t) => { const d = await L.PDFDocument.create(); d.addPage([300, 400]).drawText(t, { x: 30, y: 350, size: 16 }); return new Blob([await d.save()], { type: 'application/pdf' }); };
-    await fPut('a1', 'Aufklärung_Test.pdf', await mk('Aufklaerung')); await fPut('a2', 'Rezept_Test.pdf', await mk('Rezept')); await fPut('a3', 'Befund_Test.pdf', await mk('Befund'));
+    await fPut('a1', 'Anamnese_Test.pdf', await mk('Anamnese')); await fPut('a2', 'Rezept_Test.pdf', await mk('Rezept')); await fPut('a3', 'Befund_Test.pdf', await mk('Befund'));
     const t = Date.now(), D = 86400000;
     const p = { id: 'at1', nr: 1, vorname: 'Anna', nachname: 'Anlage', dob: '02.03.1985', erstellt: t, medikation: [], bilder: [], doku: [], log: [],
-      dokumente: [{ id: 'a1', ts: t - D, name: 'Aufklärung_Test.pdf', kat: 'Aufklärung' }, { id: 'a2', ts: t - D * 2, name: 'Rezept_Test.pdf', kat: 'Rezept', sig: { ts: t - D * 2 } }, { id: 'a3', ts: t - D * 3, name: 'Befund_Test.pdf', kat: 'Befund' }] };
+      dokumente: [{ id: 'a1', ts: t - D, name: 'Anamnese_Test.pdf', kat: 'Aufnahme und Anamnese', form: 'anamnese' }, { id: 'a2', ts: t - D * 2, name: 'Rezept_Test.pdf', kat: 'Rezept', sig: { ts: t - D * 2 } }, { id: 'a3', ts: t - D * 3, name: 'Befund_Test.pdf', kat: 'Befund' }] };
     patients.length = 0; patients.push(p); events.length = 0; FLC = null; persist(); viewAkte(p); await wait(800);
     setAkTab('anl'); setMedFilter('dok', ''); await wait(1500);
     const rows = [...document.querySelectorAll('#md-list .md-tr')];
