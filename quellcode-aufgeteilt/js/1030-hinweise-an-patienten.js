@@ -49,13 +49,79 @@ function anamOffen(p) {
   var t0 = bestLast(p, 'anamnese', 'offen'); if (!t0) return null;
   var sg = bestLast(p, 'anamnese', 'vorOrt'), dd = null;
   (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese') { if (d.sig) sg = Math.max(sg, d.sig.ts || 0); if (!dd || (d.ts || 0) > (dd.ts || 0)) dd = d; } });
-  return t0 > sg ? { ts: t0, dd: dd } : null;
+  return t0 > sg ? { ts: t0, dd: dd, kz: p.anamKurz && p.anamKurz.ts === t0 ? p.anamKurz : null } : null;
 }
 function anamText(ai) { return ai.state === 'fehlt' ? 'Anamnese fehlt' : ai.state === 'faellig' ? 'Anamnese älter als 1 Jahr' : 'Anamnese läuft in ' + ai.left + ' Tagen ab'; }
-function anamConfirm(p) {
+async function anamConfirm(p) {
+  var ao = anamOffen(p);
+  if (ao && ao.kz && anamKurzItems(p).length && !await kaConfirm('Im Kurzbogen sind noch Änderungen ungeprüft. Trotzdem als unterschrieben bestätigen?', { ok: 'Bestätigen', cancel: 'Erst prüfen', danger: false })) { anamKurzReview(p); return; }
   bestAdd(p, 'anamnese', 'vorOrt'); (p.dokumente || []).forEach(function (d) { if (d.form === 'anamnese' && !d.sig && !d.vorOrt) d.vorOrt = Date.now(); });   /* Anamnese-PDFs gelten damit als bestätigt */
   p.log = p.log || []; p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese vor Ort bestätigt' });
   persist(); renderUnterlagen(); if (curP === p) { renderHead(); renderVerlauf(); }
+}
+/* Anamnese-Kurzbogen: Angaben des Patienten liegen in p.anamKurz = { ts, seit, docId, kurz:{ geaendert, schwanger, medikamente:{ja,text}, allergien:{ja,text}, neu:{ja,text} }, erledigt:{ k: { art, ts } } }.
+   Die App ändert nichts selbst: Je Bereich, der von der Akte abweicht, entscheidet die Praxis „Übernehmen“ (mit Eintrag in der Änderungshistorie) oder „Ignorieren“. */
+function akzNorm(t) { t = String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/[.;,]+$/, '').trim(); return /^(-|nein|keine?|keine bekannt(en)?|keine allergien( bekannt)?|keine medikamente)$/.test(t) ? '' : t; }
+function akzList(t) { return String(t || '').split(/\n|;|,(?!\d)/).map(function (x) { return x.trim(); }).filter(function (x) { return x && akzNorm(x); }); }
+function anamKurzItems(p) {
+  var a = p && p.anamKurz; if (!a || !a.kurz || !a.kurz.geaendert) return [];
+  var k = a.kurz, dn = a.erledigt || {}, dt = anamDatum(a.ts), out = [];
+  if (k.schwanger) out.push({ k: 'schw', t: 'Schwangerschaft/Stillzeit', art: 'diag', bisher: p.diagnosen || '', neu: 'Schwangerschaft möglich oder Stillzeit (Angabe im Anamnese-Kurzbogen vom ' + dt + ')' });
+  if (k.medikamente) {
+    var nl = k.medikamente.ja ? akzList(k.medikamente.text) : [], key = function (l) { return l.map(akzNorm).filter(Boolean).sort().join('|'); };
+    if (key(nl) !== key(p.medikation || [])) out.push({ k: 'med', t: 'Medikamente', art: 'med', bisher: (p.medikation || []).join('\n'), neu: nl.join('\n') });
+  }
+  if (k.allergien) { var na = k.allergien.ja ? k.allergien.text.trim() : ''; if (akzNorm(na) !== akzNorm(p.allergien)) out.push({ k: 'all', t: 'Allergien', art: 'all', bisher: p.allergien || '', neu: na }); }
+  if (k.neu && k.neu.ja) out.push({ k: 'neu', t: 'Neue Erkrankungen, Operationen oder Behandlungen', art: 'diag', bisher: p.diagnosen || '', neu: (k.neu.text || 'ja') + ' (Angabe im Anamnese-Kurzbogen vom ' + dt + ')' });
+  return out.filter(function (x) { return !dn[x.k]; });
+}
+function anamKurzDoc(p) { var a = p.anamKurz || {}; return (p.dokumente || []).filter(function (d) { return a.docId && d.id === a.docId; })[0] || null; }
+function anamKurzApply(p, it, val, take) {
+  var a = p.anamKurz, vm = 'aus Anamnese-Kurzbogen vom ' + anamDatum(a.ts);
+  if (take) {
+    if (it.art === 'med') { var old = (p.medikation || []).slice(), nl = akzList(val); p.medikation = nl; auditPush(p, 'Medikation', [{ field: 'Medikation (' + vm + ')', from: old.length ? old : '[keine]', to: nl.length ? nl : '[keine]' }]); }
+    else if (it.art === 'all') { var oa = p.allergien || ''; p.allergien = String(val || '').trim(); auditOne(p, 'Patientenakte', 'Allergien (' + vm + ')', oa, p.allergien); }
+    else { var od = p.diagnosen || '', line = String(val || '').trim(); if (line && od.indexOf(line) < 0) { p.diagnosen = (od ? od + '\n' : '') + line; auditOne(p, 'Patientenakte', 'Erkrankungen / Diagnosen (' + vm + ')', od, p.diagnosen); } }
+  }
+  a.erledigt = a.erledigt || {}; a.erledigt[it.k] = { art: take ? 'uebernommen' : 'ignoriert', ts: Date.now() };
+  persist(); renderPatients(); renderHome(); if (curP === p) { renderHead(); renderFlags(); renderUnterlagen(); }
+}
+function anamKurzReview(p) {
+  var old = document.getElementById('modal-akurz'); if (old) old.remove();
+  var a = p.anamKurz; if (!a) return;
+  var d = mk('div', 'modal-overlay active'); d.id = 'modal-akurz'; d.style.zIndex = 115;
+  var box = mk('div', 'modal-box akz-box'); d.appendChild(box); document.body.appendChild(d);
+  var close = function () { d.remove(); };
+  function draw() {
+    box.innerHTML = '';
+    var hd = mk('div', 'modal-header'); hd.appendChild(mk('strong', '', 'Änderungen prüfen')); var x = mk('button', 'close-btn', '×'); x.type = 'button'; x.onclick = close; hd.appendChild(x); box.appendChild(hd);
+    var sub = mk('div', 'akz-sub', dnP(p) + ' · Anamnese-Kurzbogen vom ' + anamDatum(a.ts) + (a.seit ? ' · Änderungen seit ' + fmtD(a.seit) : ''));
+    var dd = anamKurzDoc(p); if (dd) { var vb = mk('button', 'btn btn-secondary btn-sm', 'Bogen ansehen'); vb.type = 'button'; vb.onclick = function () { docPreview(dd); }; sub.appendChild(vb); }
+    box.appendChild(sub);
+    var items = anamKurzItems(p);
+    items.forEach(function (it) {
+      var c = mk('div', 'akz-item'); c.setAttribute('data-k', it.k);
+      c.appendChild(mk('div', 'akz-h', it.t));
+      var g = mk('div', 'akz-grid'), l = mk('div'), r = mk('div');
+      l.appendChild(mk('label', '', 'Bisher in der Akte')); l.appendChild(mk('div', 'akz-old' + (it.bisher ? '' : ' a-none'), it.bisher || 'Keine Angabe'));
+      r.appendChild(mk('label', '', 'Angabe des Patienten'));
+      var ta = mk('textarea', 'form-control dk-grow'); ta.rows = 2; ta.value = it.neu; ta.placeholder = 'Keine'; ta.oninput = function () { autoGrow(ta); }; r.appendChild(ta);
+      r.appendChild(mk('small', 'akz-hint', it.art === 'med' ? 'Ersetzt die Medikation (ein Medikament pro Zeile, leer = keine)' : it.art === 'all' ? 'Ersetzt die Allergien (leer = keine)' : 'Wird bei Erkrankungen / Diagnosen ergänzt'));
+      g.appendChild(l); g.appendChild(r); c.appendChild(g);
+      var fb = mk('div', 'akz-foot'), ig = mk('button', 'btn btn-cancel btn-sm', 'Ignorieren'), ok = mk('button', 'btn btn-save btn-sm', 'Übernehmen');
+      ig.type = ok.type = 'button';
+      ig.onclick = function () { anamKurzApply(p, it, '', false); draw(); };
+      ok.onclick = function () { anamKurzApply(p, it, ta.value, true); draw(); };
+      fb.appendChild(ig); fb.appendChild(ok); c.appendChild(fb); box.appendChild(c);
+      setTimeout(function () { autoGrow(ta); }, 0);
+    });
+    var done = !items.length, ao = anamOffen(p), fb2 = mk('div', 'foot-bar');
+    if (done) box.appendChild(mk('div', 'akz-done', ao && ao.kz === a ? 'Alles geprüft. Jetzt fehlt nur noch die Unterschrift vor Ort.' : 'Alles geprüft.'));
+    var cl = mk('button', 'btn btn-cancel', 'Schließen'); cl.type = 'button'; cl.onclick = close; fb2.appendChild(cl);
+    if (done && ao && ao.kz === a) { var sg = mk('button', 'btn btn-save', 'Unterschrieben'); sg.type = 'button'; sg.title = 'Vor Ort unterschrieben bzw. bestätigt'; sg.onclick = function () { close(); anamConfirm(p); }; fb2.appendChild(sg); }
+    box.appendChild(fb2);
+  }
+  draw();
 }
 /* Einwilligung Terminerinnerung per E-Mail: eigenes Feld p.erinnerung = { ok, datum (TT.MM.JJJJ), via }.
    Ältere Akten haben sie nur als Zeile in der Notiz (aus dem Formular); die wird gelesen, solange das Feld fehlt. */
@@ -99,8 +165,12 @@ function flagPills(p, noTodo) {
 }
 function flagItems(p) {
   var f = flagsMap().get(p), out = [];
-  if (f.sig) out.push({ cls: 'fl-amb', label: 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts) + ', Unterschrift fehlt', menu: (f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
-  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT, p)); }], ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
+  if (f.sig) {
+    var kzn = f.sig.kz ? anamKurzItems(p).length : 0;
+    out.push({ cls: 'fl-amb', label: (f.sig.kz ? 'Anamnese-Kurzbogen vom ' + anamDatum(f.sig.ts) + (kzn ? ': Änderungen prüfen' : ': keine Änderungen') : 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts)) + ', Unterschrift fehlt',
+      menu: (kzn ? [['Änderungen prüfen', function () { anamKurzReview(p); }]] : []).concat(f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
+  }
+  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(p)); }], anamVollItem(p), ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
     var re = f.rem, rtx = fillPlatzhalter('{AnredeInformell},\n\nich erinnere Dich an Deinen Termin am ' + fmtD(re.date) + ' um ' + re.time + ' Uhr bei Kreuzberg Ästhetik.\n\nSolltest Du den Termin nicht wahrnehmen können, gib mir bitte rechtzeitig Bescheid.\n\nManuel - Kreuzberg Ästhetik', p);
@@ -324,8 +394,8 @@ function renderPatients() {
     ib('book', 'Dokumentation hinzufügen', function () { viewAkte(p); openDkPick(null); }, 'Dokumentation');
     var fst = formStatus(p);
     ib('mail', 'Senden: E-Mail, Formulare' + (fst.t ? ' · ' + fst.t : ''), function (ev) {
-      curP = p; var tx = fillPlatzhalter(ANAM_TXT, p);
-      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(formMenuItems(p)));
+      curP = p; var tx = anamMailTxt(p);
+      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(anamInfo(p).ts ? [anamVollItem(p)] : [], formMenuItems(p)));
     }, 'Senden');
     popItems[popItems.length - 1].cls = 'st-' + fst.s;
     ib('euro', 'Rechnung', function (ev) {

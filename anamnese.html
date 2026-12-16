@@ -22,9 +22,42 @@
 
     <div id="fragen"></div>
     <div id="extras"></div>
+    <!-- Kurzbogen (Link mit &k=Datum der letzten Anamnese): nur Änderungen seit der letzten Anamnese. Steht fest im Dokument, damit die Texte in der App anpassbar sind. -->
+    <div id="kurz" style="display:none">
+      <div class="q">
+        <h3>Aktualisierung Deiner Anamnese</h3>
+        <div class="sub">Deine letzte Anamnese bei uns ist vom <b id="k-seit"></b>.</div>
+        <div class="row gate"><div class="t" style="font-weight:600">Hat sich seitdem etwas geändert (Schwangerschaft/Stillzeit, Medikamente, Allergien, neue Erkrankungen, Operationen oder Behandlungen)?</div><span id="k-gate"></span></div>
+        <div class="small">Bei „Nein“ bestätigst Du, dass Deine bisherigen Angaben weiter stimmen. Bei „Ja“ beantwortest Du vier kurze Fragen.</div>
+      </div>
+      <div id="k-body" style="display:none">
+        <div class="q">
+          <h3>1. Schwangerschaft/Stillzeit</h3>
+          <div class="row"><div class="t">Könnte zurzeit eine Schwangerschaft bestehen oder stillst Du?</div><span id="k-schw"></span></div>
+        </div>
+        <div class="q">
+          <h3>2. Medikamente</h3>
+          <div class="row"><div class="t">Nimmst Du zurzeit Medikamente ein?</div><span id="k-med"></span></div>
+          <div class="small">(auch frei käufliche/pflanzliche Präparate)</div>
+          <div class="follow" id="k-med-f" style="display:none"><label for="k-med-t">→ Welche nimmst Du jetzt und wie viel pro Tag? Bitte alle aufzählen, nicht nur neue.</label><textarea id="k-med-t" rows="3"></textarea></div>
+        </div>
+        <div class="q warn">
+          <h3>3. Allergien/Unverträglichkeiten</h3>
+          <div class="row"><div class="t">Hast Du eine Allergie oder Unverträglichkeit?</div><span id="k-all"></span></div>
+          <div class="small">(z. B. gegen Jod, Betäubungsmittel, Medikamente (Antibiotika, Paracetamol, Metamizol), Kontrastmittel, Pflaster, Latex, Desinfektionsmittel, Kunststoffe)</div>
+          <div class="follow" id="k-all-f" style="display:none"><label for="k-all-t">→ Welche hast Du jetzt? Bitte alle aufzählen, nicht nur neue.</label><textarea id="k-all-t" rows="2"></textarea></div>
+        </div>
+        <div class="q amber">
+          <h3>4. Neue Erkrankungen, Operationen oder Behandlungen</h3>
+          <div class="row"><div class="t">Gab es seit Deiner letzten Anamnese neue Erkrankungen, Operationen oder Behandlungen?</div><span id="k-neu"></span></div>
+          <div class="small">(auch ästhetische Behandlungen wie Botulinumtoxin oder Filler in einer anderen Praxis)</div>
+          <div class="follow" id="k-neu-f" style="display:none"><label for="k-neu-t">→ Welche und wann?</label><textarea id="k-neu-t" rows="2"></textarea></div>
+        </div>
+      </div>
+    </div>
 
     <div class="card" style="margin-top:20px">
-      <label class="chk" id="g-ok"><input type="checkbox" id="ok"><span>Die Fragen zu den Vorerkrankungen habe ich nach bestem Wissen und Gewissen beantwortet. <span style="color:#dc2626">*</span></span></label>
+      <label class="chk" id="g-ok"><input type="checkbox" id="ok"><span><span id="ok-voll">Die Fragen zu den Vorerkrankungen habe ich nach bestem Wissen und Gewissen beantwortet.</span><span id="ok-kurz" style="display:none">Meine Angaben sind nach bestem Wissen und Gewissen richtig. Was ich hier nicht geändert habe, gilt wie in meiner letzten Anamnese.</span> <span style="color:#dc2626">*</span></span></label>
       <div id="datenschutz" style="margin-top:12px"></div>
     </div>
 
@@ -141,7 +174,81 @@ $('codebox').innerHTML = CODE
   ? '<span class="codepill"><b>' + CODE + '</b><span>Dein persönlicher Code</span></span>'
   : '<div class="msg err" style="display:block;margin:0">Bitte öffne diesen Bogen über den persönlichen Link, den Du von der Praxis bekommen hast.</div>';
 if (!CODE) { $('go').disabled = true; }
-$('f').addEventListener('reset', function (ev) { setTimeout(function () { ui.forEach(function (u) { u.items.forEach(function (t) { t.clear(); }); if (u.gate) u.gate.clear(); u.refresh(); }); sammel.clear(); applySammel(); }, 0); });
+
+/* Kurzbogen: Der Link enthält nur den Code und das Datum der letzten Anamnese (&k=JJJJ-MM-TT), keine Gesundheitsdaten.
+   Gefragt wird nur, was sich seitdem geändert hat. Medikamente und Allergien als vollständiger aktueller Stand. */
+var KURZ = (function () {
+  var k = new URLSearchParams(location.search).get('k') || '', m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k);
+  if (!CODE || !m) return '';
+  var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+  return dt.getFullYear() === +m[1] && dt.getMonth() === +m[2] - 1 && dt.getDate() === +m[3] && dt <= new Date() ? k : '';
+})();
+var KZ = null;
+function kzDatum(k) { return k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4); }
+if (KURZ) {
+  $('kurz').style.display = ''; $('fragen').style.display = 'none'; $('extras').style.display = 'none';
+  $('ok-voll').style.display = 'none'; $('ok-kurz').style.display = '';
+  $('k-seit').textContent = kzDatum(KURZ);
+  KZ = {};
+  KZ.gate = ynToggle('k_gate', function (v) { $('k-body').style.display = v ? '' : 'none'; });
+  $('k-gate').appendChild(KZ.gate.node);
+  KZ.schw = ynToggle('k_schw'); $('k-schw').appendChild(KZ.schw.node);
+  ['med', 'all', 'neu'].forEach(function (n) {
+    KZ[n] = ynToggle('k_' + n, function (v) { $('k-' + n + '-f').style.display = v ? 'block' : 'none'; });
+    $('k-' + n).appendChild(KZ[n].node);
+  });
+}
+$('f').addEventListener('reset', function (ev) { setTimeout(function () {
+  ui.forEach(function (u) { u.items.forEach(function (t) { t.clear(); }); if (u.gate) u.gate.clear(); u.refresh(); }); sammel.clear(); applySammel();
+  if (KZ) { ['gate', 'schw', 'med', 'all', 'neu'].forEach(function (n) { KZ[n].clear(); }); $('k-body').style.display = 'none'; ['med', 'all', 'neu'].forEach(function (n) { $('k-' + n + '-f').style.display = 'none'; }); }
+}, 0); });
+function collectKurz() {
+  document.querySelectorAll('.invalid').forEach(function (n) { n.classList.remove('invalid'); });
+  document.querySelectorAll('.seg.err').forEach(function (n) { n.classList.remove('err'); });
+  var bad = [], d = { code: CODE, seit: KURZ, kurz: { geaendert: KZ.gate.get() } };
+  if (d.kurz.geaendert === null) { KZ.gate.mark(); bad.push(KZ.gate.node); }
+  if (d.kurz.geaendert) {
+    d.kurz.schwanger = KZ.schw.get(); if (d.kurz.schwanger === null) { KZ.schw.mark(); bad.push(KZ.schw.node); }
+    ['med', 'all', 'neu'].forEach(function (n) {
+      var v = KZ[n].get(), t = $('k-' + n + '-t').value.trim(), key = { med: 'medikamente', all: 'allergien', neu: 'neu' }[n];
+      if (v === null) { KZ[n].mark(); bad.push(KZ[n].node); }
+      if (v === true && !t) bad.push($('k-' + n + '-t'));
+      d.kurz[key] = { ja: v === true, text: v === true ? t : '' };
+    });
+  }
+  if (!$('ok').checked) bad.push($('g-ok'));
+  return { d: d, bad: bad };
+}
+async function buildKurz(d, data) {
+  var P = await newPdf(KF.name('Anamnese') + ' - Kurzbogen', 'Code ' + d.code);
+  var k = d.kurz, xYn = P.W - P.M - 46;
+  P.text('Patientencode: ' + d.code, { size: 10.5, bold: true, gap: 2 });
+  P.text('Aktualisierung der Anamnese vom ' + kzDatum(d.seit) + ' (nur Änderungen seitdem)', { size: 9.5, gap: 4 });
+  P.text('J = Ja | N = Nein', { size: 8.5, color: P.gray, gap: 6 });
+  function frage(t, ja, label, text) {
+    var lines = P.wrap(t, P.f, 9.5, xYn - P.M - 16); P.ensure(lines.length * 13 + 30);
+    var y0 = P.y; lines.forEach(function (l, i) { P.page.drawText(l, { x: P.M + 8, y: P.y - 9.5 - i * 13, size: 9.5, font: P.f, color: P.black }); });
+    P.yn(xYn, y0 - 10, ja); P.y -= lines.length * 13 + 3;
+    if (ja && label) P.text('-> ' + label + ' ' + (text || '(keine Angabe)'), { size: 9, x: P.M + 22, italic: true, color: P.gray });
+    P.rule(4);
+  }
+  frage('Hat sich seit der letzten Anamnese etwas geändert (Schwangerschaft/Stillzeit, Medikamente, Allergien, neue Erkrankungen, Operationen oder Behandlungen)?', k.geaendert);
+  if (k.geaendert) {
+    P.y -= 3; P.text('1. Schwangerschaft/Stillzeit', { size: 10.5, bold: true, gap: 1 }); frage('Könnte zurzeit eine Schwangerschaft bestehen oder stillst Du?', k.schwanger);
+    P.y -= 3; P.text('2. Medikamente', { size: 10.5, bold: true, gap: 1 }); frage('Nimmst Du zurzeit Medikamente ein?', k.medikamente.ja, 'jetzt (vollständig):', k.medikamente.text);
+    P.y -= 3; P.text('3. Allergien/Unverträglichkeiten', { size: 10.5, bold: true, gap: 1 }); frage('Hast Du eine Allergie oder Unverträglichkeit?', k.allergien.ja, 'jetzt (vollständig):', k.allergien.text);
+    P.y -= 3; P.text('4. Neue Erkrankungen, Operationen oder Behandlungen', { size: 10.5, bold: true, gap: 1 }); frage('Gab es seit der letzten Anamnese neue Erkrankungen, Operationen oder Behandlungen?', k.neu.ja, 'welche und wann:', k.neu.text);
+  }
+  P.ensure(150); P.y -= 4;
+  var y0 = P.y; P.page.drawRectangle({ x: P.M, y: y0 - 10, width: 10, height: 10, borderColor: P.black, borderWidth: 1 });
+  P.page.drawLine({ start: { x: P.M + 2, y: y0 - 8 }, end: { x: P.M + 8, y: y0 - 2 }, thickness: 1.4, color: P.black }); P.page.drawLine({ start: { x: P.M + 2, y: y0 - 2 }, end: { x: P.M + 8, y: y0 - 8 }, thickness: 1.4, color: P.black });
+  P.text($('ok-kurz').textContent, { x: P.M + 18, size: 9.5, gap: 8 });
+  P.ensure(110); P.y -= 40;
+  P.page.drawLine({ start: { x: P.M, y: P.y }, end: { x: P.M + 220, y: P.y }, thickness: 0.7, color: P.black }); P.y -= 11;
+  P.page.drawText('Unterschrift der Patientin / des Patienten (in der Praxis)', { x: P.M, y: P.y, size: 8.5, font: P.f, color: P.gray }); P.y -= 12;
+  P.page.drawText('Datum: ____________________', { x: P.M, y: P.y, size: 8.5, font: P.f, color: P.gray }); P.y -= 12;
+  return await P.finish(data);
+}
 
 function val(id) { return $(id).value.trim(); }
 function collect() {
@@ -216,6 +323,7 @@ function summary(d) {
 
 $('f').addEventListener('submit', async function (ev) {
   ev.preventDefault(); $('errmsg').style.display = 'none';
+  if (KURZ) return submitKurz();
   var r = collect();
   if (r.bad.length) { r.bad.forEach(function (n) { if (n.classList && !n.classList.contains('seg')) n.classList.add('invalid'); }); r.bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); errBox('Bitte beantworte alle Fragen mit Ja oder Nein und fülle die mit * markierten Felder aus (rot umrandet).'); return; }
   var go = $('go'); go.disabled = true; go.textContent = 'Wird erstellt …';
@@ -227,6 +335,19 @@ $('f').addEventListener('submit', async function (ev) {
     showDone('Anamnesebogen');
   } catch (x) { go.disabled = false; go.textContent = 'Absenden'; errBox(x && x.message ? x.message : 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.'); }
 });
+async function submitKurz() {
+  var r = collectKurz();
+  if (r.bad.length) { r.bad.forEach(function (n) { if (n.classList && !n.classList.contains('seg')) n.classList.add('invalid'); }); r.bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); errBox('Bitte beantworte alle Fragen mit Ja oder Nein, beschreibe bei „Ja“ kurz, was zutrifft, und bestätige unten (rot umrandet).'); return; }
+  var go = $('go'); go.disabled = true; go.textContent = 'Wird erstellt …';
+  try {
+    var d = r.d;
+    /* Transport wie der volle Bogen (typ anamnese); die App erkennt den Kurzbogen an variante 'kurz' und ändert die Akte nicht selbst */
+    var data = { format: 'ka-formular', version: 1, typ: 'anamnese', variante: 'kurz', erstellt: new Date().toISOString(), patient: { code: d.code }, seit: d.seit, kurz: d.kurz };
+    var pdf = await buildKurz(d, data);
+    await deliver('anamnese', 'Anamnese_Kurzbogen', d.code, data, pdf, $('website').value);
+    showDone('Anamnesebogen');
+  } catch (x) { go.disabled = false; go.textContent = 'Absenden'; errBox(x && x.message ? x.message : 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.'); }
+}
 </script>
 </body>
 </html>

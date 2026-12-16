@@ -81,7 +81,7 @@ function nvMenu(ev) {
 var PH_BUILTIN = [
   ['Aus der Akte', [['Anrede', 'Frau, Herr oder leer'], ['Vorname', 'Vorname des Patienten'], ['Nachname', 'Nachname des Patienten'], ['Name', 'Vorname und Nachname']]],
   ['Termin und Datum', [['Datum', 'heutiges Datum'], ['DatumWochentag', 'heutiges Datum mit Wochentag'], ['Termin', 'nächster Termin mit Datum und Uhrzeit'], ['TerminDatum', 'Datum des nächsten Termins mit Wochentag'], ['NaechsterTermin', 'nächster Termin kurz, z. B. 12.11. um 14:00'], ['Uhrzeit', 'Uhrzeit des nächsten Termins'], ['Behandlung', 'Behandlung des nächsten Termins']]],
-  ['Links', [['LinkAnmeldung', 'Anmeldeformular'], ['LinkAnamnese', 'Anamnese mit dem Code des Patienten'], ['LinkErinnerung', 'Erinnerungsformular'], ['Links', 'nur in Paketen: Liste der Formular-Links']]]
+  ['Links', [['LinkAnmeldung', 'Anmeldeformular'], ['LinkAnamnese', 'Anamnese mit dem Code des Patienten (Kurzbogen, wenn schon eine Anamnese vorliegt)'], ['LinkAnamneseVoll', 'Voller Anamnesebogen mit dem Code des Patienten'], ['LinkErinnerung', 'Erinnerungsformular'], ['Links', 'nur in Paketen: Liste der Formular-Links']]]
 ];
 var AN_DEF = { Formell: ['Sehr geehrte Frau {Nachname}', 'Sehr geehrter Herr {Nachname}', 'Guten Tag {Vorname} {Nachname}'], Informell: ['Liebe {Vorname}', 'Lieber {Vorname}', 'Hallo {Vorname}'], Englisch: ['Dear Ms. {Nachname}', 'Dear Mr. {Nachname}', 'Dear {Vorname} {Nachname}'] };
 function anTpl(k) { var s = (settings.anreden || {})[k]; return Array.isArray(s) && s.length === 3 ? s : AN_DEF[k]; }
@@ -330,7 +330,7 @@ function fillPlatzhalter(text, p) {
   var map = { Anrede: an, Vorname: vn, Nachname: nn, Name: nameKey(p), Datum: fmtD(today), Termin: nx ? fmtTermin(nx) : '', Behandlung: nx ? (nx.behandlung || '') : '',
     AnredeFormell: anFill('Formell', an, vn, nn), AnredeInformell: anFill('Informell', an, vn, nn), AnredeEnglisch: anFill('Englisch', an, vn, nn),
     DatumWochentag: wd(today), TerminDatum: nx ? wd(nx.date) : '', Uhrzeit: nx ? nx.time : '',
-    LinkAnmeldung: webfUrl('anmeldung.html'), LinkAnamnese: webfUrl('anamnese.html') + '?c=' + pCode(p), LinkErinnerung: webfUrl('erinnerung.html'),
+    LinkAnmeldung: webfUrl('anmeldung.html'), LinkAnamnese: anamLink(p), LinkAnamneseVoll: webfUrl('anamnese.html') + '?c=' + pCode(p), LinkErinnerung: webfUrl('erinnerung.html'),
     NaechsterTermin: nx ? nx.date.slice(8, 10) + '.' + nx.date.slice(5, 7) + '. um ' + nx.time : '' };
   (settings.platzhalter || []).forEach(function (x) { if (x && x.name && map[x.name] === undefined) map[x.name] = String(x.text || ''); });
   return String(text || '').replace(/\{([A-Za-zÄÖÜäöüß0-9_]+)\}/g, function (m, k) { return map[k] !== undefined ? map[k] : m; });
