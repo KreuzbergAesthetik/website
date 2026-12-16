@@ -251,6 +251,15 @@ async function formularImport(entries) {
       var dk = d.dokument || {}; formMark(p, 'doc:' + dk.id, 'got');
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Aufklärung online gelesen: ' + (dk.titel || '') + (d.fragen ? '\nFragen für das Gespräch: ' + d.fragen : '') + '\n(Unterschrift vor Ort noch nötig)' });
       if (d.fragen) addNote('Frage zur Aufklärung: ' + d.fragen);
+    } else if (d.typ === 'anamnese' && d.variante === 'kurz') {
+      /* Kurzbogen: Die Akte wird nicht automatisch geändert. Die Angaben warten in p.anamKurz auf „Änderungen prüfen“.
+         Die Anamnese gilt erst nach „Unterschrieben“ wieder ein Jahr (kein 'got'). */
+      var kz = d.kurz || {}, kt = function (o) { return o && typeof o === 'object' ? { ja: o.ja === true, text: String(o.text || '').slice(0, 4000) } : null; };
+      bestAdd(p, 'anamnese', 'offen');
+      p.anamKurz = { ts: bestLast(p, 'anamnese', 'offen'), seit: /^\d{4}-\d{2}-\d{2}$/.test(d.seit || '') ? d.seit : '', erledigt: {},
+        kurz: { geaendert: kz.geaendert === true, schwanger: kz.schwanger === true, medikamente: kt(kz.medikamente), allergien: kt(kz.allergien), neu: kt(kz.neu) } };
+      var kzn0 = anamKurzItems(p).length;
+      p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnese-Kurzbogen übernommen: ' + (kzn0 ? 'Änderungen angegeben, bitte prüfen' : 'keine Änderungen zur Akte') + ' (Unterschrift vor Ort noch nötig)' + (created ? ' (Patient angelegt)' : '') });
     } else if (d.typ === 'anamnese') {
       var z = d.zusammenfassung || {};
       setIf('allergien', z.allergien);
@@ -261,16 +270,17 @@ async function formularImport(entries) {
       p.log.push({ ts: Date.now(), type: 'notiz', text: 'Anamnesebogen übernommen (Unterschrift vor Ort noch nötig)' + (created ? ' (Patient angelegt)' : '') });
     }
     if (Array.isArray(d.extra) && d.extra.length) p.log.push({ ts: Date.now(), type: 'notiz', text: 'Zusatzangaben (' + ({ anmeldung: 'Anmeldung', anamnese: 'Anamnese', erinnerung: 'Terminerinnerung' }[d.typ] || d.typ) + '):\n' + d.extra.map(function (x) { return x.label + ': ' + (x.wert || '-'); }).join('\n') });
-    formMark(p, d.typ, 'got');
+    if (!(d.typ === 'anamnese' && d.variante === 'kurz')) formMark(p, d.typ, 'got');
     if (pdf) {
       var id = newId();
       if (await fPut(id, pdf.name, pdf)) {
         var pdfRec = { id: id, ts: Date.now(), name: pdf.name, kat: d.typ === 'aufklaerung' ? 'Aufklärung' : 'Aufnahme und Anamnese', form: d.typ };
         p.dokumente.push(pdfRec); auditFilesAdded(p, [pdfRec], 'Dokumente');
+        if (d.variante === 'kurz' && p.anamKurz) p.anamKurz.docId = id;
       }
     }
     okIdx[i] = true;
-    out.push(({ anamnese: 'Anamnese', erinnerung: 'Terminerinnerung', aufklaerung: 'Aufklärung' }[d.typ] || 'Anmeldung') + ': ' + nameKey(p) + (created ? ' (neu angelegt)' : '') + (pdf ? ', PDF angehängt' : ', ohne PDF'));
+    out.push((d.variante === 'kurz' ? 'Anamnese-Kurzbogen' : { anamnese: 'Anamnese', erinnerung: 'Terminerinnerung', aufklaerung: 'Aufklärung' }[d.typ] || 'Anmeldung') + ': ' + nameKey(p) + (created ? ' (neu angelegt)' : '') + (pdf ? ', PDF angehängt' : ', ohne PDF'));
   }
   if (!out.length) return okIdx;
   persist(); renderPatients(); if (curP && document.getElementById('modal-akte').classList.contains('active')) viewAkte(curP);

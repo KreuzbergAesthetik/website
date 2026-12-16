@@ -121,7 +121,10 @@ function renderHome() {
   sortTodos(todos.filter(todoOpenToday)).forEach(function (t) { imp.appendChild(todoRow(t)); });
   /* Anamnese ausgefüllt zurückgekommen: Unterschrift vor Ort fehlt noch (mit Ansehen schon vor dem Termin) */
   patients.map(function (q) { return { p: q, o: anamOffen(q) }; }).filter(function (x) { return x.o; }).sort(function (a, b) { return a.o.ts - b.o.ts; }).forEach(function (x) {
-    var row = hmImportantRow(nmEl(dnP(x.p)), 'Anamnese ausgefüllt ' + anamDatum(x.o.ts) + ' · Unterschrift fehlt', function () { viewAkte(x.p); setAkTab('anl'); }, x.o.dd ? 'Ansehen' : 'Akte', function () { if (x.o.dd) docPreview(x.o.dd); else { viewAkte(x.p); setAkTab('anl'); } });
+    var kzn = x.o.kz ? anamKurzItems(x.p).length : 0;
+    var row = kzn ? hmImportantRow(nmEl(dnP(x.p)), 'Anamnese-Kurzbogen ' + anamDatum(x.o.ts) + ' · Änderungen angegeben · Unterschrift fehlt', function () { viewAkte(x.p); setAkTab('anl'); }, 'Änderungen prüfen', function () { anamKurzReview(x.p); })
+      : hmImportantRow(nmEl(dnP(x.p)), (x.o.kz ? 'Anamnese-Kurzbogen ' + anamDatum(x.o.ts) + ' · keine Änderungen' : 'Anamnese ausgefüllt ' + anamDatum(x.o.ts)) + ' · Unterschrift fehlt', function () { viewAkte(x.p); setAkTab('anl'); }, x.o.dd ? 'Ansehen' : 'Akte', function () { if (x.o.dd) docPreview(x.o.dd); else { viewAkte(x.p); setAkTab('anl'); } });
+    if (kzn) row.classList.add('akz-chg');
     var okb = mk('button', 'btn btn-save btn-sm', 'Unterschrieben'); okb.type = 'button'; okb.title = 'Vor Ort unterschrieben bzw. bestätigt'; okb.onclick = function (ev) { ev.stopPropagation(); anamConfirm(x.p); };
     var ex = row.lastChild; if (ex && ex.tagName === 'BUTTON') { var w = mk('span'); w.style.cssText = 'display:inline-flex; gap:6px; flex:none;'; row.replaceChild(w, ex); w.appendChild(ex); w.appendChild(okb); } else row.appendChild(okb);
     imp.appendChild(row);

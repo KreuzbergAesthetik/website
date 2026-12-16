@@ -504,7 +504,7 @@ function aAct(x) {
   else if (x === 'produkt') openVb(null);
   else if (x === 'rechnung') openInvoice(curP);
   else if (x === 'rezept') openRx(null);
-  else if (x === 'anammail') sendForm(curP, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT, curP));
+  else if (x === 'anammail') sendForm(curP, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(curP));
   else if (x === 'anamlink') {
     var url = webfUrl('anamnese.html') + '?c=' + pCode(curP);
     copyText(url, function () { alert('Link kopiert. Er gilt nur für ' + nameKey(curP) + ' (Code ' + curP.code + ').'); }, async function () { await kaPrompt('Link zum Kopieren:', url, { readonly: true, ok: 'Schließen', single: true }); });

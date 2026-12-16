@@ -101,6 +101,11 @@ function sendMenu(ev, p, keys, subject, txt, extra) {
   tlMenu(ev, [['Per E-Mail', function () { sendForm(p, keys, 'mail', subject, txt); }]].concat(extra || []));
 }
 var ANAM_TXT = '{AnredeInformell},\n\nbitte fülle vor Deinem Termin den Anamnesebogen aus:\n{LinkAnamnese}\n\nManuel - Kreuzberg Ästhetik';
+var ANAM_TXT_KURZ = '{AnredeInformell},\n\nbitte bestätige oder aktualisiere vor Deinem Termin Deinen Anamnesebogen (einmal im Jahr nötig):\n{LinkAnamnese}\n\nManuel - Kreuzberg Ästhetik';
+/* Liegt schon eine Anamnese vor, geht der Kurzbogen raus (nur Änderungen seit dem Datum der letzten Anamnese), sonst der volle Bogen.
+   Der Link enthält nur den anonymen Code und dieses Datum, keine Gesundheitsdaten. */
+function anamLink(p) { var ts = anamInfo(p).ts; return webfUrl('anamnese.html') + '?c=' + pCode(p) + (ts ? '&k=' + iso(new Date(ts)) : ''); }
+function anamMailTxt(p) { return fillPlatzhalter(anamInfo(p).ts ? ANAM_TXT_KURZ : ANAM_TXT, p); }
 function pkSend(p, pk, how) {
   var txt = fillPlatzhalter(String(pk.text || '{Links}').replace('{Links}', pkLinks(p, pk.forms || [])), p);
   var fehlt = (pk.tpls || []).map(tplById).filter(function (t) { return t && tplState(p, t).s === 'fehlt'; });
@@ -170,15 +175,17 @@ function renderUnterlagen() {
       var ai = anamInfo(p), ao = anamOffen(p);
       if (ao) {
         var bo = mk('span'); bo.style.cssText = 'display:inline-flex; gap:6px; align-items:center; flex:none;';
-        if (ao.dd) bo.appendChild(bt('Ansehen', false, function () { docPreview(ao.dd); }));
+        var kzn = ao.kz ? anamKurzItems(p).length : 0;
+        if (kzn) bo.appendChild(bt('Änderungen prüfen', false, function () { anamKurzReview(p); }));
+        else if (ao.dd) bo.appendChild(bt('Ansehen', false, function () { docPreview(ao.dd); }));
         bo.appendChild(bt('Unterschrieben', true, function () { anamConfirm(p); }));
-        row('wait', '✎', f[1], 'ausgefüllt am ' + dm(ao.ts) + ' · Unterschrift vor Ort fehlt', bo, f[0]); return;
+        row('wait', '✎', f[1], (ao.kz ? 'Kurzbogen vom ' + dm(ao.ts) + (kzn ? ' · Änderungen angegeben' : ' · keine Änderungen') : 'ausgefüllt am ' + dm(ao.ts)) + ' · Unterschrift vor Ort fehlt', bo, f[0]); return;
       }
       if (ai.ts) {
         var sub2 = ai.state === 'ok' ? 'bestätigt ' + dm(ai.ts) + ' · gültig bis ' + dm(ai.due) : ai.state === 'bald' ? 'gültig bis ' + dm(ai.due) + ' · bald erneuern' : 'vom ' + dm(ai.ts) + ' · älter als 1 Jahr';
         if (sent && sent > ai.ts) sub2 += ' · Erneuerung gesendet ' + dm(sent);
         var b2 = ai.state === 'ok' ? null : bt('Erneuern', ai.state === 'faellig', function (ev) {
-          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', fillPlatzhalter('{AnredeInformell},\n\nbitte bestätige oder aktualisiere vor Deinem Termin Deinen Anamnesebogen (einmal im Jahr nötig):\n{LinkAnamnese}\n\nManuel - Kreuzberg Ästhetik', p), [['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
+          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', anamMailTxt(p), [['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
         });
         row(ai.state === 'ok' ? 'ok' : 'wait', ai.state === 'ok' ? '✓' : '!', f[1], sub2, b2, f[0]); return;
       }
