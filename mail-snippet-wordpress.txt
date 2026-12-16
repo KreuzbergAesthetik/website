@@ -20,7 +20,7 @@ if (!function_exists('ka_mailsend')) {
     function ka_mailcfg() {
         return array(
             'AN'            => true,
-            'ABSENDER'      => 'info@kreuzberg-aesthetik.de',   // muss vom Webhoster versendet werden dürfen
+            'ABSENDER'      => 'manuel.fella@kreuzberg-aesthetik.de',   // muss vom Webhoster versendet werden dürfen
             'ABSENDER_NAME' => 'Kreuzberg Ästhetik',
             'PRO_TAG'       => 40,                               // höchstens so viele E-Mails pro Tag (sofort + geplant)
             'MAX_VORAUS'    => 2400,                             // geplanter Versand höchstens so viele Sekunden im Voraus (40 Minuten)
