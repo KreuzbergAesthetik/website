@@ -251,3 +251,8 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - Vermutete Ursache (aus dem Code, am Tablet noch nicht bestätigt): `doExport` rief `fAll()` auf. Das liest und entschlüsselt **alle** Dateien auf einmal (Dateien liegen verschlüsselt als ArrayBuffer in IndexedDB), der Arbeitsspeicher reicht am Tablet bei vielen Fotos/PDFs nicht.
 - Jetzt: `fKeys()` und je Datei `fGet()` nacheinander; schlägt das Lesen einer Datei fehl, bricht die Sicherung mit Fehlermeldung ab (keine stille Lücke). Format der Sicherung unverändert, ältere Sicherungen bleiben ladbar.
 - Test `sicherung-dateien` (prüft u. a., dass `fAll` nicht mehr benutzt wird). Hinweis: Die Teile sind bis 400 MB groß (`BK_PART`); falls es beim Speichern weiter abstürzt, Teilgröße verkleinern (Laden unterstützt beliebig viele Teile).
+
+## Akte quer: Schnellaktionen in der Namensleiste (16.12.2026, Version 2026-12-15-e)
+- An Touch-Geräten im Querformat (`(orientation:landscape) and (pointer:coarse)`, zusätzlich zum Handy hochkant) sitzen die Schnellaktionen mit Beschriftung (Dokumentation, Termin, Rechnung, Mehr) wie im Hochformat in der Namensleiste (`aFabTopMq`, `aFabPlace`). Am Computer mit Maus bleibt die schwebende Leiste.
+- Die zugeklappte Info-Zeile bleibt nur hochkant am Handy (`aTopMq`); im Querformat steht die Info-Karte wie bisher links.
+- Test: `akte-quer-schnellaktionen`.

@@ -1754,10 +1754,10 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 .a-top #a-edit.a-pen, .a-tile .a-pen { opacity:0; pointer-events:none; transition:opacity .15s; }
 .a-top.pen-on #a-edit.a-pen, .a-tile.pen-on .a-pen { opacity:.9; pointer-events:auto; }
 @media (any-hover:hover) { .a-top:hover #a-edit.a-pen, .a-top #a-edit.a-pen:focus-visible, .a-tile:hover .a-pen, .a-tile .a-pen:focus-visible { opacity:.9; pointer-events:auto; } }
-/* Akte am Handy (hochkant): Schnellaktionen sitzen im festen Kopf, Informationen sind auf eine Zeile eingeklappt */
+/* Akte am Handy (hochkant) und an Touch-Geräten im Querformat: Schnellaktionen mit Beschriftung sitzen in der Namensleiste; hochkant sind Informationen auf eine Zeile eingeklappt */
 .a-ci { display:inline-flex; align-items:center; justify-content:center; }
 .a-sum { display:none; }
-@media (max-width:699px) and (orientation:portrait) {
+@media (max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) {
   .a-top { flex-wrap:wrap; row-gap:4px; padding-bottom:6px !important; }
   body.akte-open .a-top .a-fab { position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; flex:0 0 100% !important; width:100% !important; max-width:none !important; flex-direction:row !important; align-items:flex-start !important; justify-content:space-around !important; gap:4px !important; z-index:auto !important; touch-action:auto; padding:0 2px; border-top:1px solid #e2e8f0; padding-top:6px; }
   body.akte-open .a-top .a-fab .a-cats { flex-direction:row !important; flex:1 !important; justify-content:space-around !important; align-items:flex-start !important; gap:4px !important; }
@@ -1768,6 +1768,8 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
   body.akte-open .a-top .a-fab .a-lb { display:block !important; font-size:10.5px; line-height:1.1; font-weight:600; color:#475569; opacity:1 !important; }
   body.akte-open .a-top .a-fab .a-menu { top:calc(100% + 6px) !important; bottom:auto !important; right:0 !important; left:auto; }
   .a-fab-tog { display:none !important; }
+}
+@media (max-width:699px) and (orientation:portrait) {
   /* Info-Zeile statt Karte */
   .a-info-tog > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
   .a-side.zu .a-info-tog > span { text-transform:none; letter-spacing:0; font-weight:600; font-size:13px; color:#334155; }
@@ -3491,7 +3493,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-15-d';
+var KA_V = '2026-12-15-e';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -12389,16 +12391,17 @@ function aInfoSum() {
   parts.forEach(function (n, i) { if (i) sp.appendChild(document.createTextNode(' · ')); sp.appendChild(n); });
 }
 /* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
-var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');
+var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');   /* Info-Karte zugeklappt */
+var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
 function aFabPlace() {
   var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
-  if (aTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
+  if (aFabTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
   else if (f.parentNode === top) { var mt = document.getElementById('modal-tview'); if (mt && mt.parentNode) mt.parentNode.insertBefore(f, mt); }
-  f.classList.toggle('in-top', aTopMq.matches);
+  f.classList.toggle('in-top', aFabTopMq.matches);
   try { aFabFit(); } catch (x) {}
 }
 window.addEventListener('resize', function () { try { aFabPlace(); } catch (x) {} });
-try { aTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
+try { aFabTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
 aFabPlace();
 function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
 try { var iz = kaGet('ka_infozu'); aInfoApply(iz === '1' || (iz == null && aTopMq.matches)); } catch (x) {}

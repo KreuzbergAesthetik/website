@@ -137,16 +137,17 @@ function aInfoSum() {
   parts.forEach(function (n, i) { if (i) sp.appendChild(document.createTextNode(' · ')); sp.appendChild(n); });
 }
 /* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
-var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');
+var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');   /* Info-Karte zugeklappt */
+var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
 function aFabPlace() {
   var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
-  if (aTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
+  if (aFabTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }
   else if (f.parentNode === top) { var mt = document.getElementById('modal-tview'); if (mt && mt.parentNode) mt.parentNode.insertBefore(f, mt); }
-  f.classList.toggle('in-top', aTopMq.matches);
+  f.classList.toggle('in-top', aFabTopMq.matches);
   try { aFabFit(); } catch (x) {}
 }
 window.addEventListener('resize', function () { try { aFabPlace(); } catch (x) {} });
-try { aTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
+try { aFabTopMq.addEventListener('change', function () { aFabPlace(); }); } catch (x) {}
 aFabPlace();
 function aInfoToggle() { var zu = !document.querySelector('.a-side').classList.contains('zu'); aInfoApply(zu); try { kaSet('ka_infozu', zu ? '1' : ''); } catch (x) {} }
 try { var iz = kaGet('ka_infozu'); aInfoApply(iz === '1' || (iz == null && aTopMq.matches)); } catch (x) {}
