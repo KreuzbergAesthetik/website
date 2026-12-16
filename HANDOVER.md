@@ -257,7 +257,7 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - Die zugeklappte Info-Zeile bleibt nur hochkant am Handy (`aTopMq`); im Querformat steht die Info-Karte wie bisher links.
 - Test: `akte-quer-schnellaktionen`.
 
-## Anamnese-Kurzbogen (16.12.2026, Version 2026-12-16-a)
+## Anamnese-Kurzbogen (16.12.2026, Versionen 2026-12-16-a und -b)
 - **Link:** `{LinkAnamnese}` (`anamLink`) hängt `&k=JJJJ-MM-TT` an, sobald schon eine Anamnese vorliegt (`anamInfo(p).ts`). Sonst voller Bogen. Der Link enthält nur Code und Datum, keine Gesundheitsdaten. „Per E-Mail senden“ bei „läuft ab/älter als 1 Jahr“, Patientenliste, Erneuern und Aktionsmenü nutzen `anamMailTxt(p)` (Text „bestätige oder aktualisiere“ für den Kurzbogen).
 - **Patientenseite (`anamnese.html`):** Mit gültigem `k` (kein Datum in der Zukunft) erscheint `#kurz` statt der 21 Fragen: Sammelfrage „Hat sich seitdem etwas geändert?“, bei Ja vier Fragen (Schwangerschaft/Stillzeit, Medikamente als vollständige aktuelle Liste, Allergien als aktueller Stand, neue Erkrankungen/Operationen/Behandlungen). Bei Ja ist der Text Pflicht. Die Texte stehen fest im HTML, damit sie über die Formulartexte der App anpassbar sind. Zusatzfelder (`KF.extras`) werden im Kurzbogen nicht abgefragt.
 - **Paket:** Transport wie der volle Bogen (`deliver('anamnese', ...)`), Daten `{ typ:'anamnese', variante:'kurz', seit, kurz:{ geaendert, schwanger, medikamente:{ja,text}, allergien:{ja,text}, neu:{ja,text} } }`, ohne `zusammenfassung`. Ältere App-Stände übernehmen dadurch nichts automatisch.
@@ -266,3 +266,4 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - **Anzeige:** Startseite „Heute wichtig“ gelb mit „Änderungen prüfen“ und „Unterschrieben“, ohne Änderungen „Ansehen“ und „Unterschrieben“. Akte-Hinweiskarte und Unterlagen-Zeile entsprechend. „Unterschrieben“ fragt nach, solange Änderungen ungeprüft sind („Erst prüfen“ öffnet das Fenster).
 - Fragetexte und Bestätigungssatz sind nicht medizinisch oder rechtlich freigegeben.
 - Test: `tests/anamnese-kurzbogen.mjs`.
+- **Voller Bogen bleibt erreichbar:** Platzhalter `{LinkAnamneseVoll}` (immer ohne Kurzbogen), Menüpunkt „Vollen Anamnesebogen per E-Mail senden“ (`anamVollItem`) in Hinweiskarte der Akte, Patientenliste, „Erneuern“ in den Unterlagen und im Formular-Menü, Schnellaktion „Anamnese E-Mail (voller Bogen)“. Die Schnellaktion „Anamnese-Link“ kopiert weiterhin den vollen Link.

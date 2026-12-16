@@ -66,6 +66,11 @@ try {
     // Link und Text: Kurzbogen nur, wenn schon eine Anamnese vorliegt
     out.linkKurz = new RegExp('anamnese\\.html\\?c=AB23CD&k=' + iso(new Date(vor)) + '$').test(fillPlatzhalter('{LinkAnamnese}', p));
     out.linkVoll = /anamnese\.html\?c=EF34GH$/.test(fillPlatzhalter('{LinkAnamnese}', patients[1]));
+    // Der volle Bogen bleibt erreichbar: Platzhalter und Menüpunkte
+    out.linkVollBleibt = /anamnese\.html\?c=AB23CD$/.test(fillPlatzhalter('{LinkAnamneseVoll}', p));
+    out.vollImMenue = anamVollItem(p)[0] === 'Vollen Anamnesebogen per E-Mail senden' && formMenuItems(p).some(x => x[0] === anamVollItem(p)[0]) && !formMenuItems(patients[1]).some(x => x[0] === anamVollItem(p)[0]);
+    let mail = null; const tm = window.tvMail; window.tvMail = (pp, a, b) => { mail = b; }; anamVollItem(p)[1](); window.tvMail = tm;
+    out.vollMail = !!mail && /anamnese\.html\?c=AB23CD$/m.test(mail[1]) && !/&k=/.test(mail[1]) && /fülle vor Deinem Termin den Anamnesebogen aus/.test(mail[1]);
     out.textKurz = /bestätige oder aktualisiere/.test(anamMailTxt(p)) && /fülle vor Deinem Termin den Anamnesebogen aus/.test(anamMailTxt(patients[1]));
     out.vorherFaellig = anamInfo(p).state === 'faellig';
     // Eingang mit Änderungen

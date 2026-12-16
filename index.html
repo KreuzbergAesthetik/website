@@ -3507,7 +3507,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-16-a';
+var KA_V = '2026-12-16-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3931,7 +3931,7 @@ function flagItems(p) {
     out.push({ cls: 'fl-amb', label: (f.sig.kz ? 'Anamnese-Kurzbogen vom ' + anamDatum(f.sig.ts) + (kzn ? ': Änderungen prüfen' : ': keine Änderungen') : 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts)) + ', Unterschrift fehlt',
       menu: (kzn ? [['Änderungen prüfen', function () { anamKurzReview(p); }]] : []).concat(f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
   }
-  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(p)); }], ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
+  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(p)); }], anamVollItem(p), ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
     var re = f.rem, rtx = fillPlatzhalter('{AnredeInformell},\n\nich erinnere Dich an Deinen Termin am ' + fmtD(re.date) + ' um ' + re.time + ' Uhr bei Kreuzberg Ästhetik.\n\nSolltest Du den Termin nicht wahrnehmen können, gib mir bitte rechtzeitig Bescheid.\n\nManuel - Kreuzberg Ästhetik', p);
@@ -4156,7 +4156,7 @@ function renderPatients() {
     var fst = formStatus(p);
     ib('mail', 'Senden: E-Mail, Formulare' + (fst.t ? ' · ' + fst.t : ''), function (ev) {
       curP = p; var tx = anamMailTxt(p);
-      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(formMenuItems(p)));
+      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(anamInfo(p).ts ? [anamVollItem(p)] : [], formMenuItems(p)));
     }, 'Senden');
     popItems[popItems.length - 1].cls = 'st-' + fst.s;
     ib('euro', 'Rechnung', function (ev) {
@@ -8727,7 +8727,7 @@ function nvMenu(ev) {
 var PH_BUILTIN = [
   ['Aus der Akte', [['Anrede', 'Frau, Herr oder leer'], ['Vorname', 'Vorname des Patienten'], ['Nachname', 'Nachname des Patienten'], ['Name', 'Vorname und Nachname']]],
   ['Termin und Datum', [['Datum', 'heutiges Datum'], ['DatumWochentag', 'heutiges Datum mit Wochentag'], ['Termin', 'nächster Termin mit Datum und Uhrzeit'], ['TerminDatum', 'Datum des nächsten Termins mit Wochentag'], ['NaechsterTermin', 'nächster Termin kurz, z. B. 12.11. um 14:00'], ['Uhrzeit', 'Uhrzeit des nächsten Termins'], ['Behandlung', 'Behandlung des nächsten Termins']]],
-  ['Links', [['LinkAnmeldung', 'Anmeldeformular'], ['LinkAnamnese', 'Anamnese mit dem Code des Patienten (Kurzbogen, wenn schon eine Anamnese vorliegt)'], ['LinkErinnerung', 'Erinnerungsformular'], ['Links', 'nur in Paketen: Liste der Formular-Links']]]
+  ['Links', [['LinkAnmeldung', 'Anmeldeformular'], ['LinkAnamnese', 'Anamnese mit dem Code des Patienten (Kurzbogen, wenn schon eine Anamnese vorliegt)'], ['LinkAnamneseVoll', 'Voller Anamnesebogen mit dem Code des Patienten'], ['LinkErinnerung', 'Erinnerungsformular'], ['Links', 'nur in Paketen: Liste der Formular-Links']]]
 ];
 var AN_DEF = { Formell: ['Sehr geehrte Frau {Nachname}', 'Sehr geehrter Herr {Nachname}', 'Guten Tag {Vorname} {Nachname}'], Informell: ['Liebe {Vorname}', 'Lieber {Vorname}', 'Hallo {Vorname}'], Englisch: ['Dear Ms. {Nachname}', 'Dear Mr. {Nachname}', 'Dear {Vorname} {Nachname}'] };
 function anTpl(k) { var s = (settings.anreden || {})[k]; return Array.isArray(s) && s.length === 3 ? s : AN_DEF[k]; }
@@ -8976,7 +8976,7 @@ function fillPlatzhalter(text, p) {
   var map = { Anrede: an, Vorname: vn, Nachname: nn, Name: nameKey(p), Datum: fmtD(today), Termin: nx ? fmtTermin(nx) : '', Behandlung: nx ? (nx.behandlung || '') : '',
     AnredeFormell: anFill('Formell', an, vn, nn), AnredeInformell: anFill('Informell', an, vn, nn), AnredeEnglisch: anFill('Englisch', an, vn, nn),
     DatumWochentag: wd(today), TerminDatum: nx ? wd(nx.date) : '', Uhrzeit: nx ? nx.time : '',
-    LinkAnmeldung: webfUrl('anmeldung.html'), LinkAnamnese: anamLink(p), LinkErinnerung: webfUrl('erinnerung.html'),
+    LinkAnmeldung: webfUrl('anmeldung.html'), LinkAnamnese: anamLink(p), LinkAnamneseVoll: webfUrl('anamnese.html') + '?c=' + pCode(p), LinkErinnerung: webfUrl('erinnerung.html'),
     NaechsterTermin: nx ? nx.date.slice(8, 10) + '.' + nx.date.slice(5, 7) + '. um ' + nx.time : '' };
   (settings.platzhalter || []).forEach(function (x) { if (x && x.name && map[x.name] === undefined) map[x.name] = String(x.text || ''); });
   return String(text || '').replace(/\{([A-Za-zÄÖÜäöüß0-9_]+)\}/g, function (m, k) { return map[k] !== undefined ? map[k] : m; });
@@ -9110,6 +9110,8 @@ var ANAM_TXT_KURZ = '{AnredeInformell},\n\nbitte bestätige oder aktualisiere vo
 /* Liegt schon eine Anamnese vor, geht der Kurzbogen raus (nur Änderungen seit dem Datum der letzten Anamnese), sonst der volle Bogen.
    Der Link enthält nur den anonymen Code und dieses Datum, keine Gesundheitsdaten. */
 function anamLink(p) { var ts = anamInfo(p).ts; return webfUrl('anamnese.html') + '?c=' + pCode(p) + (ts ? '&k=' + iso(new Date(ts)) : ''); }
+/* Der volle Bogen bleibt immer erreichbar: eigener Platzhalter und Menüpunkt, auch wenn schon eine Anamnese vorliegt */
+function anamVollItem(p) { return ['Vollen Anamnesebogen per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT.replace('{LinkAnamnese}', '{LinkAnamneseVoll}'), p)); }]; }
 function anamMailTxt(p) { return fillPlatzhalter(anamInfo(p).ts ? ANAM_TXT_KURZ : ANAM_TXT, p); }
 function pkSend(p, pk, how) {
   var txt = fillPlatzhalter(String(pk.text || '{Links}').replace('{Links}', pkLinks(p, pk.forms || [])), p);
@@ -9130,6 +9132,7 @@ function formMenuItems(p) {
     var st = formSt(p, f[0]), tag = f[0] === 'anamnese' ? (anamInfo(p).state === 'ok' ? ' ✓' : '') : st.got ? ' ✓' : st.sent ? ' …' : '';
     ['mail'].forEach(function (how) { out.push([f[1] + ' per E-Mail' + tag, function () { sendForm(p, [f[0]], how, f[3], fillPlatzhalter('{AnredeInformell},\n\nbitte fülle vor Deinem Termin den Bogen aus:\n{' + f[2] + '}\n\nManuel - Kreuzberg Ästhetik', p)); }]); });
   });
+  if (anamInfo(p).ts) out.push(anamVollItem(p));
   return out;
 }
 function fmSend(ev, p, k) {
@@ -9190,7 +9193,7 @@ function renderUnterlagen() {
         var sub2 = ai.state === 'ok' ? 'bestätigt ' + dm(ai.ts) + ' · gültig bis ' + dm(ai.due) : ai.state === 'bald' ? 'gültig bis ' + dm(ai.due) + ' · bald erneuern' : 'vom ' + dm(ai.ts) + ' · älter als 1 Jahr';
         if (sent && sent > ai.ts) sub2 += ' · Erneuerung gesendet ' + dm(sent);
         var b2 = ai.state === 'ok' ? null : bt('Erneuern', ai.state === 'faellig', function (ev) {
-          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', anamMailTxt(p), [['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
+          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', anamMailTxt(p), [anamVollItem(p), ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
         });
         row(ai.state === 'ok' ? 'ok' : 'wait', ai.state === 'ok' ? '✓' : '!', f[1], sub2, b2, f[0]); return;
       }
@@ -9977,13 +9980,13 @@ function renderPick() {
 var AM_GROUPS = [
   { t: 'Dokumentieren', ic: 'book', items: [['doku', 'book', 'Dokumentation'], ['notiz', 'pen', 'Notiz'], ['produkt', 'box', 'Produkt']] },
   { t: 'Termin und Abrechnung', ic: 'cal', items: [['termin', 'cal', 'Termin'], ['rechnung', 'euro', 'Rechnung'], ['rueckruf', 'phone', 'Rückruf vormerken'], ['warteliste', 'list', 'Auf die Warteliste']] },
-  { t: 'Nachrichten', ic: 'mail', items: [['mail', 'mail', 'E-Mail'], ['anammail', 'mail', 'Anamnese E-Mail'], ['anamlink', 'link', 'Anamnese-Link'], ['umschlag', 'form', 'Briefumschlag C6 (PDF)']] },
+  { t: 'Nachrichten', ic: 'mail', items: [['mail', 'mail', 'E-Mail'], ['anammail', 'mail', 'Anamnese E-Mail'], ['anamvoll', 'mail', 'Anamnese E-Mail (voller Bogen)'], ['anamlink', 'link', 'Anamnese-Link'], ['umschlag', 'form', 'Briefumschlag C6 (PDF)']] },
   { t: 'Dateien', ic: 'img', items: [['bild', 'img', 'Bilder'], ['dokument', 'form', 'Datei'], ['auto', 'auto', 'Dateien zuordnen']] },
   { t: 'Medikamente', ic: 'pill', items: [['med', 'pill', 'Medikament hinzufügen'], ['rezept', 'rx', 'Rezept erstellen']] }
 ];
 /* Symbolleiste der Akte. Breit (Querformat, Desktop): die fünf Grundaktionen. Als Streifen am Rand (hochkant): alle Aktionen der Reihe nach, so viele wie die Bildschirmhöhe hergibt; der Rest steckt unter „Alle Aktionen“ (…). */
 var AM_DOCK = [{ t: 'Dokumentation', ic: 'book', act: 'doku', c: 'd0', b: 1 }, { t: 'Termin', ic: 'cal', act: 'termin', c: 'd1' }, { t: 'Rechnung', ic: 'euro', act: 'rechnung', c: 'd2' }, { t: 'Rezept erstellen', ic: 'pill', act: 'rezept', c: 'd3', hm: 1, b: 1 }, { t: 'E-Mail schreiben', ic: 'mail', act: 'mail', c: 'd4', b: 1 }, { t: 'Foto hinzufügen', ic: 'img', act: 'bild', c: 'd6', b: 1 }, { t: 'Datei hinzufügen', ic: 'form', act: 'dokument', c: 'd7', hm: 1, b: 1 },
-  { t: 'Notiz', ic: 'pen', act: 'notiz', c: 'd0' }, { t: 'Produkt', ic: 'box', act: 'produkt', c: 'd0' }, { t: 'Medikament hinzufügen', ic: 'pill', act: 'med', c: 'd3' }, { t: 'Anamnese E-Mail', ic: 'mail', act: 'anammail', c: 'd4' }, { t: 'Anamnese-Link', ic: 'link', act: 'anamlink', c: 'd4' }, { t: 'Briefumschlag C6 (PDF)', ic: 'form', act: 'umschlag', c: 'd4' }, { t: 'Dateien zuordnen', ic: 'auto', act: 'auto', c: 'd7' }];
+  { t: 'Notiz', ic: 'pen', act: 'notiz', c: 'd0' }, { t: 'Produkt', ic: 'box', act: 'produkt', c: 'd0' }, { t: 'Medikament hinzufügen', ic: 'pill', act: 'med', c: 'd3' }, { t: 'Anamnese E-Mail', ic: 'mail', act: 'anammail', c: 'd4' }, { t: 'Anamnese E-Mail (voller Bogen)', ic: 'mail', act: 'anamvoll', c: 'd4' }, { t: 'Anamnese-Link', ic: 'link', act: 'anamlink', c: 'd4' }, { t: 'Briefumschlag C6 (PDF)', ic: 'form', act: 'umschlag', c: 'd4' }, { t: 'Dateien zuordnen', ic: 'auto', act: 'auto', c: 'd7' }];
 /* Schnellzugriffe: höchstens drei runde, durchsichtige Knöpfe, schweben dauerhaft am Rand. Die Auswahl legt Praxis in settings.akteDock ab (Aktions-Kennungen aus AM_DOCK). */
 var DOCK_DEF = ['doku', 'termin', 'rechnung'];
 function dockIds() {
@@ -10133,6 +10136,7 @@ function aAct(x) {
   else if (x === 'rechnung') openInvoice(curP);
   else if (x === 'rezept') openRx(null);
   else if (x === 'anammail') sendForm(curP, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(curP));
+  else if (x === 'anamvoll') anamVollItem(curP)[1]();
   else if (x === 'anamlink') {
     var url = webfUrl('anamnese.html') + '?c=' + pCode(curP);
     copyText(url, function () { alert('Link kopiert. Er gilt nur für ' + nameKey(curP) + ' (Code ' + curP.code + ').'); }, async function () { await kaPrompt('Link zum Kopieren:', url, { readonly: true, ok: 'Schließen', single: true }); });

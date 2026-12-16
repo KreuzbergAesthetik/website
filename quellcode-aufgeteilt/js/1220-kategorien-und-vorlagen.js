@@ -105,6 +105,8 @@ var ANAM_TXT_KURZ = '{AnredeInformell},\n\nbitte bestätige oder aktualisiere vo
 /* Liegt schon eine Anamnese vor, geht der Kurzbogen raus (nur Änderungen seit dem Datum der letzten Anamnese), sonst der volle Bogen.
    Der Link enthält nur den anonymen Code und dieses Datum, keine Gesundheitsdaten. */
 function anamLink(p) { var ts = anamInfo(p).ts; return webfUrl('anamnese.html') + '?c=' + pCode(p) + (ts ? '&k=' + iso(new Date(ts)) : ''); }
+/* Der volle Bogen bleibt immer erreichbar: eigener Platzhalter und Menüpunkt, auch wenn schon eine Anamnese vorliegt */
+function anamVollItem(p) { return ['Vollen Anamnesebogen per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', fillPlatzhalter(ANAM_TXT.replace('{LinkAnamnese}', '{LinkAnamneseVoll}'), p)); }]; }
 function anamMailTxt(p) { return fillPlatzhalter(anamInfo(p).ts ? ANAM_TXT_KURZ : ANAM_TXT, p); }
 function pkSend(p, pk, how) {
   var txt = fillPlatzhalter(String(pk.text || '{Links}').replace('{Links}', pkLinks(p, pk.forms || [])), p);
@@ -125,6 +127,7 @@ function formMenuItems(p) {
     var st = formSt(p, f[0]), tag = f[0] === 'anamnese' ? (anamInfo(p).state === 'ok' ? ' ✓' : '') : st.got ? ' ✓' : st.sent ? ' …' : '';
     ['mail'].forEach(function (how) { out.push([f[1] + ' per E-Mail' + tag, function () { sendForm(p, [f[0]], how, f[3], fillPlatzhalter('{AnredeInformell},\n\nbitte fülle vor Deinem Termin den Bogen aus:\n{' + f[2] + '}\n\nManuel - Kreuzberg Ästhetik', p)); }]); });
   });
+  if (anamInfo(p).ts) out.push(anamVollItem(p));
   return out;
 }
 function fmSend(ev, p, k) {
@@ -185,7 +188,7 @@ function renderUnterlagen() {
         var sub2 = ai.state === 'ok' ? 'bestätigt ' + dm(ai.ts) + ' · gültig bis ' + dm(ai.due) : ai.state === 'bald' ? 'gültig bis ' + dm(ai.due) + ' · bald erneuern' : 'vom ' + dm(ai.ts) + ' · älter als 1 Jahr';
         if (sent && sent > ai.ts) sub2 += ' · Erneuerung gesendet ' + dm(sent);
         var b2 = ai.state === 'ok' ? null : bt('Erneuern', ai.state === 'faellig', function (ev) {
-          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', anamMailTxt(p), [['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
+          sendMenu(ev, p, ['anamnese'], 'Anamnesebogen erneuern', anamMailTxt(p), [anamVollItem(p), ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]]);
         });
         row(ai.state === 'ok' ? 'ok' : 'wait', ai.state === 'ok' ? '✓' : '!', f[1], sub2, b2, f[0]); return;
       }

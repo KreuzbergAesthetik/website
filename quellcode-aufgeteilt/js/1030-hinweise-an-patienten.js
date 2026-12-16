@@ -170,7 +170,7 @@ function flagItems(p) {
     out.push({ cls: 'fl-amb', label: (f.sig.kz ? 'Anamnese-Kurzbogen vom ' + anamDatum(f.sig.ts) + (kzn ? ': Änderungen prüfen' : ': keine Änderungen') : 'Anamnese ausgefüllt am ' + anamDatum(f.sig.ts)) + ', Unterschrift fehlt',
       menu: (kzn ? [['Änderungen prüfen', function () { anamKurzReview(p); }]] : []).concat(f.sig.dd ? [['Ansehen', function () { docPreview(f.sig.dd); }]] : []).concat([['Unterschrieben (vor Ort bestätigt)', function () { anamConfirm(p); }]]) });
   }
-  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(p)); }], ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
+  if (f.anam) out.push({ cls: 'fl-amb', label: anamText(f.anam.info), menu: [['Per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', anamMailTxt(p)); }], anamVollItem(p), ['Vor Ort bestätigt (heute)', function () { anamConfirm(p); }]] });
   if (f.wieder) out.push({ cls: 'fl-orange', label: 'Wiedervorstellung fehlt · empfohlen ' + fmtD(f.wieder), menu: [['Termin vereinbaren', function () { openWiedervorstellungTermin(p); }], ['Empfehlung entfernen', function () { setWiedervorstellung(p, ''); }]] });
   if (f.rem) {
     var re = f.rem, rtx = fillPlatzhalter('{AnredeInformell},\n\nich erinnere Dich an Deinen Termin am ' + fmtD(re.date) + ' um ' + re.time + ' Uhr bei Kreuzberg Ästhetik.\n\nSolltest Du den Termin nicht wahrnehmen können, gib mir bitte rechtzeitig Bescheid.\n\nManuel - Kreuzberg Ästhetik', p);
@@ -395,7 +395,7 @@ function renderPatients() {
     var fst = formStatus(p);
     ib('mail', 'Senden: E-Mail, Formulare' + (fst.t ? ' · ' + fst.t : ''), function (ev) {
       curP = p; var tx = anamMailTxt(p);
-      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(formMenuItems(p)));
+      tlMenu(ev, [['E-Mail schreiben', function () { openMail(); }], ['Anamnese per E-Mail senden', function () { sendForm(p, ['anamnese'], 'mail', 'Anamnesebogen', tx); }]].concat(anamInfo(p).ts ? [anamVollItem(p)] : [], formMenuItems(p)));
     }, 'Senden');
     popItems[popItems.length - 1].cls = 'st-' + fst.s;
     ib('euro', 'Rechnung', function (ev) {
