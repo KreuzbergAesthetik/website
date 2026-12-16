@@ -211,7 +211,7 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - App: `KS.mail()` in `sync.js` (EP `/abgleich` → `/mail`); `sendViaServer()` nutzt den Server, wenn `settings.mailServer` an ist und der Abgleich eingerichtet ist, sonst das Mailprogramm. Bei Fehlern fragt die App, ob das Mailprogramm geöffnet werden soll. Schalter und „Test-E-Mail an die Praxis senden“ unter Praxis → Geräte-Abgleich. Mails mit Anhang laufen unverändert über Teilen bzw. Mailprogramm.
 - Datenschutz: Der Text liegt auf dem Weg über den Server unverschlüsselt vor (nur HTTPS). Mit Anhängen erst nach Rücksprache mit der Datenschutzberatung.
 - Test: `tests/mail-server.mjs` (nachgebauter Server).
-- Einrichtung beim Praxisinhaber: neues, zweites Snippet in WPCode; der Webhoster muss Mails mit dem Absender manuel.fella@… senden dürfen (seit 16.12.2026; vorher info@…) (sonst SMTP-Plugin mit diesem Postfach).
+- Einrichtung beim Praxisinhaber: neues, zweites Snippet in WPCode; der Webhoster muss Mails mit dem Absender manuel.fella@xberg-aesthetik.de senden dürfen (seit 16.12.2026; vorher info@kreuzberg-aesthetik.de) (sonst SMTP-Plugin mit diesem Postfach).
 
 ## Geschützte PDF für Terminbestätigung und Terminerinnerung (07.12.2026)
 - Entscheidung des Praxisinhabers: Termindaten nur in einer passwortgeschützten PDF; Betreff und Mailtext nur mit Vornamen, ohne Termin. Passwort = Geburtsdatum TTMMJJJJ + PLZ + letzte 4 Ziffern der Handynummer. Fehlt eines davon, E-Mail oder Einwilligung (Feld „Terminerinnerung“ in der Info, `p.erinnerung`), wird nichts gesendet und der Grund angezeigt.
