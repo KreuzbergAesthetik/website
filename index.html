@@ -881,8 +881,8 @@ tr.ra-open .pt-wrap::after, tr.ra-open td::after, tr:focus-within .pt-wrap::afte
 #modal-inv .inv-rb{border:1px solid #cbd5e1;border-radius:9px;background:#eef3fa;box-shadow:0 1px 2px #0f172a10;padding:8px 11px;line-height:1.35}
 #modal-inv .inv-rb:hover{border-color:#8397b4;background:#e1eaf6}
 #modal-inv .foot-bar{border-top:1px solid #d6deea;padding-top:16px;margin-top:20px}
-#inv-flt,#inv-b-new{width:38px!important;height:38px!important;min-height:38px!important;align-self:center;display:inline-flex;align-items:center;justify-content:center;border-radius:10px!important;padding:0!important}
-#inv-flt svg{width:21px;height:21px}
+#inv-flt,#inv-b-exp,#inv-b-new{width:38px!important;height:38px!important;min-height:38px!important;align-self:center;display:inline-flex;align-items:center;justify-content:center;border-radius:10px!important;padding:0!important}
+#inv-flt svg,#inv-b-exp svg{width:21px;height:21px}
 #inv-b-new{font-size:26px;line-height:1}
 #inv-kind button{font-size:13px;line-height:1.3;padding:9px 7px;white-space:normal}
 .inv-kv-label{color:#73551c!important;font-weight:700;background:#fff7df;border-radius:5px;padding:3px 7px}
@@ -1138,14 +1138,14 @@ body { padding-bottom:84px; }
 /* Rechnungen: Überschrift, Umschalter, Suche und Knöpfe in einer Kopfzeile (breit: eine Zeile; schmal: Umschalter und Suche darunter) */
 #tab-rechnungen > .card > .card-header { flex-wrap:wrap; align-items:center; row-gap:8px; }
 #tab-rechnungen > .card > .card-header .card-title { order:0; }
-#tab-rechnungen #inv-flt { order:1; margin-left:auto; } #tab-rechnungen #inv-b-new { order:2; }
-#tab-rechnungen #inv-kind { order:3; flex:1 0 100%; width:100%; }
-#tab-rechnungen #inv-q { order:4; flex:1 0 100%; margin:0; }
+#tab-rechnungen #inv-flt { order:1; margin-left:auto; } #tab-rechnungen #inv-b-exp { order:2; } #tab-rechnungen #inv-b-new { order:3; }
+#tab-rechnungen #inv-kind { order:4; flex:1 0 100%; width:100%; }
+#tab-rechnungen #inv-q { order:5; flex:1 0 100%; margin:0; }
 @media (min-width:700px) {
   #tab-rechnungen #inv-kind { order:1; flex:0 0 auto; width:auto; }
   #tab-rechnungen #inv-kind button { flex:0 0 auto; white-space:nowrap; padding:9px 14px; }
   #tab-rechnungen #inv-q { order:2; flex:1 1 140px; max-width:240px; height:38px; min-width:0; }
-  #tab-rechnungen #inv-flt { order:3; } #tab-rechnungen #inv-b-new { order:4; }
+  #tab-rechnungen #inv-flt { order:3; } #tab-rechnungen #inv-b-exp { order:4; } #tab-rechnungen #inv-b-new { order:5; }
 }
 /* Reiter in der Kopfzeile: Unterstreichung nur so breit wie die Schrift, Farbe je Bereich */
 header nav .nav-btn { position:relative; --np:14px; }
@@ -1373,7 +1373,7 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .close-btn:hover { background:rgba(1,34,101,.08); }
 .tv-ib:not(.tv-tool):not(.tv-fbtn), .tv-hd .tv-ib { width:34px; height:34px; border-radius:50% !important; background:transparent; border:1px solid var(--pf-navy) !important; color:var(--pf-navy); }
 #inv-flt, #inv-b-new, .inv-flt { border-radius:50% !important; box-shadow:none !important; }
-.inv-flt { background:transparent; border:1px solid var(--pf-navy); color:var(--pf-navy); }
+.inv-flt, #inv-b-exp { background:transparent; border:1px solid var(--pf-navy); color:var(--pf-navy); }
 .inv-pay-ico { border-radius:50%; border-color:var(--pf-green); color:var(--pf-green); }
 .inv-pay-ico:hover { background:var(--pf-green); color:#fff; border-color:var(--pf-green); }
 @media (min-width:600px) { .iv-b:not(.iv-back) { border-radius:50% !important; width:40px; height:40px; box-shadow:none !important; } }
@@ -2323,6 +2323,7 @@ function kaStart() {
         <div class="seg" id="inv-kind"></div>
         <input type="text" id="inv-q" class="form-control" placeholder="Suchen: Name, Nummer, Betrag" autocomplete="off" oninput="renderInvoices()">
         <button type="button" class="inv-flt" id="inv-flt" onclick="invPerMenu(event)" title="Zeitraum der Anzeige wählen" aria-label="Zeitraum wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+        <button type="button" class="inv-flt" id="inv-b-exp" onclick="invExportOpen()" title="Rechnungen exportieren (für die Buchhaltung)" aria-label="Rechnungen exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
         <button type="button" class="btn btn-sm inv-plus" id="inv-b-new" onclick="invNew()" title="Neue Rechnung" aria-label="Neue Rechnung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 3) scale(.82)"><path d="M4 10h11"/><path d="M4 14h9"/><path d="M18 6.2A7 7 0 0 0 13.4 4.5 7.6 7.6 0 0 0 6 12c0 4.1 3.3 7.5 7.4 7.5 1.9 0 3.6-.7 4.8-1.9"/></g><path d="M19 2.5v6M16 5.5h6"/></svg></button>
       </div>
       <div id="entw-list" style="display:none"></div>
@@ -3507,7 +3508,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-16-b';
+var KA_V = '2026-12-17-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -5982,14 +5983,14 @@ async function saveInvoice() {
 function invDaysOld(i) { return Math.round((new Date(iso(new Date())) - new Date(i.date)) / 86400000); }
 function invLate(i) { return invDaysOld(i) > (parseInt(settings.zahlungsziel, 10) || 14); }
 var invPer = { k: 'alle', from: '', to: '' };
-function invPerRange() {
-  var n = new Date(), y = n.getFullYear(), m = n.getMonth(), iso0 = function (d) { return iso(d); }, k = invPer.k;
+function invPerRange(per) {
+  per = per || invPer; var n = new Date(), y = n.getFullYear(), m = n.getMonth(), iso0 = function (d) { return iso(d); }, k = per.k;
   if (k === 'monat') return [iso0(new Date(y, m, 1)), iso0(new Date(y, m + 1, 0))];
   if (k === 'lmonat') return [iso0(new Date(y, m - 1, 1)), iso0(new Date(y, m, 0))];
   if (k === 'quartal') { var q = Math.floor(m / 3) * 3; return [iso0(new Date(y, q, 1)), iso0(new Date(y, q + 3, 0))]; }
   if (k === 'jahr') return [y + '-01-01', y + '-12-31'];
   if (k === 'ljahr') return [(y - 1) + '-01-01', (y - 1) + '-12-31'];
-  if (k === 'eigen') return [invPer.from || '0000-01-01', invPer.to || '9999-12-31'];
+  if (k === 'eigen') return [per.from || '0000-01-01', per.to || '9999-12-31'];
   return null;
 }
 function invInRange(i) { var r = invPerRange(); return !r || (String(i.date) >= r[0] && String(i.date) <= r[1]); }
@@ -6009,6 +6010,60 @@ function invPerCustom() {
   document.body.appendChild(d); d.querySelector('#ip-from').value = invPer.from; d.querySelector('#ip-to').value = invPer.to;
   d.querySelector('#ip-no').onclick = function () { d.remove(); };
   d.querySelector('#ip-ok').onclick = function () { var f = d.querySelector('#ip-from').value, t = d.querySelector('#ip-to').value; if (!f && !t) { alert('Bitte mindestens ein Datum angeben.'); return; } if (f && t && f > t) { alert('Das Anfangsdatum liegt nach dem Enddatum.'); return; } invPer = { k: 'eigen', from: f, to: t }; d.remove(); renderInvoices(); };
+}
+/* ===== Rechnungen exportieren (Buchhaltung): ZIP mit einer PDF je Rechnung plus Tabellen (CSV) für Rechnungen und Zahlungen ===== */
+function exInvoices(per) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
+function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
+function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
+function exRows(list) {
+  var rows = [['Rechnungsnummer', 'Rechnungsdatum', 'Leistungsdatum', 'Empfänger', 'Netto', 'USt 7 %', 'USt 19 %', 'USt sonstige', 'Brutto', 'Status', 'Bezahlt', 'Offen', 'Storno zu Rechnung', 'Datei']], pays = [['Rechnungsnummer', 'Zahlungsnummer', 'Zahlungsdatum', 'Betrag', 'Zahlart', 'Empfänger']];
+  list.forEach(function (i) {
+    var byRate = {}; (i.items || []).forEach(function (it) { var rt = it.rate != null ? it.rate : 0, a = it.amount != null ? it.amount : r2(it.qty * it.price); byRate[rt] = (byRate[rt] || 0) + a; });
+    var v7 = 0, v19 = 0, vx = 0; Object.keys(byRate).map(Number).forEach(function (rt) { if (rt <= 0) return; var v = r2(byRate[rt] * rt / (100 + rt)); if (rt === 7) v7 += v; else if (rt === 19) v19 += v; else vx += v; });
+    var st = invState(i), paid = paidSum(i), nm = String(i.name || '').replace(/^(Frau|Herr|Divers)\s+/, '').trim();
+    rows.push([i.nr, fmtD(i.date), fmtD(i.leistung || i.date), nm, exNum(i.total - v7 - v19 - vx), exNum(v7), exNum(v19), exNum(vx), exNum(i.total), invStatusText(i), exNum(i.stornoFor || i.storniert ? 0 : (st.full && !(i.payments || []).length ? i.total : paid)), exNum(st.full ? 0 : i.total - paid), i.stornoFor || '', 'Rechnungen/' + invFile(i)]);
+    (i.payments || []).forEach(function (pm) { pays.push([i.nr, pm.nr || '', fmtD(pm.date), exNum(pm.amount), pm.art || '', nm]); });
+  });
+  return { rows: rows, pays: pays };
+}
+function invExportOpen() {
+  var old = document.getElementById('inv-exp'); if (old) old.remove();
+  var d = document.createElement('div'); d.className = 'ka-dlg'; d.id = 'inv-exp';
+  d.innerHTML = '<div class="ka-dlg-box" style="max-width:420px"><div class="ka-dlg-msg"><b>Rechnungen exportieren</b><div style="font-weight:400; font-size:13.5px; color:#475569; margin-top:6px">Eine ZIP-Datei mit allen Rechnungen als PDF (zum Hochladen in die Buchhaltung) und zwei Tabellen (Rechnungen, Zahlungen).</div></div>'
+    + '<div class="form-group"><label>Zeitraum (nach Rechnungsdatum)</label><select id="ex-per" class="form-control"></select></div>'
+    + '<div class="grid-2" id="ex-own" style="display:none"><div class="form-group"><label>Von</label><input type="date" id="ex-from" class="form-control"></div><div class="form-group"><label>Bis</label><input type="date" id="ex-to" class="form-control"></div></div>'
+    + '<div id="ex-info" style="font-size:14px; color:#0f172a; margin:4px 0 8px"></div>'
+    + '<div style="font-size:12.5px; color:#64748b; margin-bottom:14px">Die Dateien enthalten Namen und Anschriften der Patienten und sind nicht verschlüsselt. Bitte nur an Dein Buchhaltungsprogramm oder Deine Steuerberatung weitergeben.</div>'
+    + '<div class="ka-dlg-foot"><button type="button" class="btn btn-cancel" id="ex-no">Abbrechen</button><button type="button" class="btn btn-save" id="ex-ok">Exportieren</button></div></div>';
+  document.body.appendChild(d);
+  var sel = d.querySelector('#ex-per'), own = d.querySelector('#ex-own'), info = d.querySelector('#ex-info');
+  ['lmonat', 'monat', 'quartal', 'jahr', 'ljahr', 'alle', 'eigen'].forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = INV_PER_LBL[k]; sel.appendChild(o); });
+  var per = function () { return { k: sel.value, from: d.querySelector('#ex-from').value, to: d.querySelector('#ex-to').value }; };
+  var upd = function () {
+    own.style.display = sel.value === 'eigen' ? '' : 'none';
+    var l = exInvoices(per()), st = l.filter(function (i) { return i.stornoFor; }).length, off = l.filter(function (i) { return !invState(i).full; }).length;
+    info.textContent = l.length ? l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (st ? ', davon ' + st + ' Stornorechnung' + (st > 1 ? 'en' : '') : '') + (off ? ', ' + off + ' noch nicht bezahlt' : '') : 'In diesem Zeitraum gibt es keine Rechnungen.';
+    d.querySelector('#ex-ok').disabled = !l.length;
+  };
+  sel.onchange = upd; d.querySelector('#ex-from').onchange = upd; d.querySelector('#ex-to').onchange = upd; upd();
+  d.querySelector('#ex-no').onclick = function () { d.remove(); };
+  d.querySelector('#ex-ok').onclick = async function () {
+    var b = this, pr = per(), l = exInvoices(pr); if (!l.length) return;
+    b.disabled = true; b.textContent = 'Wird erstellt …';
+    try {
+      var zip = new ZipPart(), blob = function (u8) { return new Blob([u8]); }, crcOf = function (u8) { return (crcBytes(u8, 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0; }, logo = getLogoJpeg(), enc = new TextEncoder();
+      for (var k = 0; k < l.length; k++) {
+        var pdf = buildInvoicePdf(l[k], logo); if (!(pdf instanceof Uint8Array)) pdf = new Uint8Array(pdf);
+        zip.add('Rechnungen/' + invFile(l[k]), blob(pdf), crcOf(pdf));
+        if (k % 10 === 9) { b.textContent = 'Wird erstellt … ' + (k + 1) + ' von ' + l.length; await new Promise(function (r) { setTimeout(r, 0); }); }
+      }
+      var t = exRows(l), c1 = enc.encode(exCsv(t.rows)), c2 = enc.encode(exCsv(t.pays));
+      zip.add('Rechnungen.csv', blob(c1), crcOf(c1)); zip.add('Zahlungen.csv', blob(c2), crcOf(c2));
+      var rg = invPerRange(pr), nm = 'Rechnungen-' + (rg ? (pr.k === 'eigen' ? (pr.from || 'Anfang') + '-bis-' + (pr.to || iso(new Date())) : rg[0] + '-bis-' + rg[1]) : 'alle-' + iso(new Date())) + '.zip';
+      var out = zip.finish(), a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = nm; document.body.appendChild(a); a.click(); a.remove();
+      d.remove(); alert('Export erstellt: ' + l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + ' in ' + nm);
+    } catch (x) { b.disabled = false; b.textContent = 'Exportieren'; alert('Der Export konnte nicht erstellt werden. (' + (x && x.message ? x.message : 'unbekannter Fehler') + ')'); }
+  };
 }
 function invOpenInfo(range) {
   var l = invoices.filter(function (i) { return !invState(i).full && (!range || invInRange(i)); }), sum = 0, lateN = 0, lateSum = 0;
