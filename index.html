@@ -6013,6 +6013,7 @@ function invPerCustom() {
 }
 /* ===== Rechnungen exportieren (Buchhaltung): ZIP mit einer PDF je Rechnung plus Tabellen (CSV) für Rechnungen und Zahlungen ===== */
 function exInvoices(per) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
+function exAusgaben(per) { var r = invPerRange(per); return allAusgaben().filter(function (a) { return a.date && (!r || (String(a.date) >= r[0] && String(a.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
 function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
 function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
 function exRows(list) {
@@ -6029,7 +6030,7 @@ function exRows(list) {
 function invExportOpen() {
   var old = document.getElementById('inv-exp'); if (old) old.remove();
   var d = document.createElement('div'); d.className = 'ka-dlg'; d.id = 'inv-exp';
-  d.innerHTML = '<div class="ka-dlg-box" style="max-width:420px"><div class="ka-dlg-msg"><b>Rechnungen exportieren</b><div style="font-weight:400; font-size:13.5px; color:#475569; margin-top:6px">Eine ZIP-Datei mit allen Rechnungen als PDF (zum Hochladen in die Buchhaltung) und zwei Tabellen (Rechnungen, Zahlungen).</div></div>'
+  d.innerHTML = '<div class="ka-dlg-box" style="max-width:420px"><div class="ka-dlg-msg"><b>Rechnungen exportieren</b><div style="font-weight:400; font-size:13.5px; color:#475569; margin-top:6px">Eine ZIP-Datei mit allen Rechnungen als PDF (zum Hochladen in die Buchhaltung) und drei Tabellen (Rechnungen, Zahlungen, Ausgaben).</div></div>'
     + '<div class="form-group"><label>Zeitraum (nach Rechnungsdatum)</label><select id="ex-per" class="form-control"></select></div>'
     + '<div class="grid-2" id="ex-own" style="display:none"><div class="form-group"><label>Von</label><input type="date" id="ex-from" class="form-control"></div><div class="form-group"><label>Bis</label><input type="date" id="ex-to" class="form-control"></div></div>'
     + '<div id="ex-info" style="font-size:14px; color:#0f172a; margin:4px 0 8px"></div>'
@@ -6041,14 +6042,15 @@ function invExportOpen() {
   var per = function () { return { k: sel.value, from: d.querySelector('#ex-from').value, to: d.querySelector('#ex-to').value }; };
   var upd = function () {
     own.style.display = sel.value === 'eigen' ? '' : 'none';
-    var l = exInvoices(per()), st = l.filter(function (i) { return i.stornoFor; }).length, off = l.filter(function (i) { return !invState(i).full; }).length;
-    info.textContent = l.length ? l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (st ? ', davon ' + st + ' Stornorechnung' + (st > 1 ? 'en' : '') : '') + (off ? ', ' + off + ' noch nicht bezahlt' : '') : 'In diesem Zeitraum gibt es keine Rechnungen.';
-    d.querySelector('#ex-ok').disabled = !l.length;
+    var l = exInvoices(per()), na = exAusgaben(per()).length, st = l.filter(function (i) { return i.stornoFor; }).length, off = l.filter(function (i) { return !invState(i).full; }).length;
+    info.textContent = (l.length ? l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (st ? ', davon ' + st + ' Stornorechnung' + (st > 1 ? 'en' : '') : '') + (off ? ', ' + off + ' noch nicht bezahlt' : '') : 'In diesem Zeitraum gibt es keine Rechnungen')
+      + (na ? (l.length ? ' und ' : ', aber ') + na + (na === 1 ? ' Ausgabe' : ' Ausgaben') : '') + '.';
+    d.querySelector('#ex-ok').disabled = !l.length && !na;
   };
   sel.onchange = upd; d.querySelector('#ex-from').onchange = upd; d.querySelector('#ex-to').onchange = upd; upd();
   d.querySelector('#ex-no').onclick = function () { d.remove(); };
   d.querySelector('#ex-ok').onclick = async function () {
-    var b = this, pr = per(), l = exInvoices(pr); if (!l.length) return;
+    var b = this, pr = per(), l = exInvoices(pr), ag = exAusgaben(pr); if (!l.length && !ag.length) return;
     b.disabled = true; b.textContent = 'Wird erstellt …';
     try {
       var zip = new ZipPart(), blob = function (u8) { return new Blob([u8]); }, crcOf = function (u8) { return (crcBytes(u8, 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0; }, logo = getLogoJpeg(), enc = new TextEncoder();
@@ -6059,9 +6061,11 @@ function invExportOpen() {
       }
       var t = exRows(l), c1 = enc.encode(exCsv(t.rows)), c2 = enc.encode(exCsv(t.pays));
       zip.add('Rechnungen.csv', blob(c1), crcOf(c1)); zip.add('Zahlungen.csv', blob(c2), crcOf(c2));
+      var c3 = enc.encode(exCsv([['Datum', 'Beschreibung', 'Kategorie', 'Betrag netto', 'Herkunft']].concat(ag.map(function (a) { return [fmtD(a.date), a.text || '', a.kat || '', exNum(a.betrag), a.auto ? 'Wareneingang (automatisch aus dem Lager)' : 'erfasst']; }))));
+      zip.add('Ausgaben.csv', blob(c3), crcOf(c3));
       var rg = invPerRange(pr), nm = 'Rechnungen-' + (rg ? (pr.k === 'eigen' ? (pr.from || 'Anfang') + '-bis-' + (pr.to || iso(new Date())) : rg[0] + '-bis-' + rg[1]) : 'alle-' + iso(new Date())) + '.zip';
       var out = zip.finish(), a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = nm; document.body.appendChild(a); a.click(); a.remove();
-      d.remove(); alert('Export erstellt: ' + l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + ' in ' + nm);
+      d.remove(); alert('Export erstellt: ' + l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (ag.length ? ' und ' + ag.length + (ag.length === 1 ? ' Ausgabe' : ' Ausgaben') : '') + ' in ' + nm);
     } catch (x) { b.disabled = false; b.textContent = 'Exportieren'; alert('Der Export konnte nicht erstellt werden. (' + (x && x.message ? x.message : 'unbekannter Fehler') + ')'); }
   };
 }

@@ -26,6 +26,7 @@ try {
       Object.assign(mk('KV-1', d0(1, 5), 'Frau Kostenvoranschlag', [{ text: 'KV', qty: 1, price: 10, amount: 10, rate: 19 }]), { kind: 'kv' })
     );
     invoices[2].storniert = true;
+    ausgaben.length = 0; ausgaben.push({ id: 'a1', date: d0(0, 15), text: 'Praxismiete; Januar', kat: 'Raum', betrag: 500 }, { id: 'a2', date: d0(1, 15), text: 'Verbrauchsmaterial', kat: 'Material und Waren', betrag: 42.5 });
     // Rechnungen-Seite, Button
     switchTab('rechnungen'); renderInvoices(); await wait(200);
     out.button = !!document.getElementById('inv-b-exp') && document.getElementById('inv-b-exp').getBoundingClientRect().width > 20;
@@ -34,20 +35,20 @@ try {
     const dlg = document.getElementById('inv-exp');
     out.standardLetzterMonat = dlg.querySelector('#ex-per').value === 'lmonat';
     dlg.querySelector('#ex-per').value = 'alle'; dlg.querySelector('#ex-per').onchange(); await wait(50);
-    out.info = /4 Rechnungen, davon 1 Stornorechnung, 1 noch nicht bezahlt/.test(dlg.querySelector('#ex-info').textContent);
+    out.info = /4 Rechnungen, davon 1 Stornorechnung, 1 noch nicht bezahlt und 2 Ausgaben\./.test(dlg.querySelector('#ex-info').textContent);
     // Eigener Zeitraum: nur Januar
     dlg.querySelector('#ex-per').value = 'eigen'; dlg.querySelector('#ex-from').value = d0(0, 1); dlg.querySelector('#ex-to').value = d0(0, 31); dlg.querySelector('#ex-per').onchange(); await wait(50);
-    out.eigenerZeitraum = /^2 Rechnungen/.test(dlg.querySelector('#ex-info').textContent) && dlg.querySelector('#ex-own').style.display !== 'none';
+    out.eigenerZeitraum = /^2 Rechnungen.* und 1 Ausgabe\.$/.test(dlg.querySelector('#ex-info').textContent) && dlg.querySelector('#ex-own').style.display !== 'none';
     dlg.querySelector('#ex-per').value = 'alle'; dlg.querySelector('#ex-per').onchange(); await wait(50);
     // Export ausführen und ZIP einlesen
     let zipBlob = null, fname = ''; const cu = URL.createObjectURL; URL.createObjectURL = b => { zipBlob = b; return 'blob:x'; }; const ac = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { fname = this.download; return; } return ac.call(this); };
     dlg.querySelector('#ex-ok').click(); for (let k = 0; k < 50 && !zipBlob; k++) await wait(100);
     URL.createObjectURL = cu; HTMLAnchorElement.prototype.click = ac;
     if (!zipBlob) return { fehler: meldung, fname };
-    out.zipErstellt = !!zipBlob && /^Rechnungen-alle-\d{4}-\d{2}-\d{2}\.zip$/.test(fname) && /4 Rechnungen/.test(meldung);
+    out.zipErstellt = !!zipBlob && /^Rechnungen-alle-\d{4}-\d{2}-\d{2}\.zip$/.test(fname) && /4 Rechnungen und 2 Ausgaben/.test(meldung);
     out.dialogZu = !document.getElementById('inv-exp');
     const map = await readZipBlob(zipBlob), names = Object.keys(map).sort();
-    out.dateien = names.join('|') === ['Rechnungen.csv', 'Rechnungen/Rechnung-RE-1.pdf', 'Rechnungen/Rechnung-RE-2.pdf', 'Rechnungen/Rechnung-RE-3.pdf', 'Rechnungen/Rechnung-RE-4.pdf', 'Zahlungen.csv'].sort().join('|') || names.join('|');
+    out.dateien = names.join('|') === ['Ausgaben.csv', 'Rechnungen.csv', 'Rechnungen/Rechnung-RE-1.pdf', 'Rechnungen/Rechnung-RE-2.pdf', 'Rechnungen/Rechnung-RE-3.pdf', 'Rechnungen/Rechnung-RE-4.pdf', 'Zahlungen.csv'].sort().join('|') || names.join('|');
     const head = new Uint8Array(await map['Rechnungen/Rechnung-RE-1.pdf'].slice(0, 5).arrayBuffer());
     out.pdf = String.fromCharCode(...head) === '%PDF-';
     const csv = await map['Rechnungen.csv'].text(), zl = csv.replace(/^\uFEFF/, '').trim().split('\r\n').map(x => x);
@@ -61,6 +62,12 @@ try {
     out.storno = zl[3].includes(';Storniert') && zl[4].includes('Stornorechnung zu Rechnung RE-3') && zl[4].includes(';-80,00;') && zl[4].includes(';RE-3;');
     const zp = (await map['Zahlungen.csv'].text()).replace(/^\uFEFF/, '').trim().split('\r\n');
     out.zahlungen = zp.length === 3 && zp[0] === 'Rechnungsnummer;Zahlungsnummer;Zahlungsdatum;Betrag;Zahlart;Empfänger' && zp[1].startsWith('RE-1;Z-1;') && zp[1].includes(';129,70;Karte;') && zp[2].includes(';40,00;Bar;');
+    const ag = (await map['Ausgaben.csv'].text()).trim().split('\r\n');
+    out.ausgaben = ag.length === 3 && ag[0] === 'Datum;Beschreibung;Kategorie;Betrag netto;Herkunft' && ag[1].includes('"Praxismiete; Januar";Raum;500,00;erfasst') && ag[2].includes(';Verbrauchsmaterial;Material und Waren;42,50;erfasst');
+    // Nur Ausgaben im Zeitraum (keine Rechnungen): Export bleibt möglich
+    invoices.length = 0; invExportOpen(); await wait(50); const d3 = document.getElementById('inv-exp'); d3.querySelector('#ex-per').value = 'alle'; d3.querySelector('#ex-per').onchange(); await wait(50);
+    out.nurAusgaben = d3.querySelector('#ex-ok').disabled === false && /keine Rechnungen, aber 2 Ausgaben\./.test(d3.querySelector('#ex-info').textContent); d3.querySelector('#ex-no').click();
+    ausgaben.length = 0;
     // Leerer Zeitraum: Export gesperrt
     invExportOpen(); await wait(50); const d2 = document.getElementById('inv-exp'); d2.querySelector('#ex-per').value = 'ljahr'; d2.querySelector('#ex-per').onchange(); await wait(50);
     out.leerGesperrt = d2.querySelector('#ex-ok').disabled === true && /keine Rechnungen/.test(d2.querySelector('#ex-info').textContent);
