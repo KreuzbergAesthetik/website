@@ -3,13 +3,14 @@ function exInvoices(per) { var r = invPerRange(per); return invoices.filter(func
 function exAusgaben(per) { var r = invPerRange(per); return allAusgaben().filter(function (a) { return a.date && (!r || (String(a.date) >= r[0] && String(a.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
 function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
 function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
-function exRows(list) {
+function exRows(list, o) {
+  o = o || { pdf: true, namen: true };
   var rows = [['Rechnungsnummer', 'Rechnungsdatum', 'Leistungsdatum', 'Empfänger', 'Netto', 'USt 7 %', 'USt 19 %', 'USt sonstige', 'Brutto', 'Status', 'Bezahlt', 'Offen', 'Storno zu Rechnung', 'Datei']], pays = [['Rechnungsnummer', 'Zahlungsnummer', 'Zahlungsdatum', 'Betrag', 'Zahlart', 'Empfänger']];
   list.forEach(function (i) {
     var byRate = {}; (i.items || []).forEach(function (it) { var rt = it.rate != null ? it.rate : 0, a = it.amount != null ? it.amount : r2(it.qty * it.price); byRate[rt] = (byRate[rt] || 0) + a; });
     var v7 = 0, v19 = 0, vx = 0; Object.keys(byRate).map(Number).forEach(function (rt) { if (rt <= 0) return; var v = r2(byRate[rt] * rt / (100 + rt)); if (rt === 7) v7 += v; else if (rt === 19) v19 += v; else vx += v; });
-    var st = invState(i), paid = paidSum(i), nm = String(i.name || '').replace(/^(Frau|Herr|Divers)\s+/, '').trim();
-    rows.push([i.nr, fmtD(i.date), fmtD(i.leistung || i.date), nm, exNum(i.total - v7 - v19 - vx), exNum(v7), exNum(v19), exNum(vx), exNum(i.total), invStatusText(i), exNum(i.stornoFor || i.storniert ? 0 : (st.full && !(i.payments || []).length ? i.total : paid)), exNum(st.full ? 0 : i.total - paid), i.stornoFor || '', 'Rechnungen/' + invFile(i)]);
+    var st = invState(i), paid = paidSum(i), nm = o.namen ? String(i.name || '').replace(/^(Frau|Herr|Divers)\s+/, '').trim() : '';
+    rows.push([i.nr, fmtD(i.date), fmtD(i.leistung || i.date), nm, exNum(i.total - v7 - v19 - vx), exNum(v7), exNum(v19), exNum(vx), exNum(i.total), invStatusText(i), exNum(i.stornoFor || i.storniert ? 0 : (st.full && !(i.payments || []).length ? i.total : paid)), exNum(st.full ? 0 : i.total - paid), i.stornoFor || '', o.pdf ? 'Rechnungen/' + invFile(i) : '']);
     (i.payments || []).forEach(function (pm) { pays.push([i.nr, pm.nr || '', fmtD(pm.date), exNum(pm.amount), pm.art || '', nm]); });
   });
   return { rows: rows, pays: pays };
@@ -21,7 +22,9 @@ function invExportOpen() {
     + '<div class="form-group"><label>Zeitraum (nach Rechnungsdatum)</label><select id="ex-per" class="form-control"></select></div>'
     + '<div class="grid-2" id="ex-own" style="display:none"><div class="form-group"><label>Von</label><input type="date" id="ex-from" class="form-control"></div><div class="form-group"><label>Bis</label><input type="date" id="ex-to" class="form-control"></div></div>'
     + '<div id="ex-info" style="font-size:14px; color:#0f172a; margin:4px 0 8px"></div>'
-    + '<div style="font-size:12.5px; color:#64748b; margin-bottom:14px">Die Dateien enthalten Namen und Anschriften der Patienten und sind nicht verschlüsselt. Bitte nur an Dein Buchhaltungsprogramm oder Deine Steuerberatung weitergeben.</div>'
+    + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0"><input type="checkbox" id="ex-pdf" checked style="width:auto; margin:0"> Rechnungs-PDFs beilegen</label>'
+    + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0 10px"><input type="checkbox" id="ex-namen" checked style="width:auto; margin:0"> Namen der Patienten in den Tabellen</label>'
+    + '<div style="font-size:12.5px; color:#64748b; margin-bottom:14px">PDFs enthalten Namen, Anschriften und Leistungen der Patienten. Ohne Haken bei beidem bleiben nur Rechnungsnummern, Beträge und Daten übrig. Die Dateien sind nicht verschlüsselt. Bitte nur an Dein Buchhaltungsprogramm oder Deine Steuerberatung weitergeben.</div>'
     + '<div class="ka-dlg-foot"><button type="button" class="btn btn-cancel" id="ex-no">Abbrechen</button><button type="button" class="btn btn-save" id="ex-ok">Exportieren</button></div></div>';
   document.body.appendChild(d);
   var sel = d.querySelector('#ex-per'), own = d.querySelector('#ex-own'), info = d.querySelector('#ex-info');
@@ -41,12 +44,13 @@ function invExportOpen() {
     b.disabled = true; b.textContent = 'Wird erstellt …';
     try {
       var zip = new ZipPart(), blob = function (u8) { return new Blob([u8]); }, crcOf = function (u8) { return (crcBytes(u8, 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0; }, logo = getLogoJpeg(), enc = new TextEncoder();
-      for (var k = 0; k < l.length; k++) {
+      var opt = { pdf: d.querySelector('#ex-pdf').checked, namen: d.querySelector('#ex-namen').checked };
+      for (var k = 0; opt.pdf && k < l.length; k++) {
         var pdf = buildInvoicePdf(l[k], logo); if (!(pdf instanceof Uint8Array)) pdf = new Uint8Array(pdf);
         zip.add('Rechnungen/' + invFile(l[k]), blob(pdf), crcOf(pdf));
         if (k % 10 === 9) { b.textContent = 'Wird erstellt … ' + (k + 1) + ' von ' + l.length; await new Promise(function (r) { setTimeout(r, 0); }); }
       }
-      var t = exRows(l), c1 = enc.encode(exCsv(t.rows)), c2 = enc.encode(exCsv(t.pays));
+      var t = exRows(l, opt), c1 = enc.encode(exCsv(t.rows)), c2 = enc.encode(exCsv(t.pays));
       zip.add('Rechnungen.csv', blob(c1), crcOf(c1)); zip.add('Zahlungen.csv', blob(c2), crcOf(c2));
       var c3 = enc.encode(exCsv([['Datum', 'Beschreibung', 'Kategorie', 'Betrag netto', 'Herkunft']].concat(ag.map(function (a) { return [fmtD(a.date), a.text || '', a.kat || '', exNum(a.betrag), a.auto ? 'Wareneingang (automatisch aus dem Lager)' : 'erfasst']; }))));
       zip.add('Ausgaben.csv', blob(c3), crcOf(c3));

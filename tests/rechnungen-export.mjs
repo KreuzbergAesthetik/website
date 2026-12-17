@@ -64,6 +64,17 @@ try {
     out.zahlungen = zp.length === 3 && zp[0] === 'Rechnungsnummer;Zahlungsnummer;Zahlungsdatum;Betrag;Zahlart;Empfänger' && zp[1].startsWith('RE-1;Z-1;') && zp[1].includes(';129,70;Karte;') && zp[2].includes(';40,00;Bar;');
     const ag = (await map['Ausgaben.csv'].text()).trim().split('\r\n');
     out.ausgaben = ag.length === 3 && ag[0] === 'Datum;Beschreibung;Kategorie;Betrag netto;Herkunft' && ag[1].includes('"Praxismiete; Januar";Raum;500,00;erfasst') && ag[2].includes(';Verbrauchsmaterial;Material und Waren;42,50;erfasst');
+    // Nur Tabellen: ohne PDFs und ohne Patientennamen
+    invExportOpen(); await wait(50); const d4 = document.getElementById('inv-exp'); d4.querySelector('#ex-per').value = 'alle'; d4.querySelector('#ex-per').onchange();
+    out.haken = d4.querySelector('#ex-pdf').checked === true && d4.querySelector('#ex-namen').checked === true;
+    d4.querySelector('#ex-pdf').checked = false; d4.querySelector('#ex-namen').checked = false;
+    let zip2 = null; const cu2 = URL.createObjectURL; URL.createObjectURL = b => { zip2 = b; return 'blob:y'; }; const ac2 = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) return; return ac2.call(this); };
+    d4.querySelector('#ex-ok').click(); for (let k = 0; k < 50 && !zip2; k++) await wait(100);
+    URL.createObjectURL = cu2; HTMLAnchorElement.prototype.click = ac2;
+    const m2 = await readZipBlob(zip2), n2 = Object.keys(m2).sort().join('|');
+    out.nurTabellen = n2 === 'Ausgaben.csv|Rechnungen.csv|Zahlungen.csv';
+    const c2 = (await m2['Rechnungen.csv'].text()).trim().split('\r\n'), z2 = (await m2['Zahlungen.csv'].text()).trim().split('\r\n');
+    out.ohneNamen = c2.length === 5 && !/Beispiel|Muster|Test/.test(c2.join('')) && c2[1].startsWith('RE-1;') && /;;110,00;/.test(c2[1].replace(/^[^;]*;[^;]*;[^;]*/, '')) && !/Rechnungen\//.test(c2.join('')) && !/Beispiel|Muster|Test/.test(z2.join('')) && z2[1].includes(';129,70;Karte;');
     // Nur Ausgaben im Zeitraum (keine Rechnungen): Export bleibt möglich
     invoices.length = 0; invExportOpen(); await wait(50); const d3 = document.getElementById('inv-exp'); d3.querySelector('#ex-per').value = 'alle'; d3.querySelector('#ex-per').onchange(); await wait(50);
     out.nurAusgaben = d3.querySelector('#ex-ok').disabled === false && /keine Rechnungen, aber 2 Ausgaben\./.test(d3.querySelector('#ex-info').textContent); d3.querySelector('#ex-no').click();
