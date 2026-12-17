@@ -121,7 +121,7 @@ var EXT = (function () {
     ui(); try { if (document.querySelector('#tab-kalender.active')) renderCal(); } catch (x) {}
   }
   /* ---- Anzeige ---- */
-  function label(t) { return settings.extHide ? 'Privat' : (t || 'Privat'); }
+  function label(t) { return (settings.extHide || window.calHide) ? 'Privat' : (t || 'Privat'); }
   function blocks(k) {
     var l = S.byDay[k]; if (!l || !settings.extUrl) return ''; var out = '';
     l.forEach(function (x) {

@@ -20,7 +20,7 @@ function evBlock(e, lane, lanes) {
   var pos = lanes > 1 ? 'left:calc(' + (lane * 100 / lanes) + '% + 2px);right:auto;width:calc(' + (100 / lanes) + '% - 4px);' : '';
   var cats = evKats(e), seg = '', chips = '';
   if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + c.color + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + c.color + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
-  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + esc(e.behandlung) + '">' + seg + evFlag(e) + '<b>' + e.time + '</b> ' + nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips + '</div>';
+  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + (calHide ? '' : esc(e.behandlung)) + '">' + seg + (calHide ? '' : evFlag(e)) + '<b>' + e.time + '</b> ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips) + '</div>';
 }
 
 /* Überlappende Termine nebeneinander statt übereinander */
@@ -84,7 +84,7 @@ function monthGrid() {
     var list = events.filter(function (e) { return e.date === k; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
     html += '<div class="mc' + (d.getMonth() !== m ? ' out' : '') + (k === today ? ' today' : '') + '" onclick="openDay(\'' + k + '\')"><div class="n">' + d.getDate() + '</div>';
     list.slice(0, 3).forEach(function (e) {
-      html += '<div class="mp' + (e.status === 'Bestätigt' ? ' ok' : '') + '" onclick="event.stopPropagation();openTerminView(' + e.id + ')" style="cursor:pointer;' + col(e) + '">' + e.time + ' ' + nmHtml(eventPatientDisplay(e)) + '</div>';
+      html += '<div class="mp' + (e.status === 'Bestätigt' ? ' ok' : '') + '" onclick="event.stopPropagation();openTerminView(' + e.id + ')" style="cursor:pointer;' + col(e) + '">' + e.time + ' ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e))) + '</div>';
     });
     if (list.length > 3) html += '<div style="color:#64748b;margin-top:2px;">+' + (list.length - 3) + ' weitere</div>';
     html += EXT.pills(k);
@@ -164,6 +164,34 @@ function step(n) {
   renderCal();
 }
 function goToday() { cur = new Date(); renderCal(); }
+/* Patientendaten im Kalender ausblenden (z. B. für einen Screenshot): nur Zeiten und Belegung, nicht gespeichert */
+var calHide = false; window.calHide = false;
+function calHideTog() { calHide = !calHide; window.calHide = calHide; calHideUi(); renderCal(); }
+function calHideUi() { var b = document.getElementById('cal-hide'); if (!b) return; b.classList.toggle('on', calHide); b.setAttribute('aria-pressed', calHide ? 'true' : 'false'); b.title = calHide ? 'Patientendaten wieder einblenden' : 'Patientendaten ausblenden'; b.querySelector('.ch-t').textContent = calHide ? 'Patientendaten ausgeblendet' : 'Patientendaten ausblenden'; }
+/* Wischen: im Kalender nach links = weiter, nach rechts = zurück (Tag, Woche, Monat). Läuft die Ansicht seitlich über, zählt nur ein Wisch am Rand. */
+(function () {
+  var t0 = null;
+  function box() { return document.getElementById('cal-body'); }
+  document.addEventListener('touchstart', function (e) {
+    var b = box(); t0 = null;
+    if (!b || !b.contains(e.target) || e.touches.length !== 1) return;
+    var t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, sl: b.scrollLeft, st: b.scrollTop, ts: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) { if (t0 && (e.touches.length !== 1 || (drag && drag.on))) t0 = null; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    var b = box(), s = t0; t0 = null;
+    if (!s || !b || (drag && drag.on) || !e.changedTouches.length) return;
+    var t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - s.ts > 900) return;
+    if (b.scrollLeft !== s.sl) return;
+    var edgeL = b.scrollLeft <= 1, edgeR = b.scrollLeft + b.clientWidth >= b.scrollWidth - 1;
+    if (dx < 0 && !edgeR) return;
+    if (dx > 0 && !edgeL) return;
+    noClick = true; setTimeout(function () { noClick = false; }, 400);
+    step(dx < 0 ? 1 : -1);
+    b = box(); if (b) { b.classList.remove('sw-l', 'sw-r'); void b.offsetWidth; b.classList.add(dx < 0 ? 'sw-l' : 'sw-r'); }
+  }, { passive: true });
+})();
 function openDay(k) { var p = k.split('-'); cur = new Date(+p[0], +p[1] - 1, +p[2]); view = 'tag'; renderCal(); }
 var tDur = 60, tPatientId = null;
 function toMin(t) { var p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
