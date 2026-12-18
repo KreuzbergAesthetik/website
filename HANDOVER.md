@@ -277,3 +277,8 @@ Ziel: Fotos vom Handy direkt im WLAN zum Tablet übertragen, ohne Server und ohn
 - Datenschutz: Die Dateien enthalten Namen und Anschriften der Patienten und sind unverschlüsselt (Hinweis im Dialog). Ob die Übermittlung an das Buchhaltungsprogramm datenschutzrechtlich passt (Auftragsverarbeitung), klärt die Praxisinhaberin bzw. der Praxisinhaber mit der Datenschutzberatung.
 - Accountable-AVV: Accountable bietet laut eigener Seite einen Auftragsverarbeitungsvertrag nach Art. 28 DSGVO an (https://www.accountable.de/avv/, Vertragspartner Accountable SA, Brüssel). Abschluss und Prüfung (Unterauftragsverarbeiter, Verarbeitung zur Produktentwicklung) liegen beim Praxisinhaber.
 - Test: `tests/rechnungen-export.mjs` (erfundene Rechnungen und Ausgaben, ZIP wird mit `readZipBlob` zurückgelesen).
+
+## Kalender: Wischen und Patientendaten ausblenden (17.12.2026, Version 2026-12-17-b)
+- Wischen im Kalender (`index.html`, Block nach `goToday()`): nach links = weiter, nach rechts = zurück, je nach Ansicht Tag, Woche oder Monat (ruft `step(±1)`). Mindestens 70 px waagerecht, deutlich mehr waagerecht als senkrecht. Läuft die Ansicht seitlich über, zählt nur ein Wisch am Rand; beim Verschieben eines Termins (langes Drücken) wird nicht geblättert.
+- Knopf „Patientendaten ausblenden“ (`#cal-hide`, `calHideTog()`): zeigt in Tag, Woche und Monat nur Zeit und „belegt“ (kein Name, keine Behandlung, keine Kategorienamen, kein To-Do-Zeichen); externe Kalendertitel erscheinen als „Privat“ (`extcal.js`, `window.calHide`). Gilt nur bis zum Neuladen, wird nicht gespeichert. Termine lassen sich weiter antippen.
+- Annahme: Die Sprachnachricht war undeutlich; umgesetzt ist „nur Belegung/Zeiten sichtbar“. Test: `tests/kalender-wischen.mjs`.
