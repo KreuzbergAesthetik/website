@@ -6,7 +6,7 @@
 .seg button { background:#fff; border:none; padding:7px 14px; font-size:13px; color:#475569; cursor:pointer; }
 .seg button.on { background:var(--pf-navy); color:#fff; }
 .cal-nav { display:flex; align-items:center; gap:6px; }
-.cal-hide { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; font-size:12px; white-space:nowrap; } .btn.cal-hide.on { background:#334155; color:#fff; border-color:#334155; }
+.cal-nav .btn.cal-hide { display:inline-flex; align-items:center; justify-content:center; padding:7px 9px; flex:0 0 auto; } .btn.cal-hide.on { background:#334155; color:#fff; border-color:#334155; }
 #cal-body.sw-l { animation:calSwL .18s ease-out; } #cal-body.sw-r { animation:calSwR .18s ease-out; }
 @keyframes calSwL { from { transform:translateX(28px); opacity:.4; } to { transform:none; opacity:1; } } @keyframes calSwR { from { transform:translateX(-28px); opacity:.4; } to { transform:none; opacity:1; } }
 .cal-nav .btn { padding:7px 12px; }

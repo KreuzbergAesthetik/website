@@ -167,7 +167,7 @@ function goToday() { cur = new Date(); renderCal(); }
 /* Patientendaten im Kalender ausblenden (z. B. für einen Screenshot): nur Zeiten und Belegung, nicht gespeichert */
 var calHide = false; window.calHide = false;
 function calHideTog() { calHide = !calHide; window.calHide = calHide; calHideUi(); renderCal(); }
-function calHideUi() { var b = document.getElementById('cal-hide'); if (!b) return; b.classList.toggle('on', calHide); b.setAttribute('aria-pressed', calHide ? 'true' : 'false'); b.title = calHide ? 'Patientendaten wieder einblenden' : 'Patientendaten ausblenden'; b.querySelector('.ch-t').textContent = calHide ? 'Patientendaten ausgeblendet' : 'Patientendaten ausblenden'; }
+function calHideUi() { var b = document.getElementById('cal-hide'); if (!b) return; b.classList.toggle('on', calHide); b.setAttribute('aria-pressed', calHide ? 'true' : 'false'); b.title = calHide ? 'Namen sind ausgeblendet, antippen zum Einblenden' : 'Namen ausblenden'; b.setAttribute('aria-label', b.title); b.querySelector('.ch-open').style.display = calHide ? 'none' : ''; b.querySelector('.ch-closed').style.display = calHide ? '' : 'none'; }
 /* Wischen: im Kalender nach links = weiter, nach rechts = zurück (Tag, Woche, Monat). Läuft die Ansicht seitlich über, zählt nur ein Wisch am Rand. */
 (function () {
   var t0 = null;
