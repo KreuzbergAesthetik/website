@@ -75,6 +75,24 @@ try {
     out.nurTabellen = n2 === 'Ausgaben.csv|Rechnungen.csv|Zahlungen.csv';
     const c2 = (await m2['Rechnungen.csv'].text()).trim().split('\r\n'), z2 = (await m2['Zahlungen.csv'].text()).trim().split('\r\n');
     out.ohneNamen = c2.length === 5 && !/Beispiel|Muster|Test/.test(c2.join('')) && c2[1].startsWith('RE-1;') && /;;110,00;/.test(c2[1].replace(/^[^;]*;[^;]*;[^;]*/, '')) && !/Rechnungen\//.test(c2.join('')) && !/Beispiel|Muster|Test/.test(z2.join('')) && z2[1].includes(';129,70;Karte;');
+    // Nur offene Rechnungen: bezahlt (RE-1), Storno-Paar (RE-3/RE-4), Kostenvoranschlag und Test-Rechnung fallen heraus; Teilzahlung (RE-2) und offen (RE-5) bleiben
+    invoices.push(mk('RE-5', d0(1, 6), 'Frau Cora Offen', [{ text: 'Behandlung D', qty: 1, price: 60, amount: 60, rate: 19 }]), Object.assign(mk('T-1', d0(1, 7), 'Frau Testfall', [{ text: 'Test', qty: 1, price: 5, amount: 5, rate: 19 }]), { kind: 'test' }));
+    out.offenListe = exInvoices({ k: 'alle' }, true).map(i => i.nr).join(',') === 'RE-2,RE-5' && exInvoices({ k: 'alle' }, false).map(i => i.nr).join(',') === 'RE-1,RE-2,RE-3,RE-4,RE-5';
+    invExportOpen(); await wait(50); const d5 = document.getElementById('inv-exp'); d5.querySelector('#ex-per').value = 'alle'; d5.querySelector('#ex-per').onchange(); await wait(50);
+    out.offenAusStandard = d5.querySelector('#ex-offen').checked === false && /^5 Rechnungen, davon 1 Stornorechnung, 2 noch nicht bezahlt und 2 Ausgaben\.$/.test(d5.querySelector('#ex-info').textContent);
+    d5.querySelector('#ex-offen').checked = true; d5.querySelector('#ex-offen').onchange(); await wait(50);
+    out.offenInfo = /^2 Rechnungen und 2 Ausgaben\.$/.test(d5.querySelector('#ex-info').textContent);
+    let zip3 = null, msg3 = ''; window.alert = m => { msg3 = m; }; const cu3 = URL.createObjectURL; URL.createObjectURL = b => { zip3 = b; return 'blob:z'; }; const ac3 = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) return; return ac3.call(this); };
+    d5.querySelector('#ex-ok').click(); for (let k = 0; k < 50 && !zip3; k++) await wait(100);
+    URL.createObjectURL = cu3; HTMLAnchorElement.prototype.click = ac3;
+    const m3 = await readZipBlob(zip3);
+    out.offenDateien = Object.keys(m3).sort().join('|') === ['Ausgaben.csv', 'Rechnungen.csv', 'Rechnungen/Rechnung-RE-2.pdf', 'Rechnungen/Rechnung-RE-5.pdf', 'Zahlungen.csv'].sort().join('|') && /2 Rechnungen und 2 Ausgaben/.test(msg3);
+    const b3 = new Uint8Array(await m3['Rechnungen.csv'].slice(0, 3).arrayBuffer()), c3 = (await m3['Rechnungen.csv'].text()).replace(/^\uFEFF/, '').trim().split('\r\n'), z3 = (await m3['Zahlungen.csv'].text()).replace(/^\uFEFF/, '').trim().split('\r\n'), g3 = (await m3['Ausgaben.csv'].text()).trim().split('\r\n');
+    out.offenCsv = b3[0] === 0xEF && c3.length === 3 && c3[1].startsWith('RE-2;') && c3[2].startsWith('RE-5;') && c3[2].includes(';60,00;') && !/RE-1|RE-3|RE-4|KV-1|T-1/.test(c3.slice(1).join('\n').replace(/;Rechnungen\/Rechnung-[^;]*$/gm, ''));
+    out.offenZahlungen = z3.length === 2 && z3[1].startsWith('RE-2;Z-2;') && g3.length === 3;
+    // Nur offen und keine offene Rechnung im Zeitraum: Hinweis, Export nur noch wegen Ausgaben möglich
+    const keep = invoices.splice(0); invoices.push(keep[0], keep[2], keep[3]); d5.remove(); invExportOpen(); await wait(50); const d6 = document.getElementById('inv-exp'); d6.querySelector('#ex-per').value = 'alle'; d6.querySelector('#ex-offen').checked = true; d6.querySelector('#ex-per').onchange(); await wait(50);
+    out.offenLeer = /keine offenen Rechnungen, aber 2 Ausgaben\.$/.test(d6.querySelector('#ex-info').textContent) && d6.querySelector('#ex-ok').disabled === false; d6.remove();
     // Nur Ausgaben im Zeitraum (keine Rechnungen): Export bleibt möglich
     invoices.length = 0; invExportOpen(); await wait(50); const d3 = document.getElementById('inv-exp'); d3.querySelector('#ex-per').value = 'alle'; d3.querySelector('#ex-per').onchange(); await wait(50);
     out.nurAusgaben = d3.querySelector('#ex-ok').disabled === false && /keine Rechnungen, aber 2 Ausgaben\./.test(d3.querySelector('#ex-info').textContent); d3.querySelector('#ex-no').click();

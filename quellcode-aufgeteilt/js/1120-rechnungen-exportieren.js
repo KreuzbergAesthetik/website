@@ -1,5 +1,5 @@
 /* ===== Rechnungen exportieren (Buchhaltung): ZIP mit einer PDF je Rechnung plus Tabellen (CSV) für Rechnungen und Zahlungen ===== */
-function exInvoices(per) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
+function exInvoices(per, nurOffen) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && !(nurOffen && invState(i).full) && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
 function exAusgaben(per) { var r = invPerRange(per); return allAusgaben().filter(function (a) { return a.date && (!r || (String(a.date) >= r[0] && String(a.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
 function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
 function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
@@ -23,7 +23,8 @@ function invExportOpen() {
     + '<div class="grid-2" id="ex-own" style="display:none"><div class="form-group"><label>Von</label><input type="date" id="ex-from" class="form-control"></div><div class="form-group"><label>Bis</label><input type="date" id="ex-to" class="form-control"></div></div>'
     + '<div id="ex-info" style="font-size:14px; color:#0f172a; margin:4px 0 8px"></div>'
     + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0"><input type="checkbox" id="ex-pdf" checked style="width:auto; margin:0"> Rechnungs-PDFs beilegen</label>'
-    + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0 10px"><input type="checkbox" id="ex-namen" checked style="width:auto; margin:0"> Namen der Patienten in den Tabellen</label>'
+    + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0"><input type="checkbox" id="ex-namen" checked style="width:auto; margin:0"> Namen der Patienten in den Tabellen</label>'
+    + '<label class="chk-row" style="display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0 10px"><input type="checkbox" id="ex-offen" style="width:auto; margin:0"> Nur offene Rechnungen</label>'
     + '<div style="font-size:12.5px; color:#64748b; margin-bottom:14px">PDFs enthalten Namen, Anschriften und Leistungen der Patienten. Ohne Haken bei beidem bleiben nur Rechnungsnummern, Beträge und Daten übrig. Die Dateien sind nicht verschlüsselt. Bitte nur an Dein Buchhaltungsprogramm oder Deine Steuerberatung weitergeben.</div>'
     + '<div class="ka-dlg-foot"><button type="button" class="btn btn-cancel" id="ex-no">Abbrechen</button><button type="button" class="btn btn-save" id="ex-ok">Exportieren</button></div></div>';
   document.body.appendChild(d);
@@ -32,15 +33,15 @@ function invExportOpen() {
   var per = function () { return { k: sel.value, from: d.querySelector('#ex-from').value, to: d.querySelector('#ex-to').value }; };
   var upd = function () {
     own.style.display = sel.value === 'eigen' ? '' : 'none';
-    var l = exInvoices(per()), na = exAusgaben(per()).length, st = l.filter(function (i) { return i.stornoFor; }).length, off = l.filter(function (i) { return !invState(i).full; }).length;
-    info.textContent = (l.length ? l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (st ? ', davon ' + st + ' Stornorechnung' + (st > 1 ? 'en' : '') : '') + (off ? ', ' + off + ' noch nicht bezahlt' : '') : 'In diesem Zeitraum gibt es keine Rechnungen')
+    var oo = d.querySelector('#ex-offen').checked, l = exInvoices(per(), oo), na = exAusgaben(per()).length, st = l.filter(function (i) { return i.stornoFor; }).length, off = l.filter(function (i) { return !invState(i).full; }).length;
+    info.textContent = (l.length ? l.length + (l.length === 1 ? ' Rechnung' : ' Rechnungen') + (st ? ', davon ' + st + ' Stornorechnung' + (st > 1 ? 'en' : '') : '') + (off && !oo ? ', ' + off + ' noch nicht bezahlt' : '') : 'In diesem Zeitraum gibt es keine ' + (oo ? 'offenen ' : '') + 'Rechnungen')
       + (na ? (l.length ? ' und ' : ', aber ') + na + (na === 1 ? ' Ausgabe' : ' Ausgaben') : '') + '.';
     d.querySelector('#ex-ok').disabled = !l.length && !na;
   };
-  sel.onchange = upd; d.querySelector('#ex-from').onchange = upd; d.querySelector('#ex-to').onchange = upd; upd();
+  sel.onchange = upd; d.querySelector('#ex-offen').onchange = upd; d.querySelector('#ex-from').onchange = upd; d.querySelector('#ex-to').onchange = upd; upd();
   d.querySelector('#ex-no').onclick = function () { d.remove(); };
   d.querySelector('#ex-ok').onclick = async function () {
-    var b = this, pr = per(), l = exInvoices(pr), ag = exAusgaben(pr); if (!l.length && !ag.length) return;
+    var b = this, pr = per(), l = exInvoices(pr, d.querySelector('#ex-offen').checked), ag = exAusgaben(pr); if (!l.length && !ag.length) return;
     b.disabled = true; b.textContent = 'Wird erstellt …';
     try {
       var zip = new ZipPart(), blob = function (u8) { return new Blob([u8]); }, crcOf = function (u8) { return (crcBytes(u8, 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0; }, logo = getLogoJpeg(), enc = new TextEncoder();
