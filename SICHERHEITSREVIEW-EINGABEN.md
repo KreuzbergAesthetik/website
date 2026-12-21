@@ -1,0 +1,45 @@
+# Sicherheitsreview: Stellen mit Daten von außen (21.12.2026)
+
+Gehört zu `BEDROHUNGSMODELL.md` (T2 und T6). Stand der Code-Basis: Version 2026-12-20-a. Es wurde nichts am Code geändert. Alle Versuche liefen lokal mit erfundenen Daten in einem Testbrowser, nichts davon auf dem echten Server. Kein Penetrationstest.
+
+## Vorgehen
+1. Alle Stellen gesucht, an denen Text als HTML eingesetzt wird (`innerHTML` u. ä.): 206 im Hauptskript, dazu die Hilfsdateien und Patientenseiten. Zusammengesetzte HTML-Zeichenketten auf nicht maskierte Werte geprüft.
+2. Eingabewege durchgegangen: Webformulare über das Postfach, Sicherung und ZIP-Import, Geräte-Abgleich, iCal-Kalender, Teilen-an-die-App, URL-Parameter.
+3. Praxis-Ansichten mit Schadcode-Texten gefüllt und geprüft, ob Code ausgeführt wird (Startseite, Kalender in Tag, Woche und Monat, Patientenliste, Akte mit Zeitleiste, To-Dos, Rechnungen, Rechnungsansicht, Terminansicht, Dialoge, Anamnese-Kurzbogen-Prüfung, iCal-Titel). Zusätzlich das Verhalten bei fehlerhaft aufgebauten Formularpaketen.
+
+## Ergebnis in Kürze
+- **Gut:** Die Oberfläche baut Inhalte überwiegend mit `textContent` (`mk()`) oder mit `esc()`, das auch Anführungszeichen maskiert. Keine Ausführung von Schadcode bei Formularangaben, Patientendaten, Rechnungs- und Terminfeldern, Dialogen, iCal-Titeln. Patientenseiten werten URL-Parameter streng aus (Code nur `[A-Z2-9]{6}`, Blätter nur aus einer festen Liste). `docs.js` maskiert Text. Das Hauptprogramm liest keine Daten aus URL oder `postMessage`.
+- **Bestätigter Mangel (mittel):** ein einzelnes fehlerhaftes Formularpaket blockiert den Abruf des Postfachs (F1).
+- **Bestätigte Härtungsstellen (niedrig):** Terminzeit, Terminnummer und Farben werden unmaskiert in HTML eingesetzt (F2). Erreichbar nur über manipulierte Sicherungs- oder Abgleichsdaten.
+- **Weitere Beobachtungen:** F3 bis F5.
+
+## Befunde
+
+### F1: Ein fehlerhaftes Formularpaket blockiert den Abruf (mittel, bestätigt)
+Der öffentliche Schlüssel der Praxis ist öffentlich. Jeder kann damit gültig verschlüsselte Pakete an das Postfach schicken, deren Inhalt falsch aufgebaut ist. `abrufen()` in `sync.js` reicht den entschlüsselten Inhalt an `formularImport()` weiter, ohne ihn zu prüfen. Dort lösen zum Beispiel diese Pakete einen Fehler aus (im Test nachgestellt):
+- Paket ohne `daten`
+- `daten` ohne `patient`
+- Anamnese mit Textfeld statt Liste bei `diagnosen` oder `hinweise`
+
+Folge: Der ganze Abruf bricht ab („Abrufen nicht möglich“). Bereits verarbeitete Pakete davor werden nicht aus dem Postfach gelöscht und beim nächsten Abruf erneut eingelesen (doppelte Einträge im Verlauf). Das schlechte Paket bleibt im Postfach und blockiert jeden weiteren Abruf. Mit dem 300er-Limit des Postfachs und der Mailbenachrichtigung je Eingang kann ein Angreifer außerdem den Eingang füllen oder Mails auslösen (10 Pakete pro Stunde und IP-Adresse). Unverschlüsselte Fantasiepakete (≥ 300 Byte) gelten als „nicht entschlüsselbar“ und lösen nur die Rückfrage zum Löschen aus.
+Vorschlag: Jedes Paket einzeln prüfen (Aufbau, Typen) und einzeln abfangen, fehlerhafte Pakete melden und separat löschen lassen, nur erfolgreiche Pakete löschen. Kein Eingriff in Verschlüsselung oder Serverformat.
+
+### F2: Terminzeit, Terminnummer, Farben unmaskiert in HTML (niedrig, bestätigt)
+Im Kalender (`evBlock()`, `monthGrid()`, `timeGrid()`) werden `e.time`, `e.id` und `c.color` bzw. die Termin-Farbe ohne Maskierung eingesetzt (im Test führte Schadcode in `time`, `color` und in einer Textnummer `id` zur Ausführung). Die Felder stammen normalerweise aus der App selbst (Zeitfeld, Zähler, Farbwähler). Nur Sicherung laden, Abgleich und ZIP-Import könnten manipulierte Werte liefern. Die Sicherheitsrichtlinie begrenzt Verbindungen nach außen, aber `unsafe-inline` erlaubt die Ausführung. Beim ZIP-Import (Altsystem) werden Zeit und Nummer neu erzeugt und sind unkritisch.
+Vorschlag: Diese Felder beim Rendern maskieren bzw. prüfen (Uhrzeit-Muster, nur Ziffern bei Nummern, Farbe nur als `#rrggbb`).
+
+### F3: Fotos aus „Teilen“ liegen vor dem Import unverschlüsselt (mittel, aus dem Code gelesen, nicht ausprobiert)
+`sw.js` legt geteilte Bilder (`share_target`) im Cache `ka-eingang` ab. Erst `egCheck()` übernimmt sie nach dem Entsperren in den verschlüsselten Speicher und leert den Cache. Solange die App nicht geöffnet und entsperrt wurde, liegen die Bilder unverschlüsselt im Browser-Cache des Geräts. Außerdem prüft der Service Worker bei der Annahme nicht, woher die Anfrage kommt.
+Vorschlag: Prüfen, wie lange die Bilder dort liegen können, und ob ein Hinweis in der App oder eine frühere Übernahme nötig ist.
+
+### F4: Kein Serverschutz gegen Missbrauch außerhalb des Browsers (niedrig bis mittel, aus dem Code gelesen)
+Die Herkunftsprüfung gilt nur, wenn ein `Origin`-Header mitkommt (`ka_origin_ok`). Skripte ohne Header gehen durch. Das Limit (10 pro Stunde und IP) hilft nur gegen einzelne Absender.
+
+### F5: Nicht geprüft
+Der Import von Rechnungen aus PDF und der ZIP-Import aus dem Altsystem wurden nur über die gemeinsamen Anzeige-Ansichten mit manipulierten Daten gegengeprüft, nicht Zeile für Zeile. Ebenso nicht: PDF-Erzeugung und -Bearbeitung mit Fremdinhalten, Sicherung laden mit manipulierter Datei, Handy-Verbindung.
+
+## Reihenfolge der Behebung (Vorschlag)
+1. F1 (Postfach robust machen), mit Test.
+2. F2 (maskieren und prüfen), mit Test.
+3. F3 (Dauer und Hinweis klären).
+4. F5 (restliche Wege prüfen).
