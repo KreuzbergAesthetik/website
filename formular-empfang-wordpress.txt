@@ -44,7 +44,7 @@ if (!function_exists('ka_cfg')) {
     function ka_ok($data = array()) { return new WP_REST_Response(array_merge(array('ok' => true), $data), 200); }
     function ka_origin_ok($req) {
         $c = ka_cfg(); $origin = (string) $req->get_header('origin');
-        return !$origin || in_array($origin, $c['ERLAUBT'], true);
+        return in_array($origin, $c['ERLAUBT'], true);
     }
     function ka_ip_key($prefix) { return $prefix . md5(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'x'); }
     function ka_dir_size($dir) {

@@ -38,6 +38,8 @@ Vorschlag: Prüfen, wie lange die Bilder dort liegen können, und ob ein Hinweis
 ### F4: Kein Serverschutz gegen Missbrauch außerhalb des Browsers (niedrig bis mittel, aus dem Code gelesen)
 Die Herkunftsprüfung gilt nur, wenn ein `Origin`-Header mitkommt (`ka_origin_ok`). Skripte ohne Header gehen durch. Das Limit (10 pro Stunde und IP) hilft nur gegen einzelne Absender.
 
+**Vorlage geändert am 22.12.2026, auf dem Server erst wirksam, wenn der Praxisinhaber die Zeile in WPCode ändert** (siehe `HANDOVER.md`). Anfragen ohne Herkunft werden jetzt abgewiesen, Test `tests/formular-snippet.mjs`. Restrisiko: Ein Skript kann die Herkunft fälschen. Die Änderung hält einfache Bots ab, keinen gezielten Angriff. Dagegen wirken weiter Mengenlimit, Postfachgrenze und beim Abgleich der Zugangsschlüssel.
+
 ### F5: Restliche Eingabewege (geprüft 22.12.2026, Funde BEHOBEN 2026-12-22-b)
 Geprüft mit erfundenen, präparierten Dateien, Test `tests/dateien-von-aussen.mjs`:
 - **F5a (mittel bis hoch, bestätigt): getarnte Dateien.** Eine als „Befund.pdf“ oder „Bild.png“ gespeicherte HTML- oder SVG-Datei führte beim Öffnen Code unter der Adresse der App aus. Erreichbar über Sicherung, Abgleich und Handy-Verbindung, nicht über das Postfach (dort war der Typ schon fest PDF). Behebung: `blobSafe()` in `fileURL()`, `vURL()` und im Logbuch, nur harmlose Dateitypen; `dataUrl` nur mit `data:`.
@@ -56,5 +58,5 @@ Geprüft mit erfundenen, präparierten Dateien, Test `tests/dateien-von-aussen.m
 2. ~~F2 (maskieren und prüfen)~~ erledigt.
 3. ~~F3 (Teilen an die App abgeschaltet)~~ erledigt.
 4. ~~F5 (restliche Wege prüfen)~~ erledigt, 2026-12-22-b.
-5. F4 (Herkunftsprüfung am Server).
+5. F4 (Herkunftsprüfung am Server): Vorlage fertig, Änderung in WPCode durch den Praxisinhaber offen.
 6. ~~pdf.js erneuern~~ erledigt, 2026-12-22-c.

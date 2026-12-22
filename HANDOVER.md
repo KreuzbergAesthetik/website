@@ -288,7 +288,7 @@ Folge aus `SICHERHEITSREVIEW-EINGABEN.md` (F1 und F2). Kein Eingriff in Verschl�
 - F1, Postfach: `formularPruefen(d)` (vor `formularImport`) prüft jedes entschlüsselte Paket auf Aufbau (`format` falls angegeben = `ka-formular`, bekannter `typ`, `patient` als Objekt, Patientencode bei Anamnese und Aufklärung, Arrays bei `extra`, `diagnosen`, `hinweise`). Jeder Eintrag läuft zusätzlich in `try/catch`. Fehlerhafte Pakete landen in `okIdx.bad`, werden nicht übernommen und nicht automatisch gelöscht. `sync.js` `abrufen()` bietet sie per `kaConfirm` zum Löschen an (automatisch nur Hinweis). Gute Pakete im selben Abruf werden weiter verarbeitet.
 - F2, Kalender: `cssCol()` (nur `#rgb` bis `#rrggbbaa`), `evNum()` (nur Zahl) und `esc()` für Terminzeit und Dauer an den HTML-Stellen in `evBlock`, `monthGrid` und der Terminübersicht.
 - Test: `tests/eingaenge-robust.mjs` (erfundene, böswillig aufgebaute Pakete und Termine; in der `test:browser`-Kette).
-- Offen aus dem Review: F4 (Herkunftsprüfung). F3 und F5 siehe nächste Abschnitte.
+- F3, F4 und F5 siehe nächste Abschnitte.
 
 ## Teilen an die App abgeschaltet (22.12.2026, Version 2026-12-22-a)
 Entscheidung des Praxisinhabers zu F3: Geteilte Fotos lagen bis zum Entsperren unverschlüsselt im Cache `ka-eingang`.
@@ -312,3 +312,10 @@ pdf.js 3.11.174 durch 6.5.438 ersetzt (Anlass: CVE-2024-4367). Quelle: npm-Paket
 - **PDFs in der App nur über `pdfOpen(blob)` öffnen und mit `pdfClose(doc)` schließen.** `doc.destroy()` gibt es in pdf.js nicht mehr. Anhänge kommen als `Map`, der Inhalt über `getAttachmentContent()` (siehe `pdfEmbeddedJson`).
 - Vergleich alt/neu mit sieben erfundenen Muster-PDFs: Bild ohne sichtbare Abweichung, Textlage gleich (nur leere Textstücke entfallen).
 - Test: `tests/pdf-anzeiger.mjs`. Auf dem Praxis-Tablet noch nicht geprüft.
+
+## Herkunftsprüfung am Server, F4 (22.12.2026)
+- `ka_origin_ok()` in `formular-empfang-wordpress.txt` weist Anfragen **ohne** `Origin` jetzt ab (vorher durchgelassen). Betrifft `/formular`, `/zugang`, `/abgleich`. Die reinen Abrufe `/schluessel`, `/texte`, `/kalender` bleiben ohne Prüfung (Google und Apple holen den Kalender ohne Herkunft).
+- **Auf dem Server noch nicht aktiv.** Der Praxisinhaber ändert in WPCode nur eine Zeile, damit `EINRICHTUNG` erhalten bleibt: aus `return !$origin || in_array($origin, $c['ERLAUBT'], true);` wird `return in_array($origin, $c['ERLAUBT'], true);`
+- Beim Umzug muss `https://app.kreuzberg-aesthetik.de` in `ERLAUBT` stehen, sonst wird die App abgewiesen (galt schon vorher).
+- `mail-snippet-wordpress.txt` ist unverändert: jede Anfrage braucht dort den Zugangsschlüssel.
+- Test: `tests/formular-snippet.mjs` (PHP mit nachgebautem WordPress, dazu ein echter Browser).
