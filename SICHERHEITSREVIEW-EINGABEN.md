@@ -46,7 +46,7 @@ Geprüft mit erfundenen, präparierten Dateien, Test `tests/dateien-von-aussen.m
 - **F5d (niedrig, bestätigt): Postfach-Anhang.** Dateiname und Inhalt wurden ungeprüft übernommen (z. B. Endung `.html`). Behebung: nur echte PDF, immer Endung `.pdf`, sonst gilt das Paket als fehlerhaft.
 - **F5e (niedrig): Handy-Verbindung.** SVG wurde als Foto angenommen, eine Zahl auf der Handy-Seite unmaskiert eingesetzt. Beides behoben.
 - **F5f (niedrig): CSV-Export.** Namen mit `=`, `+`, `-` oder `@` am Anfang wirken in Excel als Formel. Behebung in `exCsv()`.
-- **pdf.js 3.11.174 (CVE-2024-4367, Code-Ausführung durch präparierte PDF, behoben ab 4.2.67):** Die Sicherheitsrichtlinie der App (kein `unsafe-eval`) blockiert die betroffene Funktion, im Browser nachgemessen. Zusätzlich jetzt `isEvalSupported: false` an allen Stellen. Kein echter Angriffs-PDF ausprobiert. Eine neuere Fassung von pdf.js bleibt empfehlenswert (eigener Umbau, neues Modulformat).
+- **pdf.js 3.11.174 (CVE-2024-4367, Code-Ausführung durch präparierte PDF, behoben ab 4.2.67):** Die Sicherheitsrichtlinie der App (kein `unsafe-eval`) blockiert die betroffene Funktion, im Browser nachgemessen. Zusätzlich jetzt `isEvalSupported: false` an allen Stellen. Kein echter Angriffs-PDF ausprobiert. **Seit 2026-12-22-c durch pdf.js 6.5.438 ersetzt**, das zur Laufzeit keinen Code mehr erzeugt (Test `tests/pdf-anzeiger.mjs`).
 - **Rechnungsimport aus PDF:** keine Auffälligkeit. Alle Werte gehen durch feste Muster und `textContent`, Fehler werden je Datei abgefangen.
 - **PDF-Bearbeitung:** keine unmaskierte Stelle mit Fremdinhalt gefunden (Code gelesen, Anzeige als Bild).
 - **Nicht geprüft:** sehr große, absichtlich aufgeblähte ZIP-Dateien (nur nach eigener Auswahl der Datei möglich).
@@ -57,4 +57,4 @@ Geprüft mit erfundenen, präparierten Dateien, Test `tests/dateien-von-aussen.m
 3. ~~F3 (Teilen an die App abgeschaltet)~~ erledigt.
 4. ~~F5 (restliche Wege prüfen)~~ erledigt, 2026-12-22-b.
 5. F4 (Herkunftsprüfung am Server).
-6. pdf.js erneuern.
+6. ~~pdf.js erneuern~~ erledigt, 2026-12-22-c.

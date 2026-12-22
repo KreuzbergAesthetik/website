@@ -152,12 +152,12 @@ var THQ = Promise.resolve(), THC = {};
 function setTh(ic, u) { ic.textContent = ''; ic.classList.add('th'); ic.style.backgroundImage = 'url(' + u + ')'; }
 async function pdfThumb(dd, w) {
   var bl = await fileBlob(dd); if (!bl) return null;
-  var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await bl.arrayBuffer()), isEvalSupported: false }).promise;
+  var doc = await pdfOpen(bl);
   try {
     var pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: (w || 110) / v0.width }), c = document.createElement('canvas');
     c.width = Math.round(v.width); c.height = Math.round(v.height); var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     await pg.render({ canvasContext: cx, viewport: v }).promise; return c.toDataURL('image/jpeg', w ? 0.85 : 0.7);
-  } finally { doc.destroy(); }
+  } finally { pdfClose(doc); }
 }
 function docThumb(dd, ic) {
   var key = dd.id + '|' + (dd.sig ? dd.sig.ts : '') + '|' + (dd.sig2 ? dd.sig2.ts : '') + '|' + (dd.ets || '');

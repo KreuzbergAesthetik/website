@@ -1,17 +1,25 @@
 /* ===== Import von Patienten-ZIPs aus dem Altsystem (läuft komplett auf diesem Gerät) ===== */
 var bi = { files: [], running: false, cancel: false };
+/* pdf.js (Anzeigen und Lesen von PDFs) wird als Modul erst bei Bedarf geladen. PJS_V ist die Fassung der Dateien pdfjs.min.js,
+   pdfjs.worker.min.js, jbig2.wasm und openjpeg.wasm; bei einer Erneuerung alle vier Dateien und PJS_V zusammen ändern.
+   Die beiden wasm-Dateien entschlüsseln eingescannte Bilder (Fax-/JBIG2- und JPEG-2000-Bilder), ohne sie blieben solche Seiten leer. */
+var PJS_V = '6.5.438', pjsP = null;
 function loadPdfJs() {
-  return new Promise(function (res, rej) {
-    if (window.pdfjsLib) { res(window.pdfjsLib); return; }
-    var sc = document.createElement('script'); sc.src = 'pdfjs.min.js';
-    sc.onload = function () { if (!window.pdfjsLib) { rej(new Error('lib')); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs.worker.min.js'; res(window.pdfjsLib); };
-    sc.onerror = function () { rej(new Error('lib')); }; document.head.appendChild(sc);
-  });
+  if (!pjsP) pjsP = import('./pdfjs.min.js?v=' + PJS_V).then(function (lib) {
+    lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs.worker.min.js?v=' + PJS_V, location.href).href; return lib;
+  }).catch(function () { pjsP = null; throw new Error('Der PDF-Anzeiger konnte nicht geladen werden'); });
+  return pjsP;
 }
+/* PDFs in der App immer über pdfOpen öffnen und danach mit pdfClose schließen (gibt Arbeitsspeicher und Hintergrundprozess frei) */
+async function pdfOpen(blob) {
+  var lib = await loadPdfJs(), task = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), wasmUrl: new URL('./', location.href).href });
+  try { return await task.promise; } catch (e) { task.destroy().catch(function () {}); throw e; }
+}
+function pdfClose(doc) { try { doc.loadingTask.destroy().catch(function () {}); } catch (e) {} }
 async function pdfPages(blob) {
-  var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise, out = [];
-  for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); }
-  if (doc.destroy) doc.destroy(); return out;
+  var doc = await pdfOpen(blob), out = [];
+  try { for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); } } finally { pdfClose(doc); }
+  return out;
 }
 function shrinkImg(blob, maxPx) {
   return createImageBitmap(blob).then(function (bm) {
@@ -86,11 +94,12 @@ async function biRun() {
   document.getElementById('bi-go').style.display = 'none'; document.getElementById('bi-cancel').textContent = 'Schließen';
 }
 async function pdfEmbeddedJson(file) {
+  var doc = null;
   try {
-    var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, at = await doc.getAttachments();
-    if (!at) return null; var k = Object.keys(at).filter(function (x) { return /\.json$/i.test(at[x].filename || x); })[0]; if (!k) return null;
-    var j = JSON.parse(new TextDecoder().decode(at[k].content)); return j && j.format === 'ka-formular' ? j : null;
-  } catch (x) { return null; }
+    doc = await pdfOpen(file); var at = await doc.getAttachments();
+    if (!at) return null; var k = Array.from(at.keys()).filter(function (x) { return /\.json$/i.test((at.get(x) || {}).filename || x); })[0]; if (k === undefined) return null;
+    var j = JSON.parse(new TextDecoder().decode(await doc.getAttachmentContent(k))); return j && j.format === 'ka-formular' ? j : null;
+  } catch (x) { return null; } finally { if (doc) pdfClose(doc); }
 }
 async function detectFormulare(fl) {
   var jsons = fl.filter(function (f) { return /\.json$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); }), pdfs = fl.filter(function (f) { return /\.pdf$/i.test(f.name); }), out = [], used = [];

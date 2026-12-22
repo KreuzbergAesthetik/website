@@ -118,16 +118,12 @@ try {
   });
   assert.deepEqual(imp, { doku: true, bild: true, termin: true, medikation: true, leer: true, ersetzt: true, datum: true, akteOffen: true }, 'Import: ' + JSON.stringify(imp));
 
-  // 6) PDF-Anzeige: Code-Erzeugung in pdf.js ist abgeschaltet (CVE-2024-4367), die Sicherheitsrichtlinie blockiert sie zusätzlich
-  const quell = await page.evaluate(async () => { const t = (await Promise.all(['index.html', 'pdfedit.js'].map(f => fetch(f).then(r => r.text())))).join('\n'); return { alle: (t.match(/\.getDocument\(/g) || []).length, aus: (t.match(/\.getDocument\([^;]*?isEvalSupported: false \}\)/g) || []).length }; });
-  assert.ok(quell.alle > 0 && quell.alle === quell.aus, 'pdf.js ohne isEvalSupported: false: ' + JSON.stringify(quell));
-
-  // 7) CSV-Export: Namen wirken in Excel nicht als Formel, Zahlen und normale Texte bleiben unverändert
+  // 6) CSV-Export: Namen wirken in Excel nicht als Formel, Zahlen und normale Texte bleiben unverändert
   const csv = await page.evaluate(() => exCsv([['=HYPERLINK(1)', '+49 x', '@a', '-12,50', '-1.234,00', 'Ina Probe', '-', 'a;b']]).replace(/^\uFEFF/, '').trim());
   assert.equal(csv, "'=HYPERLINK(1);'+49 x;'@a;-12,50;-1.234,00;Ina Probe;-;\"a;b\"");
 
   assert.deepEqual(pageErrors, [], 'JavaScript-Fehler im Browser');
-  console.log('Dateien von außen OK (getarnte Dateien, Postfach-Anhang, Handy, Sicherung, Patienten-Import, PDF-Anzeige)');
+  console.log('Dateien von außen OK (getarnte Dateien, Postfach-Anhang, Handy, Sicherung, Patienten-Import, CSV)');
 } finally {
   await browser.close();
 }

@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "a0e5c69a745c39da5a6aa5159231ddb986979d278213be1468b732f1c07a9bed",
+  "sha256": "073af9173e54568de906fd831f921e3e14bac9d024ff5f66f4f652558fe9be8f",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -904,76 +904,76 @@
       "art": "js",
       "titel": "Import von Patienten-ZIPs aus dem Altsystem ",
       "ab_zeile": 11324,
-      "zeilen": 270
+      "zeilen": 279
     },
     {
       "datei": "js/1300-sicherung.js",
       "art": "js",
       "titel": "Sicherung ",
-      "ab_zeile": 11594,
+      "ab_zeile": 11603,
       "zeilen": 229
     },
     {
       "datei": "js/1310-sicherung-als-zip.js",
       "art": "js",
       "titel": "Sicherung als ZIP",
-      "ab_zeile": 11823,
+      "ab_zeile": 11832,
       "zeilen": 322
     },
     {
       "datei": "js/1320-geraete-abgleich.js",
       "art": "js",
       "titel": "Geräte-Abgleich",
-      "ab_zeile": 12145,
+      "ab_zeile": 12154,
       "zeilen": 40
     },
     {
       "datei": "js/1330-geschuetzte-pdf-per-e-mail.js",
       "art": "js",
       "titel": "Geschützte PDF per E-Mail ",
-      "ab_zeile": 12185,
+      "ab_zeile": 12194,
       "zeilen": 344
     },
     {
       "datei": "js/1340-eingangskorb.js",
       "art": "js",
       "titel": "Eingangskorb",
-      "ab_zeile": 12529,
+      "ab_zeile": 12538,
       "zeilen": 167
     },
     {
       "datei": "html/1350-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 12696,
+      "ab_zeile": 12705,
       "zeilen": 1
     },
     {
       "datei": "js/1360-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 12697,
+      "ab_zeile": 12706,
       "zeilen": 0
     },
     {
       "datei": "html/1370-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 12697,
+      "ab_zeile": 12706,
       "zeilen": 9
     },
     {
       "datei": "js/1380-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 12706,
+      "ab_zeile": 12715,
       "zeilen": 12
     },
     {
       "datei": "html/1390-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 12718,
+      "ab_zeile": 12727,
       "zeilen": 2
     }
   ]

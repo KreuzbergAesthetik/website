@@ -31,7 +31,7 @@ try {
     out.ohneAnschrift = umschlagLines(p3) === null && (await umschlagPdf(p3)) === null;
     // PDF erzeugen, lesen
     const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
-    await load('pdfjs.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs.worker.min.js';
+    window.pdfjsLib = await loadPdfJs();
     const info = async (p) => {
       const bytes = await umschlagPdf(p), pdf = await pdfjsLib.getDocument({ data: bytes }).promise, pg = await pdf.getPage(1), vp = pg.getViewport({ scale: 1 });
       const tc = await pg.getTextContent();

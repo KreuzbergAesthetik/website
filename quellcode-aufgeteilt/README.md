@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `a0e5c69a745c39da…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `073af9173e54568d…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (35 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (38 Teile)
@@ -149,14 +149,14 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1260-webformulare.js` | Webformulare | 10254 | 323 |
 | `js/1270-rechnungen-aus-pdf-importieren.js` | Rechnungen aus PDF importieren  | 10577 | 198 |
 | `js/1280-produktlager.js` | Produktlager | 10775 | 549 |
-| `js/1290-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 11324 | 270 |
-| `js/1300-sicherung.js` | Sicherung  | 11594 | 229 |
-| `js/1310-sicherung-als-zip.js` | Sicherung als ZIP | 11823 | 322 |
-| `js/1320-geraete-abgleich.js` | Geräte-Abgleich | 12145 | 40 |
-| `js/1330-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 12185 | 344 |
-| `js/1340-eingangskorb.js` | Eingangskorb | 12529 | 167 |
-| `html/1350-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12696 | 1 |
-| `js/1360-app-start.js` | app-start | 12697 | 0 |
-| `html/1370-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12697 | 9 |
-| `js/1380-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12706 | 12 |
-| `html/1390-dokument-ende.html` | dokument-ende | 12718 | 2 |
+| `js/1290-import-von-patienten-zips-aus-dem-altsystem.js` | Import von Patienten-ZIPs aus dem Altsystem  | 11324 | 279 |
+| `js/1300-sicherung.js` | Sicherung  | 11603 | 229 |
+| `js/1310-sicherung-als-zip.js` | Sicherung als ZIP | 11832 | 322 |
+| `js/1320-geraete-abgleich.js` | Geräte-Abgleich | 12154 | 40 |
+| `js/1330-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 12194 | 344 |
+| `js/1340-eingangskorb.js` | Eingangskorb | 12538 | 167 |
+| `html/1350-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12705 | 1 |
+| `js/1360-app-start.js` | app-start | 12706 | 0 |
+| `html/1370-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12706 | 9 |
+| `js/1380-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12715 | 12 |
+| `html/1390-dokument-ende.html` | dokument-ende | 12727 | 2 |

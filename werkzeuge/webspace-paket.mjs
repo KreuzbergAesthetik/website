@@ -15,7 +15,7 @@ const fehler = [];
 const lies = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // Dateien im Hauptordner, die ausgeliefert werden
-const ENDUNGEN = new Set(['.html', '.js', '.css', '.png', '.webmanifest']);
+const ENDUNGEN = new Set(['.html', '.js', '.css', '.png', '.wasm', '.webmanifest']);
 const alle = fs.readdirSync(ROOT, { withFileTypes: true }).filter(d => d.isFile()).map(d => d.name).sort();
 const dateien = alle.filter(n => ENDUNGEN.has(path.extname(n)));
 const draussen = alle.filter(n => !dateien.includes(n));
@@ -70,6 +70,8 @@ fs.writeFileSync(path.join(ZIEL, '.htaccess'), `# Praxis-App: Kopfzeilen für di
   Header set Cache-Control "no-cache"
 </FilesMatch>
 AddType application/manifest+json .webmanifest
+AddType text/javascript .js
+AddType application/wasm .wasm
 Header always set Strict-Transport-Security "max-age=31536000"
 Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "no-referrer"

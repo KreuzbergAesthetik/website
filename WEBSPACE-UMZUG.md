@@ -36,7 +36,7 @@ Die alte Adresse bleibt unverändert, bis die neue geprüft ist. Auf dem Tablet 
 
 ## Dateien für den Upload
 
-Hoch: `index.html`, `sw.js`, `manifest.webmanifest`, alle `*.js` und `forms.css` im Hauptordner (`docs.js`, `dialoge.js`, `sync.js`, `extcal.js`, `forms.js`, `ftexte.js`, `pdf-lib.min.js`, `pdfjs.min.js`, `pdfjs.worker.min.js`), `anmeldung.html`, `anamnese.html`, `erinnerung.html`, `aufklaerung.html`, `info.html`, `postfachtest.html`, die vier Icons (`*.png`).
+Hoch: `index.html`, `sw.js`, `manifest.webmanifest`, alle `*.js` und `forms.css` im Hauptordner (`docs.js`, `dialoge.js`, `sync.js`, `extcal.js`, `forms.js`, `ftexte.js`, `pdf-lib.min.js`, `pdfjs.min.js`, `pdfjs.worker.min.js`), `jbig2.wasm`, `openjpeg.wasm`, `anmeldung.html`, `anamnese.html`, `erinnerung.html`, `aufklaerung.html`, `info.html`, `postfachtest.html`, die vier Icons (`*.png`).
 
 Nicht hoch: `tests/`, `node_modules/`, `werkzeuge/`, `quellcode-aufgeteilt/`, `.github/`, `package*.json`, `*.md`, `LIESMICH.txt`, `formular-empfang*.php/.txt`, `sendmail.php` (die liegen im WordPress-Verzeichnis, nicht bei der App).
 

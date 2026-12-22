@@ -302,5 +302,13 @@ Folge aus `SICHERHEITSREVIEW-EINGABEN.md`, F5. Keine Änderung an Verschlüsselu
 - `blobSafe(blob, name)`: Gespeicherte Dateien werden nur mit harmlosem Typ geöffnet (PDF, Rasterbilder, Video, Ton), sonst nach Dateiendung bzw. als Download. **Neue Stellen, die eine gespeicherte Datei per `blob:`-Adresse öffnen, müssen `fileURL()` oder `blobSafe()` nutzen.**
 - `patImportPruefen()` und `validateBackupData()` prüfen Importpaket bzw. Sicherung vollständig, bevor etwas ersetzt wird. Bei `doImportPatienten` und `biOne` werden alte Dateien erst am Ende gelöscht.
 - `sync.js` `abrufen()`: Anhang nur als echte PDF, Name über `pdfNm()` immer mit `.pdf`. `formularDateien()` meldet fehlerhafte Formulare auch beim Einlesen aus Dateien.
-- `verbindung.js`: nur Rasterbilder. `exCsv()`: keine Excel-Formeln aus Texten. pdf.js immer mit `isEvalSupported: false` aufrufen.
-- Test: `tests/dateien-von-aussen.mjs`. Offen: pdf.js 3.11.174 auf eine neuere Fassung bringen.
+- `verbindung.js`: nur Rasterbilder. `exCsv()`: keine Excel-Formeln aus Texten.
+- Test: `tests/dateien-von-aussen.mjs`.
+
+## PDF-Anzeiger erneuert (22.12.2026, Version 2026-12-22-c)
+pdf.js 3.11.174 durch 6.5.438 ersetzt (Anlass: CVE-2024-4367). Quelle: npm-Paket `pdfjs-dist@6.5.438`, Signatur geprüft.
+- Dateien: `legacy/build/pdf.min.mjs` → `pdfjs.min.js`, `legacy/build/pdf.worker.min.mjs` → `pdfjs.worker.min.js`, `wasm/jbig2.wasm`, `wasm/openjpeg.wasm`. Unverändert, nur umbenannt (`.js`, damit jeder Webspace den richtigen Dateityp sendet). Beim Erneuern alle vier Dateien und `PJS_V` in `index.html` zusammen ändern.
+- Die wasm-Dateien sind nötig für eingescannte PDFs (Fax, JBIG2, JPEG 2000). Beide stehen im Offline-Speicher (`sw.js`) und im Webspace-Paket.
+- **PDFs in der App nur über `pdfOpen(blob)` öffnen und mit `pdfClose(doc)` schließen.** `doc.destroy()` gibt es in pdf.js nicht mehr. Anhänge kommen als `Map`, der Inhalt über `getAttachmentContent()` (siehe `pdfEmbeddedJson`).
+- Vergleich alt/neu mit sieben erfundenen Muster-PDFs: Bild ohne sichtbare Abweichung, Textlage gleich (nur leere Textstücke entfallen).
+- Test: `tests/pdf-anzeiger.mjs`. Auf dem Praxis-Tablet noch nicht geprüft.
