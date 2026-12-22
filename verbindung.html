@@ -62,7 +62,7 @@
       say('Verbunden. Test läuft …', 'ok');
       KV.testGuest(h, function (t, r) {
         if (t) say(t, 'ok');
-        if (r) { say(r.ok ? 'Verbindung funktioniert' : 'Daten kamen fehlerhaft an', r.ok ? 'ok' : 'bad'); res.innerHTML = 'Laufzeit: ' + r.rtt + ' ms<br>Geschwindigkeit: ' + r.mbps + ' MBit/s'; }
+        if (r) { say(r.ok ? 'Verbindung funktioniert' : 'Daten kamen fehlerhaft an', r.ok ? 'ok' : 'bad'); res.innerHTML = 'Laufzeit: ' + (+r.rtt || 0) + ' ms<br>Geschwindigkeit: ' + (+r.mbps || 0) + ' MBit/s'; }
       });
     };
     if (dc.readyState === 'open') go(); else dc.onopen = go;

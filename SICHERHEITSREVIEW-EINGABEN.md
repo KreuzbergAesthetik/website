@@ -1,6 +1,6 @@
 # Sicherheitsreview: Stellen mit Daten von außen (21.12.2026)
 
-Gehört zu `BEDROHUNGSMODELL.md` (T2 und T6). Stand der Code-Basis beim Review: Version 2026-12-20-a, dabei wurde nichts am Code geändert. **F1 und F2 sind seit Version 2026-12-21-a behoben, F3 seit 2026-12-22-a** (siehe unten). Alle Versuche liefen lokal mit erfundenen Daten in einem Testbrowser, nichts davon auf dem echten Server. Kein Penetrationstest.
+Gehört zu `BEDROHUNGSMODELL.md` (T2 und T6). Stand der Code-Basis beim Review: Version 2026-12-20-a, dabei wurde nichts am Code geändert. **F1 und F2 sind seit Version 2026-12-21-a behoben, F3 seit 2026-12-22-a, F5 seit 2026-12-22-b** (siehe unten). Alle Versuche liefen lokal mit erfundenen Daten in einem Testbrowser, nichts davon auf dem echten Server. Kein Penetrationstest.
 
 ## Vorgehen
 1. Alle Stellen gesucht, an denen Text als HTML eingesetzt wird (`innerHTML` u. ä.): 206 im Hauptskript, dazu die Hilfsdateien und Patientenseiten. Zusammengesetzte HTML-Zeichenketten auf nicht maskierte Werte geprüft.
@@ -38,11 +38,23 @@ Vorschlag: Prüfen, wie lange die Bilder dort liegen können, und ob ein Hinweis
 ### F4: Kein Serverschutz gegen Missbrauch außerhalb des Browsers (niedrig bis mittel, aus dem Code gelesen)
 Die Herkunftsprüfung gilt nur, wenn ein `Origin`-Header mitkommt (`ka_origin_ok`). Skripte ohne Header gehen durch. Das Limit (10 pro Stunde und IP) hilft nur gegen einzelne Absender.
 
-### F5: Nicht geprüft
-Der Import von Rechnungen aus PDF und der ZIP-Import aus dem Altsystem wurden nur über die gemeinsamen Anzeige-Ansichten mit manipulierten Daten gegengeprüft, nicht Zeile für Zeile. Ebenso nicht: PDF-Erzeugung und -Bearbeitung mit Fremdinhalten, Sicherung laden mit manipulierter Datei, Handy-Verbindung.
+### F5: Restliche Eingabewege (geprüft 22.12.2026, Funde BEHOBEN 2026-12-22-b)
+Geprüft mit erfundenen, präparierten Dateien, Test `tests/dateien-von-aussen.mjs`:
+- **F5a (mittel bis hoch, bestätigt): getarnte Dateien.** Eine als „Befund.pdf“ oder „Bild.png“ gespeicherte HTML- oder SVG-Datei führte beim Öffnen Code unter der Adresse der App aus. Erreichbar über Sicherung, Abgleich und Handy-Verbindung, nicht über das Postfach (dort war der Typ schon fest PDF). Behebung: `blobSafe()` in `fileURL()`, `vURL()` und im Logbuch, nur harmlose Dateitypen; `dataUrl` nur mit `data:`.
+- **F5b (mittel, bestätigt): Patienten-Import (eigenes ZIP-/JSON-Format).** Ein fehlerhaftes Paket löschte beim Ersetzen die Dateien der vorhandenen Akte und brach dann ohne Meldung ab. Behebung: `patImportPruefen()` vor jeder Änderung, alte Dateien werden erst nach dem Speichern gelöscht. Beim Import aus dem Altsystem (`biOne`) wird eine vorhandene Akte erst ersetzt, wenn alle neuen Dateien gespeichert sind.
+- **F5c (mittel, bestätigt): Sicherung laden.** Eine fehlerhaft aufgebaute Sicherung wurde übernommen, danach liefen Teile der App nicht mehr. Behebung: `validateBackupData()` prüft die Listen vor dem Ersetzen.
+- **F5d (niedrig, bestätigt): Postfach-Anhang.** Dateiname und Inhalt wurden ungeprüft übernommen (z. B. Endung `.html`). Behebung: nur echte PDF, immer Endung `.pdf`, sonst gilt das Paket als fehlerhaft.
+- **F5e (niedrig): Handy-Verbindung.** SVG wurde als Foto angenommen, eine Zahl auf der Handy-Seite unmaskiert eingesetzt. Beides behoben.
+- **F5f (niedrig): CSV-Export.** Namen mit `=`, `+`, `-` oder `@` am Anfang wirken in Excel als Formel. Behebung in `exCsv()`.
+- **pdf.js 3.11.174 (CVE-2024-4367, Code-Ausführung durch präparierte PDF, behoben ab 4.2.67):** Die Sicherheitsrichtlinie der App (kein `unsafe-eval`) blockiert die betroffene Funktion, im Browser nachgemessen. Zusätzlich jetzt `isEvalSupported: false` an allen Stellen. Kein echter Angriffs-PDF ausprobiert. Eine neuere Fassung von pdf.js bleibt empfehlenswert (eigener Umbau, neues Modulformat).
+- **Rechnungsimport aus PDF:** keine Auffälligkeit. Alle Werte gehen durch feste Muster und `textContent`, Fehler werden je Datei abgefangen.
+- **PDF-Bearbeitung:** keine unmaskierte Stelle mit Fremdinhalt gefunden (Code gelesen, Anzeige als Bild).
+- **Nicht geprüft:** sehr große, absichtlich aufgeblähte ZIP-Dateien (nur nach eigener Auswahl der Datei möglich).
 
 ## Reihenfolge der Behebung (Vorschlag)
 1. ~~F1 (Postfach robust machen)~~ erledigt.
 2. ~~F2 (maskieren und prüfen)~~ erledigt.
 3. ~~F3 (Teilen an die App abgeschaltet)~~ erledigt.
-4. F5 (restliche Wege prüfen).
+4. ~~F5 (restliche Wege prüfen)~~ erledigt, 2026-12-22-b.
+5. F4 (Herkunftsprüfung am Server).
+6. pdf.js erneuern.

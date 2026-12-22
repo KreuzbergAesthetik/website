@@ -288,7 +288,7 @@ Folge aus `SICHERHEITSREVIEW-EINGABEN.md` (F1 und F2). Kein Eingriff in Verschl�
 - F1, Postfach: `formularPruefen(d)` (vor `formularImport`) prüft jedes entschlüsselte Paket auf Aufbau (`format` falls angegeben = `ka-formular`, bekannter `typ`, `patient` als Objekt, Patientencode bei Anamnese und Aufklärung, Arrays bei `extra`, `diagnosen`, `hinweise`). Jeder Eintrag läuft zusätzlich in `try/catch`. Fehlerhafte Pakete landen in `okIdx.bad`, werden nicht übernommen und nicht automatisch gelöscht. `sync.js` `abrufen()` bietet sie per `kaConfirm` zum Löschen an (automatisch nur Hinweis). Gute Pakete im selben Abruf werden weiter verarbeitet.
 - F2, Kalender: `cssCol()` (nur `#rgb` bis `#rrggbbaa`), `evNum()` (nur Zahl) und `esc()` für Terminzeit und Dauer an den HTML-Stellen in `evBlock`, `monthGrid` und der Terminübersicht.
 - Test: `tests/eingaenge-robust.mjs` (erfundene, böswillig aufgebaute Pakete und Termine; in der `test:browser`-Kette).
-- Offen aus dem Review: F4 (Herkunftsprüfung) und F5 (restliche Eingabewege). F3 siehe nächster Abschnitt.
+- Offen aus dem Review: F4 (Herkunftsprüfung). F3 und F5 siehe nächste Abschnitte.
 
 ## Teilen an die App abgeschaltet (22.12.2026, Version 2026-12-22-a)
 Entscheidung des Praxisinhabers zu F3: Geteilte Fotos lagen bis zum Entsperren unverschlüsselt im Cache `ka-eingang`.
@@ -296,3 +296,11 @@ Entscheidung des Praxisinhabers zu F3: Geteilte Fotos lagen bis zum Entsperren u
 - Ältere installierte Fassungen zeigen die App im Teilen-Menü noch, bis das Gerät die App-Angaben aktualisiert. `sw.js` nimmt solche Fotos nicht mehr an und leitet auf `index.html?teilen=aus`; nach dem Entsperren erscheint ein Hinweis mit dem neuen Weg.
 - Der Eingangskorb (`egSeal`, `egList`, `egCheck`) bleibt, damit früher abgelegte Fotos nach dem Entsperren verschlüsselt und zugeordnet werden können.
 - Test: `tests/teilen-aus.mjs` (in der `test:browser`-Kette). Alternative für später: Verschlüsselung im Service Worker mit öffentlichem Schlüssel.
+
+## Dateien von außen (22.12.2026, Version 2026-12-22-b)
+Folge aus `SICHERHEITSREVIEW-EINGABEN.md`, F5. Keine Änderung an Verschlüsselung, Serverformat oder gespeicherten Daten.
+- `blobSafe(blob, name)`: Gespeicherte Dateien werden nur mit harmlosem Typ geöffnet (PDF, Rasterbilder, Video, Ton), sonst nach Dateiendung bzw. als Download. **Neue Stellen, die eine gespeicherte Datei per `blob:`-Adresse öffnen, müssen `fileURL()` oder `blobSafe()` nutzen.**
+- `patImportPruefen()` und `validateBackupData()` prüfen Importpaket bzw. Sicherung vollständig, bevor etwas ersetzt wird. Bei `doImportPatienten` und `biOne` werden alte Dateien erst am Ende gelöscht.
+- `sync.js` `abrufen()`: Anhang nur als echte PDF, Name über `pdfNm()` immer mit `.pdf`. `formularDateien()` meldet fehlerhafte Formulare auch beim Einlesen aus Dateien.
+- `verbindung.js`: nur Rasterbilder. `exCsv()`: keine Excel-Formeln aus Texten. pdf.js immer mit `isEvalSupported: false` aufrufen.
+- Test: `tests/dateien-von-aussen.mjs`. Offen: pdf.js 3.11.174 auf eine neuere Fassung bringen.
