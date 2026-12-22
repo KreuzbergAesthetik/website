@@ -1,6 +1,6 @@
 {
   "quelle": "index.html",
-  "sha256": "a102200bca73b5442a78a72414579e3ab560a542f3f030e5265a751a4b572f81",
+  "sha256": "f23a91f07ce3b2aa057bcd621dc1ef458c9d0fc30bb73e8cff93550e834e886c",
   "hinweis": "Teile in dieser Reihenfolge aneinanderhängen = index.html",
   "teile": [
     {
@@ -939,41 +939,41 @@
       "art": "js",
       "titel": "Eingangskorb",
       "ab_zeile": 12489,
-      "zeilen": 165
+      "zeilen": 167
     },
     {
       "datei": "html/1350-oberflaeche-rahmen.html",
       "art": "html",
       "titel": "oberflaeche-rahmen",
-      "ab_zeile": 12654,
+      "ab_zeile": 12656,
       "zeilen": 1
     },
     {
       "datei": "js/1360-app-start.js",
       "art": "js",
       "titel": "app-start",
-      "ab_zeile": 12655,
+      "ab_zeile": 12657,
       "zeilen": 0
     },
     {
       "datei": "html/1370-oberflaeche-rm-bar.html",
       "art": "html",
       "titel": "oberflaeche-rm-bar",
-      "ab_zeile": 12655,
+      "ab_zeile": 12657,
       "zeilen": 9
     },
     {
       "datei": "js/1380-offline-speicher-mit-update-bestaetigung.js",
       "art": "js",
       "titel": "Offline-Speicher mit Update-Bestätigung",
-      "ab_zeile": 12664,
+      "ab_zeile": 12666,
       "zeilen": 12
     },
     {
       "datei": "html/1390-dokument-ende.html",
       "art": "html",
       "titel": "dokument-ende",
-      "ab_zeile": 12676,
+      "ab_zeile": 12678,
       "zeilen": 2
     }
   ]

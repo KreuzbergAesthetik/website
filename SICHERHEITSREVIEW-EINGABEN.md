@@ -1,6 +1,6 @@
 # Sicherheitsreview: Stellen mit Daten von außen (21.12.2026)
 
-Gehört zu `BEDROHUNGSMODELL.md` (T2 und T6). Stand der Code-Basis beim Review: Version 2026-12-20-a, dabei wurde nichts am Code geändert. **F1 und F2 sind seit Version 2026-12-21-a behoben** (siehe unten). Alle Versuche liefen lokal mit erfundenen Daten in einem Testbrowser, nichts davon auf dem echten Server. Kein Penetrationstest.
+Gehört zu `BEDROHUNGSMODELL.md` (T2 und T6). Stand der Code-Basis beim Review: Version 2026-12-20-a, dabei wurde nichts am Code geändert. **F1 und F2 sind seit Version 2026-12-21-a behoben, F3 seit 2026-12-22-a** (siehe unten). Alle Versuche liefen lokal mit erfundenen Daten in einem Testbrowser, nichts davon auf dem echten Server. Kein Penetrationstest.
 
 ## Vorgehen
 1. Alle Stellen gesucht, an denen Text als HTML eingesetzt wird (`innerHTML` u. ä.): 206 im Hauptskript, dazu die Hilfsdateien und Patientenseiten. Zusammengesetzte HTML-Zeichenketten auf nicht maskierte Werte geprüft.
@@ -30,7 +30,8 @@ Behebung: `cssCol()`, `evNum()`, `esc()` an den HTML-Stellen im Kalender und in 
 Im Kalender (`evBlock()`, `monthGrid()`, `timeGrid()`) werden `e.time`, `e.id` und `c.color` bzw. die Termin-Farbe ohne Maskierung eingesetzt (im Test führte Schadcode in `time`, `color` und in einer Textnummer `id` zur Ausführung). Die Felder stammen normalerweise aus der App selbst (Zeitfeld, Zähler, Farbwähler). Nur Sicherung laden, Abgleich und ZIP-Import könnten manipulierte Werte liefern. Die Sicherheitsrichtlinie begrenzt Verbindungen nach außen, aber `unsafe-inline` erlaubt die Ausführung. Beim ZIP-Import (Altsystem) werden Zeit und Nummer neu erzeugt und sind unkritisch.
 Vorschlag: Diese Felder beim Rendern maskieren bzw. prüfen (Uhrzeit-Muster, nur Ziffern bei Nummern, Farbe nur als `#rrggbb`).
 
-### F3: Fotos aus „Teilen“ liegen vor dem Import unverschlüsselt (mittel, aus dem Code gelesen, nicht ausprobiert)
+### F3: Fotos aus „Teilen“ liegen vor dem Import unverschlüsselt (mittel, bestätigt) – BEHOBEN 2026-12-22-a
+Behebung: Teilen an die App abgeschaltet (`share_target` aus dem Manifest entfernt, `sw.js` speichert nichts mehr und leitet nur mit Hinweis zur App). Test `tests/teilen-aus.mjs`, gegen den alten Stand schlägt er an. Beschreibung des alten Verhaltens:
 `sw.js` legt geteilte Bilder (`share_target`) im Cache `ka-eingang` ab. Erst `egCheck()` übernimmt sie nach dem Entsperren in den verschlüsselten Speicher und leert den Cache. Solange die App nicht geöffnet und entsperrt wurde, liegen die Bilder unverschlüsselt im Browser-Cache des Geräts. Außerdem prüft der Service Worker bei der Annahme nicht, woher die Anfrage kommt.
 Vorschlag: Prüfen, wie lange die Bilder dort liegen können, und ob ein Hinweis in der App oder eine frühere Übernahme nötig ist.
 
@@ -43,5 +44,5 @@ Der Import von Rechnungen aus PDF und der ZIP-Import aus dem Altsystem wurden nu
 ## Reihenfolge der Behebung (Vorschlag)
 1. ~~F1 (Postfach robust machen)~~ erledigt.
 2. ~~F2 (maskieren und prüfen)~~ erledigt.
-3. F3 (Dauer und Hinweis klären).
+3. ~~F3 (Teilen an die App abgeschaltet)~~ erledigt.
 4. F5 (restliche Wege prüfen).

@@ -9,7 +9,7 @@ node werkzeuge/code-aufteilen.mjs --pruefen  # prüfen, ob die Kopie aktuell ist
 ```
 
 Die Teile sind verlustfrei: In der Reihenfolge aus `teile.json` aneinandergehängt ergeben sie exakt `index.html`
-(SHA-256 `a102200bca73b544…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
+(SHA-256 `f23a91f07ce3b2aa…`). Die Nummern im Dateinamen geben diese Reihenfolge an.
 
 - `css/`: Gestaltung, nach Themen (35 Teile)
 - `js/`: Programmlogik, nach Funktionsbereichen (38 Teile)
@@ -154,9 +154,9 @@ Bereits vorher eigenständige Dateien (nicht kopiert): `dialoge.js` (Hinweise, R
 | `js/1310-sicherung-als-zip.js` | Sicherung als ZIP | 11783 | 322 |
 | `js/1320-geraete-abgleich.js` | Geräte-Abgleich | 12105 | 40 |
 | `js/1330-geschuetzte-pdf-per-e-mail.js` | Geschützte PDF per E-Mail  | 12145 | 344 |
-| `js/1340-eingangskorb.js` | Eingangskorb | 12489 | 165 |
-| `html/1350-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12654 | 1 |
-| `js/1360-app-start.js` | app-start | 12655 | 0 |
-| `html/1370-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12655 | 9 |
-| `js/1380-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12664 | 12 |
-| `html/1390-dokument-ende.html` | dokument-ende | 12676 | 2 |
+| `js/1340-eingangskorb.js` | Eingangskorb | 12489 | 167 |
+| `html/1350-oberflaeche-rahmen.html` | oberflaeche-rahmen | 12656 | 1 |
+| `js/1360-app-start.js` | app-start | 12657 | 0 |
+| `html/1370-oberflaeche-rm-bar.html` | oberflaeche-rm-bar | 12657 | 9 |
+| `js/1380-offline-speicher-mit-update-bestaetigung.js` | Offline-Speicher mit Update-Bestätigung | 12666 | 12 |
+| `html/1390-dokument-ende.html` | dokument-ende | 12678 | 2 |
