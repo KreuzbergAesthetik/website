@@ -256,7 +256,7 @@ function openTerminView(id, keep) {
   var hd = mk('div', 'tv-hd'); hd.style.setProperty('--tvc', col);
   var hm = mk('div', 'tv-hm');
   var wen = mk('div', 'tv-wann'); var ganzT = e.time === fromMin(DSTART * 60) && e.dur === (DEND - DSTART) * 60;
-  wen.innerHTML = WD[(d.getDay() + 6) % 7] + ', ' + d.getDate() + '. ' + MN[d.getMonth()].slice(0, 3) + '. · ' + (ganzT ? '<b>ganztägig</b>' : '<b>' + e.time + '</b> – <b>' + fromMin(toMin(e.time) + e.dur) + '</b> Uhr <span>(' + e.dur + ' min)</span>');
+  wen.innerHTML = WD[(d.getDay() + 6) % 7] + ', ' + d.getDate() + '. ' + MN[d.getMonth()].slice(0, 3) + '. · ' + (ganzT ? '<b>ganztägig</b>' : '<b>' + esc(e.time) + '</b> – <b>' + esc(fromMin(toMin(e.time) + (+e.dur || 0))) + '</b> Uhr <span>(' + esc(+e.dur || 0) + ' min)</span>');
   hm.appendChild(wen);
   var nm = p ? (dnP(p) + (ageOf(p.dob) !== '' ? ' (' + ageOf(p.dob) + ')' : '')) : eventPatientName(e);
   var nl = mk('a', 'tv-name', nm); nl.href = '#'; nl.title = 'Patientenakte öffnen';

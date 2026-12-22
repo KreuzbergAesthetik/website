@@ -201,10 +201,37 @@ async function ftSave() {
 }
 /* Ausgefüllte Formulare (.json und .pdf) in die Akten übernehmen */
 function fIsDob(a, b) { return String(a || '').trim() === String(b || '').trim(); }
+/* Aufbau eines Formularpakets prüfen, bevor es verarbeitet wird. Der öffentliche Schlüssel ist öffentlich,
+   daher kann jeder ein gültig verschlüsseltes, aber falsch aufgebautes Paket ins Postfach legen.
+   Rückgabe: '' = in Ordnung, sonst kurzer Grund. */
+function formularPruefen(d) {
+  var isO = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  var isS = function (v) { return v == null || typeof v === 'string' || typeof v === 'number'; };
+  if (!isO(d)) return 'kein Formular';
+  if (d.format != null && d.format !== 'ka-formular') return 'unbekanntes Format';  /* ältere Pakete ohne Angabe bleiben zulässig */
+  if (['anmeldung', 'erinnerung', 'aufklaerung', 'anamnese'].indexOf(d.typ) < 0) return 'unbekannter Typ';
+  if (!isO(d.patient)) return 'Patientenangaben fehlen';
+  for (var k in d.patient) if (!isS(d.patient[k])) return 'Patientenangaben fehlerhaft';
+  if ((d.typ === 'anamnese' || d.typ === 'aufklaerung') && !/^[A-Za-z0-9]{3,20}$/.test(String(d.patient.code || ''))) return 'Patientencode fehlt oder ist ungültig';
+  if (d.typ !== 'anamnese' && d.typ !== 'aufklaerung' && !String(d.patient.nachname || '').trim()) return 'Name fehlt';
+  if (d.extra != null && (!Array.isArray(d.extra) || d.extra.some(function (x) { return !isO(x); }))) return 'Zusatzangaben fehlerhaft';
+  if (d.typ === 'aufklaerung' && d.dokument != null && !isO(d.dokument)) return 'Dokumentangabe fehlerhaft';
+  if (d.typ === 'anamnese' && d.variante === 'kurz') { if (d.kurz != null && !isO(d.kurz)) return 'Kurzbogen fehlerhaft'; }
+  else if (d.typ === 'anamnese') {
+    var z = d.zusammenfassung; if (z != null) {
+      if (!isO(z)) return 'Zusammenfassung fehlerhaft';
+      if ((z.diagnosen != null && !Array.isArray(z.diagnosen)) || (z.hinweise != null && !Array.isArray(z.hinweise))) return 'Zusammenfassung fehlerhaft';
+    }
+  }
+  if (d.typ === 'anmeldung' && d.angaben != null && (!isO(d.angaben) || (d.angaben.fragen != null && !isO(d.angaben.fragen)))) return 'Angaben fehlerhaft';
+  return '';
+}
 async function formularImport(entries) {
-  var out = [], today = Date.now(), okIdx = [];
+  var out = [], today = Date.now(), okIdx = [], badIdx = []; okIdx.bad = badIdx;
   for (var i = 0; i < entries.length; i++) {
-    var d = entries[i].d, pdf = entries[i].pdf;
+    var d = entries[i] && entries[i].d, pdf = entries[i] && entries[i].pdf;
+    if (formularPruefen(d)) { badIdx.push(i); continue; }
+    try {
     var q = d.patient, nm = ((q.vorname || '') + ' ' + (q.nachname || '')).trim().toLowerCase();
     var p, created = false;
     if (d.typ === 'anamnese' || d.typ === 'aufklaerung') {
@@ -281,6 +308,7 @@ async function formularImport(entries) {
     }
     okIdx[i] = true;
     out.push((d.variante === 'kurz' ? 'Anamnese-Kurzbogen' : { anamnese: 'Anamnese', erinnerung: 'Terminerinnerung', aufklaerung: 'Aufklärung' }[d.typ] || 'Anmeldung') + ': ' + nameKey(p) + (created ? ' (neu angelegt)' : '') + (pdf ? ', PDF angehängt' : ', ohne PDF'));
+    } catch (x) { badIdx.push(i); }
   }
   if (!out.length) return okIdx;
   persist(); renderPatients(); if (curP && document.getElementById('modal-akte').classList.contains('active')) viewAkte(curP);

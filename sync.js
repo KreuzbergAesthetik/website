@@ -336,8 +336,14 @@ var KS = (function () {
       }
       var ok = entries.length ? await formularImport(entries) : [];
       for (var k = 0; k < ids.length; k++) if (ok && ok[k]) await api('ibdel', { id: ids[k] }).catch(function () {});
+      var rej = []; ((ok && ok.bad) || []).forEach(function (ix) { if (ids[ix]) rej.push(ids[ix]); });
+      if (rej.length) {
+        /* Gültig verschlüsselt, aber falsch aufgebaut oder nicht verarbeitbar: bleibt unverändert im Postfach, bis es bewusst gelöscht wird */
+        if (auto) S.err = (S.err ? S.err + ' ' : '') + rej.length + ' fehlerhafte(r) Eingang/Eingänge im Postfach. Bitte manuell abrufen.';
+        else if (await kaConfirm(rej.length + ' Eingang/Eingänge sind fehlerhaft aufgebaut und wurden nicht übernommen. Aus dem Postfach löschen?')) for (var r = 0; r < rej.length; r++) await api('ibdel', { id: rej[r] }).catch(function () {});
+      }
       if (bad.length) {
-        if (auto) S.err = bad.length + ' Eingang/Eingänge konnten nicht entschlüsselt werden. Bitte manuell abrufen.';
+        if (auto) S.err = (S.err ? S.err + ' ' : '') + bad.length + ' Eingang/Eingänge konnten nicht entschlüsselt werden. Bitte manuell abrufen.';
         else if (await kaConfirm(bad.length + ' Eingang/Eingänge konnten nicht entschlüsselt werden (anderer Schlüssel oder beschädigt). Aus dem Postfach löschen?')) for (var m = 0; m < bad.length; m++) await api('ibdel', { id: bad[m] }).catch(function () {});
       }
       st = await api('status'); S.inbox = st.inbox || [];

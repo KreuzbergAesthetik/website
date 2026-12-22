@@ -13,14 +13,17 @@ var events = [];
 events.forEach(function (e, i) { e.id = i + 1; });
 try { var se = JSON.parse(kaGet('ka_events')); if (Array.isArray(se)) events = se; } catch (x) {}
 var nid = events.reduce(function (m, e) { return Math.max(m, e.id || 0); }, 0) + 1, editId = null;
-function col(e) { var cc = evColor(e); return cc ? 'background:' + cc + '26;border-left-color:' + cc + ';color:#0f172a' : ''; }
+/* Werte aus Terminen (auch aus Sicherung, Abgleich oder Import) nie ungeprüft in HTML setzen */
+function cssCol(c) { c = String(c == null ? '' : c).trim(); return /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : ''; }
+function evNum(v) { v = parseInt(v, 10); return isFinite(v) ? v : 0; }
+function col(e) { var cc = cssCol(evColor(e)); return cc ? 'background:' + cc + '26;border-left-color:' + cc + ';color:#0f172a' : ''; }
 function evBlock(e, lane, lanes) {
   var p = e.time.split(':'), mins = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
   var top = (mins - START * 60) * H / 60, h = Math.max(e.dur * H / 60, 20);
   var pos = lanes > 1 ? 'left:calc(' + (lane * 100 / lanes) + '% + 2px);right:auto;width:calc(' + (100 / lanes) + '% - 4px);' : '';
   var cats = evKats(e), seg = '', chips = '';
-  if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + c.color + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + c.color + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
-  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + e.id + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + (calHide ? '' : esc(e.behandlung)) + '">' + seg + (calHide ? '' : evFlag(e)) + '<b>' + e.time + '</b> ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips) + '</div>';
+  if (cats.length > 1) { seg = '<span class="evseg">' + cats.map(function (c) { return '<i style="background:' + cssCol(c.color) + '"></i>'; }).join('') + '</span>'; if (h >= 62) chips = '<div class="evchips">' + cats.map(function (c) { return '<i style="background:' + cssCol(c.color) + '">' + esc(c.name) + '</i>'; }).join('') + '</div>'; }
+  return '<div class="ev' + (h < 36 ? ' ev-1l' : '') + (e.phase === 'Abgesagt' ? ' cancel' : '') + (cats.length > 1 ? ' multi' : '') + (e.status === 'Bestätigt' ? ' ok' : '') + '" onpointerdown="evDown(event,' + evNum(e.id) + ')" oncontextmenu="return false" style="top:' + top + 'px;height:' + h + 'px;' + pos + col(e) + '" title="' + (calHide ? '' : esc(e.behandlung)) + '">' + seg + (calHide ? '' : evFlag(e)) + '<b>' + esc(e.time) + '</b> ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e)) + (h < 36 ? (e.behandlung ? ' <span class="ev-sub">· ' + esc(e.behandlung) + '</span>' : '') : '<br>' + esc(e.behandlung)) + chips) + '</div>';
 }
 
 /* Überlappende Termine nebeneinander statt übereinander */
@@ -84,7 +87,7 @@ function monthGrid() {
     var list = events.filter(function (e) { return e.date === k; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
     html += '<div class="mc' + (d.getMonth() !== m ? ' out' : '') + (k === today ? ' today' : '') + '" onclick="openDay(\'' + k + '\')"><div class="n">' + d.getDate() + '</div>';
     list.slice(0, 3).forEach(function (e) {
-      html += '<div class="mp' + (e.status === 'Bestätigt' ? ' ok' : '') + '" onclick="event.stopPropagation();openTerminView(' + e.id + ')" style="cursor:pointer;' + col(e) + '">' + e.time + ' ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e))) + '</div>';
+      html += '<div class="mp' + (e.status === 'Bestätigt' ? ' ok' : '') + '" onclick="event.stopPropagation();openTerminView(' + evNum(e.id) + ')" style="cursor:pointer;' + col(e) + '">' + esc(e.time) + ' ' + (calHide ? 'belegt' : nmHtml(eventPatientDisplay(e))) + '</div>';
     });
     if (list.length > 3) html += '<div style="color:#64748b;margin-top:2px;">+' + (list.length - 3) + ' weitere</div>';
     html += EXT.pills(k);
