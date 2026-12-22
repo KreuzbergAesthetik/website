@@ -50,13 +50,14 @@ try {
 
   // Browser: Herkunft kommt bei POST an, auch mit Referrer-Policy no-referrer (so liefert das Webspace-Paket die Seiten aus)
   const gesehen = [];
-  echo = createServer((q, s) => { gesehen.push(q.headers.origin || ''); q.resume(); s.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); s.end('{}'); });
-  await new Promise(res => echo.listen(0, '127.0.0.1', res)); const ziel = 'http://127.0.0.1:' + echo.address().port + '/';
+  echo = createServer((q, s) => {
+    if (q.method === 'GET') { s.writeHead(200, { 'Content-Type': 'text/html', 'Referrer-Policy': 'no-referrer' }); s.end('<!doctype html><p>Test</p>'); return; }
+    gesehen.push(q.headers.origin || ''); q.resume(); s.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); s.end('{}');
+  });
+  await new Promise(res => echo.listen(0, '127.0.0.1', res)); const ep = echo.address().port, ziel = 'http://127.0.0.1:' + ep + '/', seite = 'http://localhost:' + ep;
   browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
-  const page = await browser.newPage();
-  await page.route(base + '/seite', x => x.fulfill({ contentType: 'text/html', headers: { 'Referrer-Policy': 'no-referrer' }, body: '<!doctype html><p>Test</p>' }));
-  await page.goto(base + '/seite');
+  const page = await browser.newPage(); await page.goto(seite + '/');
   await page.evaluate(u => { const fd = new FormData(); fd.append('a', '1'); return fetch(u, { method: 'POST', body: fd }).then(() => 1); }, ziel);
-  assert.deepEqual(gesehen, [base], 'Der Browser schickt die Herkunft nicht mit');
+  assert.deepEqual(gesehen, [seite], 'Der Browser schickt die Herkunft nicht mit');
   console.log('Formular-Snippet OK (ohne und mit fremder Herkunft abgewiesen, eigene Seiten und Abrufe gehen, Browser schickt Herkunft)');
 } finally { if (browser) await browser.close(); if (echo) echo.close(); srv.kill(); rmSync(root, { recursive: true, force: true }); }
