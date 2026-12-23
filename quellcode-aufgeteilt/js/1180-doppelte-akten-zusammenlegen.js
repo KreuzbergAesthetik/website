@@ -647,7 +647,7 @@ function vPut(id, name, blob) {
 function vGet(id) { return vTx('readonly', function (st) { return st.get(id); }).then(function (r) { return r && r !== true ? fRec(r).catch(function () { return null; }) : null; }); }
 function vHas(id) { return vTx('readonly', function (st) { return st.count(id); }).then(function (n) { return n === 1; }); }
 function vDel(id) { if (vUrlCache[id]) { URL.revokeObjectURL(vUrlCache[id]); delete vUrlCache[id]; } return vTx('readwrite', function (st) { return st.delete(id); }); }
-function vURL(rec) { if (vUrlCache[rec.id]) return Promise.resolve(vUrlCache[rec.id]); return vGet(rec.id).then(function (f) { return f ? (vUrlCache[rec.id] = URL.createObjectURL(f.blob)) : null; }); }
+function vURL(rec) { if (vUrlCache[rec.id]) return Promise.resolve(vUrlCache[rec.id]); return vGet(rec.id).then(function (f) { return f ? (vUrlCache[rec.id] = URL.createObjectURL(blobSafe(f.blob, rec.name))) : null; }); }
 function fmtMB(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 async function addVideos(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';

@@ -103,7 +103,7 @@ async function restoreZips(zips, inp) {
       parts.push({ map: map, info: info, file: zips[i] });
     }
     var inf = parts[0].info, have = {};
-    if (!Number.isInteger(+inf.teil) || !Number.isInteger(+inf.von) || +inf.von < 1) throw new Error('Ungültige Teilnummer');
+    if (!Number.isInteger(+inf.teil) || !Number.isInteger(+inf.von) || +inf.von < 1 || +inf.von > 10000) throw new Error('Ungültige Teilnummer');
     parts.forEach(function (p) {
       var x = p.info;
       if (x.sicherung !== inf.sicherung || +x.von !== +inf.von || !!x.verschluesselt !== !!inf.verschluesselt || x.salt !== inf.salt || +x.iter !== +inf.iter || x.pruefung !== inf.pruefung) throw new Error('Die ausgewählten Teile gehören nicht vollständig zur selben Sicherung');

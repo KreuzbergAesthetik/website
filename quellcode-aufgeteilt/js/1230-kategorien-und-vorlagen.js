@@ -233,7 +233,7 @@ async function addDocsOrForm(inp) {
   var fl = [].slice.call(inp.files || []);
   if (fl.some(function (f) { return /\.(json|pdf)$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); }) && !fl.some(function (f) { return /\.zip$/i.test(f.name); })) {
     var es = []; try { es = await detectFormulare(fl); } catch (x) {}
-    if (es.length && await kaConfirm('Das ist ein ausgefülltes Formular.\n\nDie Daten daraus in die Patientenakte übernehmen?\n(Abbrechen = nur als Datei ablegen)', { ok: 'Daten übernehmen', cancel: 'Nur ablegen', danger: false })) { inp.value = ''; formularImport(es); return; }
+    if (es.length && await kaConfirm('Das ist ein ausgefülltes Formular.\n\nDie Daten daraus in die Patientenakte übernehmen?\n(Abbrechen = nur als Datei ablegen)', { ok: 'Daten übernehmen', cancel: 'Nur ablegen', danger: false })) { inp.value = ''; formularDateien(es); return; }
   }
   return addDocs(inp, 'dokumente');
 }

@@ -226,6 +226,12 @@ function formularPruefen(d) {
   if (d.typ === 'anmeldung' && d.angaben != null && (!isO(d.angaben) || (d.angaben.fragen != null && !isO(d.angaben.fragen)))) return 'Angaben fehlerhaft';
   return '';
 }
+/* Formulare aus ausgewählten Dateien (nicht aus dem Postfach): fehlerhafte melden, statt sie still zu übergehen */
+async function formularDateien(entries) {
+  var ok = await formularImport(entries), n = (ok && ok.bad || []).length;
+  if (n) alert(n + (n === 1 ? ' Formular ist' : ' Formulare sind') + ' fehlerhaft aufgebaut und wurde' + (n === 1 ? '' : 'n') + ' nicht übernommen.');
+  return ok;
+}
 async function formularImport(entries) {
   var out = [], today = Date.now(), okIdx = [], badIdx = []; okIdx.bad = badIdx;
   for (var i = 0; i < entries.length; i++) {

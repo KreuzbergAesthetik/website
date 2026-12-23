@@ -10,8 +10,6 @@ await context.addInitScript(() => {
   try { if (location.pathname.endsWith('index.html')) localStorage.clear(); } catch {}
   window.__csp = [];
   document.addEventListener('securitypolicyviolation', e => {
-    // pdf.js prüft nur, ob eval erlaubt ist, und kommt ohne aus
-    if (e.blockedURI === 'eval' && /pdfjs/.test(e.sourceFile || '')) return;
     window.__csp.push(e.violatedDirective + ' ' + e.blockedURI);
   });
 });
@@ -37,8 +35,7 @@ try {
     const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
     await load('pdf-lib.min.js');
     const doc = await PDFLib.PDFDocument.create(); const pg = doc.addPage([200, 100]); pg.drawText('Probe', { x: 20, y: 50, size: 14 }); const bytes = await doc.save();
-    await load('pdfjs.min.js');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs.worker.min.js';
+    const pdfjsLib = await loadPdfJs();
     const pdf = await pdfjsLib.getDocument({ data: bytes }).promise; const p1 = await pdf.getPage(1);
     const tc = await p1.getTextContent(); out.pdfText = tc.items.map(i => i.str).join('');
     const cv = document.createElement('canvas'); const vp = p1.getViewport({ scale: 1 }); cv.width = vp.width; cv.height = vp.height;

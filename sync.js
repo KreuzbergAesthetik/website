@@ -319,6 +319,7 @@ var KS = (function () {
     var raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, wrapped), ak = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, ak, ct)));
   }
+  function pdfNm(n) { n = (typeof n === 'string' ? n : '').split(/[\\/]/).pop().replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 120); return /\.pdf$/i.test(n) && n.length > 4 ? n : (n || 'Formular') + '.pdf'; }
   async function abrufen(auto) {
     var c = cfg(); if (!c) { alert('Der Abgleich ist noch nicht eingerichtet (Praxis, Abgleich).'); return; }
     if (S.busy) return; S.busy = true; S.err = ''; ui();
@@ -331,7 +332,9 @@ var KS = (function () {
         var id = S.inbox[i].id;
         try {
           var o = await openPaket(c, await api('ibget', { id: id }).then(function (j) { return unb64(j.d); }));
-          entries.push({ d: o.daten, pdf: o.pdf ? new File([unb64(o.pdf)], o.pdfName || 'Formular.pdf', { type: 'application/pdf' }) : null }); ids.push(id);
+          /* Anhang nur als echte PDF und immer mit der Endung .pdf übernehmen; sonst gilt das Paket als fehlerhaft */
+          var pb = o.pdf ? unb64(o.pdf) : null, pOk = !pb || new TextDecoder('latin1').decode(pb.subarray(0, 1024)).indexOf('%PDF-') >= 0;
+          entries.push({ d: pOk ? o.daten : null, pdf: pb && pOk ? new File([pb], pdfNm(o.pdfName), { type: 'application/pdf' }) : null }); ids.push(id);
         } catch (x) { bad.push(id); }
       }
       var ok = entries.length ? await formularImport(entries) : [];

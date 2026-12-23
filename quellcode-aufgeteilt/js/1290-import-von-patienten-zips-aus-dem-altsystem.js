@@ -1,17 +1,25 @@
 /* ===== Import von Patienten-ZIPs aus dem Altsystem (läuft komplett auf diesem Gerät) ===== */
 var bi = { files: [], running: false, cancel: false };
+/* pdf.js (Anzeigen und Lesen von PDFs) wird als Modul erst bei Bedarf geladen. PJS_V ist die Fassung der Dateien pdfjs.min.js,
+   pdfjs.worker.min.js, jbig2.wasm und openjpeg.wasm; bei einer Erneuerung alle vier Dateien und PJS_V zusammen ändern.
+   Die beiden wasm-Dateien entschlüsseln eingescannte Bilder (Fax-/JBIG2- und JPEG-2000-Bilder), ohne sie blieben solche Seiten leer. */
+var PJS_V = '6.5.438', pjsP = null;
 function loadPdfJs() {
-  return new Promise(function (res, rej) {
-    if (window.pdfjsLib) { res(window.pdfjsLib); return; }
-    var sc = document.createElement('script'); sc.src = 'pdfjs.min.js';
-    sc.onload = function () { if (!window.pdfjsLib) { rej(new Error('lib')); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs.worker.min.js'; res(window.pdfjsLib); };
-    sc.onerror = function () { rej(new Error('lib')); }; document.head.appendChild(sc);
-  });
+  if (!pjsP) pjsP = import('./pdfjs.min.js?v=' + PJS_V).then(function (lib) {
+    lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs.worker.min.js?v=' + PJS_V, location.href).href; return lib;
+  }).catch(function () { pjsP = null; throw new Error('Der PDF-Anzeiger konnte nicht geladen werden'); });
+  return pjsP;
 }
+/* PDFs in der App immer über pdfOpen öffnen und danach mit pdfClose schließen (gibt Arbeitsspeicher und Hintergrundprozess frei) */
+async function pdfOpen(blob) {
+  var lib = await loadPdfJs(), task = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), wasmUrl: new URL('./', location.href).href });
+  try { return await task.promise; } catch (e) { task.destroy().catch(function () {}); throw e; }
+}
+function pdfClose(doc) { try { doc.loadingTask.destroy().catch(function () {}); } catch (e) {} }
 async function pdfPages(blob) {
-  var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, out = [];
-  for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); }
-  if (doc.destroy) doc.destroy(); return out;
+  var doc = await pdfOpen(blob), out = [];
+  try { for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); } } finally { pdfClose(doc); }
+  return out;
 }
 function shrinkImg(blob, maxPx) {
   return createImageBitmap(blob).then(function (bm) {
@@ -46,11 +54,7 @@ async function biOne(file, o) {
   var P = parseAkte(await pdfPages(akten[akten.length - 1].blob)), r = akteBuild(P, files, { tsParse: tsParse, katGuess: katGuess });
   if (r.fehler) return { fehler: file.name + ': ' + r.fehler };
   var p = r.patient, name = nameKey(p), old = patients.filter(function (x) { return nameKey(x).toLowerCase() === name.toLowerCase(); })[0];
-  if (old) {
-    if (o.dup === 'skip') return { skip: true, text: name + ': übersprungen (gibt es schon)' };
-    p.id = old.id; (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
-    patients = patients.filter(function (x) { return x !== old; }); events = events.filter(function (e) { return !eventBelongs(e, old); });
-  }
+  if (old && o.dup === 'skip') return { skip: true, text: name + ': übersprungen (gibt es schon)' };
   if (!o.mail) p.log = p.log.filter(function (l) { return l.type !== 'mail'; });
   var evs = r.events.map(function (e) { e.patient = name; e.id = nid++; return e; }), nf = 0, bad = 0;
   p.doku.forEach(function (d, i) { d.ts += i; });
@@ -60,6 +64,12 @@ async function biOne(file, o) {
     if (!(await fPut(id, a.name, blob))) { bad++; continue; }
     var rec = { id: id, ts: a.ts + i, name: a.name }; if (a.kat) rec.kat = a.kat; if (a.zuIdx >= 0) rec.zu = 'e' + evs[a.zuIdx].id;
     (a.kind === 'bild' ? p.bilder : p.dokumente).push(rec); nf++;
+  }
+  if (old) {
+    /* Bisherige Akte erst ersetzen, wenn alle neuen Dateien gespeichert sind */
+    if (bad) { p.bilder.concat(p.dokumente).forEach(function (x) { fDel(x.id); }); return { fehler: name + ': ' + bad + ' Datei(en) ließen sich nicht speichern. Die bisherige Akte bleibt unverändert.' }; }
+    p.id = old.id; (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
+    patients = patients.filter(function (x) { return x !== old; }); events = events.filter(function (e) { return !eventBelongs(e, old); });
   }
   patients.push(p); ensurePatients(); evs.forEach(function (e) { e.patientId = p.id; e.patient = nameKey(p); }); events = events.concat(evs); persist();
   return { ok: true, text: name + ': ' + evs.length + ' Termine, ' + (p.doku.length + evs.filter(function (e) { return e.doku; }).length) + ' Dokumentationen, ' + nf + ' Dateien' + (bad ? ', ' + bad + ' Datei(en) nicht gespeichert' : ''), report: r.report.map(function (x) { return name + ': ' + x; }) };
@@ -84,11 +94,12 @@ async function biRun() {
   document.getElementById('bi-go').style.display = 'none'; document.getElementById('bi-cancel').textContent = 'Schließen';
 }
 async function pdfEmbeddedJson(file) {
+  var doc = null;
   try {
-    var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, at = await doc.getAttachments();
-    if (!at) return null; var k = Object.keys(at).filter(function (x) { return /\.json$/i.test(at[x].filename || x); })[0]; if (!k) return null;
-    var j = JSON.parse(new TextDecoder().decode(at[k].content)); return j && j.format === 'ka-formular' ? j : null;
-  } catch (x) { return null; }
+    doc = await pdfOpen(file); var at = await doc.getAttachments();
+    if (!at) return null; var k = Array.from(at.keys()).filter(function (x) { return /\.json$/i.test((at.get(x) || {}).filename || x); })[0]; if (k === undefined) return null;
+    var j = JSON.parse(new TextDecoder().decode(await doc.getAttachmentContent(k))); return j && j.format === 'ka-formular' ? j : null;
+  } catch (x) { return null; } finally { if (doc) pdfClose(doc); }
 }
 async function detectFormulare(fl) {
   var jsons = fl.filter(function (f) { return /\.json$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); }), pdfs = fl.filter(function (f) { return /\.pdf$/i.test(f.name); }), out = [], used = [];
@@ -104,7 +115,7 @@ async function detectFormulare(fl) {
 function importPatienten(inp) {
   var fl = [].slice.call(inp.files || []); if (!fl.length) return;
   if (!fl.some(function (f) { return /\.zip$/i.test(f.name); }) && fl.some(function (f) { return /\.(json|pdf)$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); })) {
-    detectFormulare(fl).then(function (es) { if (es.length) { inp.value = ''; formularImport(es); } else importPatienten2(inp, fl); }); return;
+    detectFormulare(fl).then(function (es) { if (es.length) { inp.value = ''; formularDateien(es); } else importPatienten2(inp, fl); }); return;
   }
   return importPatienten2(inp, fl);
 }
@@ -133,8 +144,22 @@ function importPatienten2(inp, fl) {
     }).then(done, fail);
   }
 }
+/* Importpaket vollständig prüfen, bevor etwas ersetzt oder gelöscht wird. Rückgabe: '' = in Ordnung, sonst Grund. */
+function patImportPruefen(list) {
+  var isO = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  for (var i = 0; i < list.length; i++) {
+    var src = list[i]; if (!isO(src)) return 'Eintrag ' + (i + 1) + ' ist kein Patient';
+    if (src.medikation != null && !Array.isArray(src.medikation)) return 'Eintrag ' + (i + 1) + ': medikation';
+    var f = ['doku', 'log', 'bilder', 'dokumente', 'termine'];
+    for (var k = 0; k < f.length; k++) if (src[f[k]] != null && (!Array.isArray(src[f[k]]) || !src[f[k]].every(isO))) return 'Eintrag ' + (i + 1) + ': ' + f[k];
+  }
+  return '';
+}
 async function doImportPatienten(d, files, q) {
   if (!d || d.format !== 'ka-patienten' || !Array.isArray(d.patients)) { if (q) return Promise.reject(new Error('kein Patienten-Importpaket')); alert('Das ist keine Patienten-Importdatei. Für eine komplette Sicherung nutze oben "Laden".'); return Promise.resolve(); }
+  var pf = patImportPruefen(d.patients);
+  if (pf) { var pm = 'Das Importpaket ist fehlerhaft aufgebaut (' + pf + '). Es wurde nichts geändert.'; if (q) return Promise.reject(new Error(pm)); alert(pm); return; }
+  var oldF = [];   /* Dateien ersetzter Akten: erst löschen, wenn der Import gespeichert ist */
   var added = 0, ev = 0, nf = 0, miss = 0, jobs = [], T = function (v) { return String(v == null ? '' : v); };
   for (var pi0 = 0; pi0 < d.patients.length; pi0++) await (async function (src) {
     var name = (T(src.vorname) + ' ' + T(src.nachname)).trim();
@@ -144,7 +169,7 @@ async function doImportPatienten(d, files, q) {
     var p = { anrede: T(src.anrede), vorname: T(src.vorname).trim(), nachname: T(src.nachname).trim(), dob: T(src.dob), phone: T(src.phone), email: T(src.email), adresse: T(src.adresse), allergien: T(src.allergien), notizen: T(src.notizen), medikation: [], doku: [], log: [], bilder: [], dokumente: [], erstellt: tsParse(src.erstellt) };
     if (old) {
       p.id = old.id;
-      (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
+      (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { oldF.push(x.id); if (x.logId) oldF.push(x.logId); });
       patients = patients.filter(function (x) { return x !== old; });
       events = events.filter(function (e) { return !eventBelongs(e, old); });
     }
@@ -167,7 +192,7 @@ async function doImportPatienten(d, files, q) {
     });
   })(d.patients[pi0]);
   return Promise.all(jobs).then(function () {
-    persist(); renderPatients(); renderCal(); if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
+    persist(); oldF.forEach(function (id) { fDel(id); }); renderPatients(); renderCal(); if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
     if (q) return { added: added, ev: ev, nf: nf, miss: miss };
     alert(added + ' Patient(en), ' + ev + ' Termin(e) und ' + nf + ' Datei(en) wurden hinzugefügt.' + (miss ? '\n' + miss + ' Datei(en) konnten nicht übernommen werden.' : ''));
   });

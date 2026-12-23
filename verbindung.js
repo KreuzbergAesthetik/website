@@ -191,8 +191,8 @@
     dc.onmessage = function (ev) {
       if (typeof ev.data === 'string') {
         var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-        if (m.t !== 'file') return;
-        var bad = !(m.size > 0 && m.size <= FMAX) ? 'zu groß' : !/^image\//.test(m.type || '') ? 'kein Foto' : '';
+        if (!m || m.t !== 'file') return;
+        var bad = !(m.size > 0 && m.size <= FMAX) ? 'zu groß' : !/^image\/(jpeg|png|webp|gif|avif|bmp|heic|heif)$/i.test(m.type || '') ? 'kein Foto' : '';
         cur = { m: m, size: +m.size || 0, got: 0, parts: [], skip: bad };
         if (bad) { ack(m.id, false, bad); cb('Ein Foto wurde abgelehnt (' + bad + ').', true); if (!cur.size) cur = null; }
         else cb('Foto wird empfangen …');

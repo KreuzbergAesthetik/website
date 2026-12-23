@@ -16,7 +16,7 @@ Die Unterschrift wird mit der Bibliothek pdf-lib (MIT-Lizenz, siehe pdf-lib-LICE
 Dafür muss die Datei pdf-lib.min.js im selben Ordner wie index.html liegen.
 
 Import aus dem Altsystem
-Die Dateien pdfjs.min.js und pdfjs.worker.min.js (pdf.js, Apache-Lizenz, siehe pdfjs-LICENSE.txt) müssen im selben Ordner wie index.html liegen.
+Die Dateien pdfjs.min.js, pdfjs.worker.min.js, jbig2.wasm und openjpeg.wasm (pdf.js 6.5.438, Apache-Lizenz, siehe pdfjs-LICENSE.txt und drittanbieter-lizenzen.txt) müssen im selben Ordner wie index.html liegen.
 Sie lesen die als PDF gedruckte Akte aus den Patienten-ZIPs. Alles läuft auf dem Gerät, es werden keine Daten versendet.
 
 Sicherung

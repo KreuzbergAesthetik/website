@@ -40,7 +40,7 @@
 
   /* ---------- gemeinsamer Seitenbetrachter ---------- */
   async function renderPages(blob, host) {
-    var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, pages = [];
+    var doc = await pdfOpen(blob), pages = [];
     var avail = Math.max(260, Math.min(host.clientWidth - 24, 980)), dpr = Math.min(2, window.devicePixelRatio || 1);
     for (var n = 1; n <= doc.numPages; n++) {
       var pg = await doc.getPage(n), vp1 = pg.getViewport({ scale: 1 }), sc = avail / vp1.width, vp = pg.getViewport({ scale: sc * dpr });
@@ -51,7 +51,7 @@
       await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
       pages.push({ i: n - 1, W: vp1.width, H: vp1.height, wrap: wrap, cv: cv, ov: ov });
     }
-    if (doc.destroy) doc.destroy();
+    pdfClose(doc);
     return pages;
   }
   function frac(ov, ev) { var r = ov.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height, r: r }; }
@@ -673,14 +673,14 @@
     box.appendChild(bar); box.appendChild(body); o.appendChild(box); document.body.appendChild(o);
     try {
       await write(p, rec); var f = await fGet(rec.logId); if (!f || !f.blob) throw new Error('leer');
-      var u = URL.createObjectURL(f.blob); open.href = u; dl.href = u;
-      var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()) }).promise; body.textContent = '';
+      var u = URL.createObjectURL(blobSafe(f.blob, 'Logbuch.pdf')); open.href = u; dl.href = u;
+      var doc = await pdfOpen(f.blob); body.textContent = '';
       for (var n = 1; n <= doc.numPages; n++) {
         var pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1100 / v0.width }), c = document.createElement('canvas');
         c.width = Math.round(v.width); c.height = Math.round(v.height); c.style.cssText = 'width:100%; height:auto; display:block; margin:0 auto 8px; background:#fff; box-shadow:0 1px 4px rgba(15,23,42,.25);'; body.appendChild(c);
         var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: cx, viewport: v }).promise;
       }
-      if (doc.destroy) doc.destroy();
+      pdfClose(doc);
     } catch (e) { body.textContent = 'Das Logbuch konnte nicht erstellt werden.'; body.style.color = '#b91c1c'; }
   };
   window.logbuchFlush = flush;

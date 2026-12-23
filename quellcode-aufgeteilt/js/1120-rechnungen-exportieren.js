@@ -2,7 +2,8 @@
 function exInvoices(per) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
 function exAusgaben(per) { var r = invPerRange(per); return allAusgaben().filter(function (a) { return a.date && (!r || (String(a.date) >= r[0] && String(a.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
 function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
-function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
+/* Texte, die Excel als Formel ausführen würde (= + - @ am Anfang, z. B. ein Name aus dem Webformular), mit ' als Text kennzeichnen; Zahlen bleiben */
+function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); if (/^[\s]*[=+\-@]./.test(v) && !/^[+-]?[\d.]+(,\d+)?$/.test(v)) v = "'" + v; return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
 function exRows(list, o) {
   o = o || { pdf: true, namen: true };
   var rows = [['Rechnungsnummer', 'Rechnungsdatum', 'Leistungsdatum', 'Empfänger', 'Netto', 'USt 7 %', 'USt 19 %', 'USt sonstige', 'Brutto', 'Status', 'Bezahlt', 'Offen', 'Storno zu Rechnung', 'Datei']], pays = [['Rechnungsnummer', 'Zahlungsnummer', 'Zahlungsdatum', 'Betrag', 'Zahlart', 'Empfänger']];

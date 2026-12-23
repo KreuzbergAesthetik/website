@@ -3512,7 +3512,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-21-a';
+var KA_V = '2026-12-22-c';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -5205,10 +5205,17 @@ function fDel(id) { if (urlCache[id]) { URL.revokeObjectURL(urlCache[id]); delet
 function fAll() { return fTx('readonly', function (s) { return s.getAll(); }).then(function (r) { return Array.isArray(r) ? Promise.all(r.map(fRec)).then(function (l) { return l.filter(Boolean); }) : []; }); }
 function fClear() { Object.keys(urlCache).forEach(function (k) { URL.revokeObjectURL(urlCache[k]); }); urlCache = {}; return fTx('readwrite', function (s) { return s.clear(); }); }
 function dataToBlob(url) { return fetch(url).then(function (r) { return r.blob(); }); }
+/* Dateien nur mit harmlosem Typ öffnen: Eine blob:-Adresse gehört zur App. Eine als „Befund.pdf“ getarnte HTML- oder SVG-Datei
+   (aus Sicherung, Abgleich, Handy) würde sonst beim Öffnen Code mit Zugriff auf die App-Daten ausführen. */
+var SAFE_MIME = /^(application\/pdf|image\/(jpeg|jpg|png|gif|webp|avif|bmp|heic|heif)|(video|audio)\/[a-z0-9.+-]+)$/i;
+function blobSafe(blob, name) {
+  var t = String(blob.type || '').split(';')[0].trim();
+  return SAFE_MIME.test(t) && t === blob.type ? blob : blob.slice(0, blob.size, SAFE_MIME.test(t) ? t : mimeOf(name || ''));
+}
 function fileURL(rec) {
-  if (rec.dataUrl) return Promise.resolve(rec.dataUrl);
+  if (rec.dataUrl) return Promise.resolve(/^data:/i.test(rec.dataUrl) ? rec.dataUrl : null);
   if (urlCache[rec.id]) return Promise.resolve(urlCache[rec.id]);
-  return fGet(rec.id).then(function (f) { return f ? (urlCache[rec.id] = URL.createObjectURL(f.blob)) : null; });
+  return fGet(rec.id).then(function (f) { return f ? (urlCache[rec.id] = URL.createObjectURL(blobSafe(f.blob, rec.name || f.name))) : null; });
 }
 function fileBlob(rec) { return rec.dataUrl ? dataToBlob(rec.dataUrl) : fGet(rec.id).then(function (f) { return f ? f.blob : null; }); }
 function mimeOf(n) { n = String(n).toLowerCase(); return /\.pdf$/.test(n) ? 'application/pdf' : /\.jpe?g$/.test(n) ? 'image/jpeg' : /\.png$/.test(n) ? 'image/png' : 'application/octet-stream'; }
@@ -6050,7 +6057,8 @@ function invPerCustom() {
 function exInvoices(per) { var r = invPerRange(per); return invoices.filter(function (i) { return !i.kind && (!r || (String(i.date) >= r[0] && String(i.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.nr).localeCompare(String(b.nr)); }); }
 function exAusgaben(per) { var r = invPerRange(per); return allAusgaben().filter(function (a) { return a.date && (!r || (String(a.date) >= r[0] && String(a.date) <= r[1])); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
 function exNum(n) { return (Math.round((+n || 0) * 100) / 100).toFixed(2).replace('.', ','); }
-function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
+/* Texte, die Excel als Formel ausführen würde (= + - @ am Anfang, z. B. ein Name aus dem Webformular), mit ' als Text kennzeichnen; Zahlen bleiben */
+function exCsv(rows) { var q = function (v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); if (/^[\s]*[=+\-@]./.test(v) && !/^[+-]?[\d.]+(,\d+)?$/.test(v)) v = "'" + v; return /[;"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n'; }
 function exRows(list, o) {
   o = o || { pdf: true, namen: true };
   var rows = [['Rechnungsnummer', 'Rechnungsdatum', 'Leistungsdatum', 'Empfänger', 'Netto', 'USt 7 %', 'USt 19 %', 'USt sonstige', 'Brutto', 'Status', 'Bezahlt', 'Offen', 'Storno zu Rechnung', 'Datei']], pays = [['Rechnungsnummer', 'Zahlungsnummer', 'Zahlungsdatum', 'Betrag', 'Zahlart', 'Empfänger']];
@@ -8201,7 +8209,7 @@ function vPut(id, name, blob) {
 function vGet(id) { return vTx('readonly', function (st) { return st.get(id); }).then(function (r) { return r && r !== true ? fRec(r).catch(function () { return null; }) : null; }); }
 function vHas(id) { return vTx('readonly', function (st) { return st.count(id); }).then(function (n) { return n === 1; }); }
 function vDel(id) { if (vUrlCache[id]) { URL.revokeObjectURL(vUrlCache[id]); delete vUrlCache[id]; } return vTx('readwrite', function (st) { return st.delete(id); }); }
-function vURL(rec) { if (vUrlCache[rec.id]) return Promise.resolve(vUrlCache[rec.id]); return vGet(rec.id).then(function (f) { return f ? (vUrlCache[rec.id] = URL.createObjectURL(f.blob)) : null; }); }
+function vURL(rec) { if (vUrlCache[rec.id]) return Promise.resolve(vUrlCache[rec.id]); return vGet(rec.id).then(function (f) { return f ? (vUrlCache[rec.id] = URL.createObjectURL(blobSafe(f.blob, rec.name))) : null; }); }
 function fmtMB(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 async function addVideos(inp) {
   var files = [].slice.call(inp.files || []); inp.value = '';
@@ -9336,7 +9344,7 @@ async function addDocsOrForm(inp) {
   var fl = [].slice.call(inp.files || []);
   if (fl.some(function (f) { return /\.(json|pdf)$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); }) && !fl.some(function (f) { return /\.zip$/i.test(f.name); })) {
     var es = []; try { es = await detectFormulare(fl); } catch (x) {}
-    if (es.length && await kaConfirm('Das ist ein ausgefülltes Formular.\n\nDie Daten daraus in die Patientenakte übernehmen?\n(Abbrechen = nur als Datei ablegen)', { ok: 'Daten übernehmen', cancel: 'Nur ablegen', danger: false })) { inp.value = ''; formularImport(es); return; }
+    if (es.length && await kaConfirm('Das ist ein ausgefülltes Formular.\n\nDie Daten daraus in die Patientenakte übernehmen?\n(Abbrechen = nur als Datei ablegen)', { ok: 'Daten übernehmen', cancel: 'Nur ablegen', danger: false })) { inp.value = ''; formularDateien(es); return; }
   }
   return addDocs(inp, 'dokumente');
 }
@@ -9881,12 +9889,12 @@ var THQ = Promise.resolve(), THC = {};
 function setTh(ic, u) { ic.textContent = ''; ic.classList.add('th'); ic.style.backgroundImage = 'url(' + u + ')'; }
 async function pdfThumb(dd, w) {
   var bl = await fileBlob(dd); if (!bl) return null;
-  var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await bl.arrayBuffer()) }).promise;
+  var doc = await pdfOpen(bl);
   try {
     var pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: (w || 110) / v0.width }), c = document.createElement('canvas');
     c.width = Math.round(v.width); c.height = Math.round(v.height); var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     await pg.render({ canvasContext: cx, viewport: v }).promise; return c.toDataURL('image/jpeg', w ? 0.85 : 0.7);
-  } finally { doc.destroy(); }
+  } finally { pdfClose(doc); }
 }
 function docThumb(dd, ic) {
   var key = dd.id + '|' + (dd.sig ? dd.sig.ts : '') + '|' + (dd.sig2 ? dd.sig2.ts : '') + '|' + (dd.ets || '');
@@ -10470,6 +10478,12 @@ function formularPruefen(d) {
   }
   if (d.typ === 'anmeldung' && d.angaben != null && (!isO(d.angaben) || (d.angaben.fragen != null && !isO(d.angaben.fragen)))) return 'Angaben fehlerhaft';
   return '';
+}
+/* Formulare aus ausgewählten Dateien (nicht aus dem Postfach): fehlerhafte melden, statt sie still zu übergehen */
+async function formularDateien(entries) {
+  var ok = await formularImport(entries), n = (ok && ok.bad || []).length;
+  if (n) alert(n + (n === 1 ? ' Formular ist' : ' Formulare sind') + ' fehlerhaft aufgebaut und wurde' + (n === 1 ? '' : 'n') + ' nicht übernommen.');
+  return ok;
 }
 async function formularImport(entries) {
   var out = [], today = Date.now(), okIdx = [], badIdx = []; okIdx.bad = badIdx;
@@ -11061,7 +11075,7 @@ function saveVb() {
 
 /* Patienten aus einer JSON-Datei hinzufügen (ersetzt nichts, bestehende Daten bleiben) */
 function tsParse(v) {
-  if (typeof v === 'number') return v;
+  if (typeof v === 'number') return Math.abs(v) <= 8e15 ? v : Date.now();
   var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(v || ''));
   return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : Date.now();
 }
@@ -11309,18 +11323,26 @@ function akteBuild(P, files, dep) {
 /*PARSER-END*/
 /* ===== Import von Patienten-ZIPs aus dem Altsystem (läuft komplett auf diesem Gerät) ===== */
 var bi = { files: [], running: false, cancel: false };
+/* pdf.js (Anzeigen und Lesen von PDFs) wird als Modul erst bei Bedarf geladen. PJS_V ist die Fassung der Dateien pdfjs.min.js,
+   pdfjs.worker.min.js, jbig2.wasm und openjpeg.wasm; bei einer Erneuerung alle vier Dateien und PJS_V zusammen ändern.
+   Die beiden wasm-Dateien entschlüsseln eingescannte Bilder (Fax-/JBIG2- und JPEG-2000-Bilder), ohne sie blieben solche Seiten leer. */
+var PJS_V = '6.5.438', pjsP = null;
 function loadPdfJs() {
-  return new Promise(function (res, rej) {
-    if (window.pdfjsLib) { res(window.pdfjsLib); return; }
-    var sc = document.createElement('script'); sc.src = 'pdfjs.min.js';
-    sc.onload = function () { if (!window.pdfjsLib) { rej(new Error('lib')); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs.worker.min.js'; res(window.pdfjsLib); };
-    sc.onerror = function () { rej(new Error('lib')); }; document.head.appendChild(sc);
-  });
+  if (!pjsP) pjsP = import('./pdfjs.min.js?v=' + PJS_V).then(function (lib) {
+    lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs.worker.min.js?v=' + PJS_V, location.href).href; return lib;
+  }).catch(function () { pjsP = null; throw new Error('Der PDF-Anzeiger konnte nicht geladen werden'); });
+  return pjsP;
 }
+/* PDFs in der App immer über pdfOpen öffnen und danach mit pdfClose schließen (gibt Arbeitsspeicher und Hintergrundprozess frei) */
+async function pdfOpen(blob) {
+  var lib = await loadPdfJs(), task = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), wasmUrl: new URL('./', location.href).href });
+  try { return await task.promise; } catch (e) { task.destroy().catch(function () {}); throw e; }
+}
+function pdfClose(doc) { try { doc.loadingTask.destroy().catch(function () {}); } catch (e) {} }
 async function pdfPages(blob) {
-  var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, out = [];
-  for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); }
-  if (doc.destroy) doc.destroy(); return out;
+  var doc = await pdfOpen(blob), out = [];
+  try { for (var n = 1; n <= doc.numPages; n++) { var pg = await doc.getPage(n), tc = await pg.getTextContent(); out.push(tc.items.map(function (i) { return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; })); } } finally { pdfClose(doc); }
+  return out;
 }
 function shrinkImg(blob, maxPx) {
   return createImageBitmap(blob).then(function (bm) {
@@ -11355,11 +11377,7 @@ async function biOne(file, o) {
   var P = parseAkte(await pdfPages(akten[akten.length - 1].blob)), r = akteBuild(P, files, { tsParse: tsParse, katGuess: katGuess });
   if (r.fehler) return { fehler: file.name + ': ' + r.fehler };
   var p = r.patient, name = nameKey(p), old = patients.filter(function (x) { return nameKey(x).toLowerCase() === name.toLowerCase(); })[0];
-  if (old) {
-    if (o.dup === 'skip') return { skip: true, text: name + ': übersprungen (gibt es schon)' };
-    p.id = old.id; (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
-    patients = patients.filter(function (x) { return x !== old; }); events = events.filter(function (e) { return !eventBelongs(e, old); });
-  }
+  if (old && o.dup === 'skip') return { skip: true, text: name + ': übersprungen (gibt es schon)' };
   if (!o.mail) p.log = p.log.filter(function (l) { return l.type !== 'mail'; });
   var evs = r.events.map(function (e) { e.patient = name; e.id = nid++; return e; }), nf = 0, bad = 0;
   p.doku.forEach(function (d, i) { d.ts += i; });
@@ -11369,6 +11387,12 @@ async function biOne(file, o) {
     if (!(await fPut(id, a.name, blob))) { bad++; continue; }
     var rec = { id: id, ts: a.ts + i, name: a.name }; if (a.kat) rec.kat = a.kat; if (a.zuIdx >= 0) rec.zu = 'e' + evs[a.zuIdx].id;
     (a.kind === 'bild' ? p.bilder : p.dokumente).push(rec); nf++;
+  }
+  if (old) {
+    /* Bisherige Akte erst ersetzen, wenn alle neuen Dateien gespeichert sind */
+    if (bad) { p.bilder.concat(p.dokumente).forEach(function (x) { fDel(x.id); }); return { fehler: name + ': ' + bad + ' Datei(en) ließen sich nicht speichern. Die bisherige Akte bleibt unverändert.' }; }
+    p.id = old.id; (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
+    patients = patients.filter(function (x) { return x !== old; }); events = events.filter(function (e) { return !eventBelongs(e, old); });
   }
   patients.push(p); ensurePatients(); evs.forEach(function (e) { e.patientId = p.id; e.patient = nameKey(p); }); events = events.concat(evs); persist();
   return { ok: true, text: name + ': ' + evs.length + ' Termine, ' + (p.doku.length + evs.filter(function (e) { return e.doku; }).length) + ' Dokumentationen, ' + nf + ' Dateien' + (bad ? ', ' + bad + ' Datei(en) nicht gespeichert' : ''), report: r.report.map(function (x) { return name + ': ' + x; }) };
@@ -11393,11 +11417,12 @@ async function biRun() {
   document.getElementById('bi-go').style.display = 'none'; document.getElementById('bi-cancel').textContent = 'Schließen';
 }
 async function pdfEmbeddedJson(file) {
+  var doc = null;
   try {
-    var lib = await loadPdfJs(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, at = await doc.getAttachments();
-    if (!at) return null; var k = Object.keys(at).filter(function (x) { return /\.json$/i.test(at[x].filename || x); })[0]; if (!k) return null;
-    var j = JSON.parse(new TextDecoder().decode(at[k].content)); return j && j.format === 'ka-formular' ? j : null;
-  } catch (x) { return null; }
+    doc = await pdfOpen(file); var at = await doc.getAttachments();
+    if (!at) return null; var k = Array.from(at.keys()).filter(function (x) { return /\.json$/i.test((at.get(x) || {}).filename || x); })[0]; if (k === undefined) return null;
+    var j = JSON.parse(new TextDecoder().decode(await doc.getAttachmentContent(k))); return j && j.format === 'ka-formular' ? j : null;
+  } catch (x) { return null; } finally { if (doc) pdfClose(doc); }
 }
 async function detectFormulare(fl) {
   var jsons = fl.filter(function (f) { return /\.json$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); }), pdfs = fl.filter(function (f) { return /\.pdf$/i.test(f.name); }), out = [], used = [];
@@ -11413,7 +11438,7 @@ async function detectFormulare(fl) {
 function importPatienten(inp) {
   var fl = [].slice.call(inp.files || []); if (!fl.length) return;
   if (!fl.some(function (f) { return /\.zip$/i.test(f.name); }) && fl.some(function (f) { return /\.(json|pdf)$/i.test(f.name) && !/^manifest\.json$/i.test(f.name); })) {
-    detectFormulare(fl).then(function (es) { if (es.length) { inp.value = ''; formularImport(es); } else importPatienten2(inp, fl); }); return;
+    detectFormulare(fl).then(function (es) { if (es.length) { inp.value = ''; formularDateien(es); } else importPatienten2(inp, fl); }); return;
   }
   return importPatienten2(inp, fl);
 }
@@ -11442,8 +11467,22 @@ function importPatienten2(inp, fl) {
     }).then(done, fail);
   }
 }
+/* Importpaket vollständig prüfen, bevor etwas ersetzt oder gelöscht wird. Rückgabe: '' = in Ordnung, sonst Grund. */
+function patImportPruefen(list) {
+  var isO = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  for (var i = 0; i < list.length; i++) {
+    var src = list[i]; if (!isO(src)) return 'Eintrag ' + (i + 1) + ' ist kein Patient';
+    if (src.medikation != null && !Array.isArray(src.medikation)) return 'Eintrag ' + (i + 1) + ': medikation';
+    var f = ['doku', 'log', 'bilder', 'dokumente', 'termine'];
+    for (var k = 0; k < f.length; k++) if (src[f[k]] != null && (!Array.isArray(src[f[k]]) || !src[f[k]].every(isO))) return 'Eintrag ' + (i + 1) + ': ' + f[k];
+  }
+  return '';
+}
 async function doImportPatienten(d, files, q) {
   if (!d || d.format !== 'ka-patienten' || !Array.isArray(d.patients)) { if (q) return Promise.reject(new Error('kein Patienten-Importpaket')); alert('Das ist keine Patienten-Importdatei. Für eine komplette Sicherung nutze oben "Laden".'); return Promise.resolve(); }
+  var pf = patImportPruefen(d.patients);
+  if (pf) { var pm = 'Das Importpaket ist fehlerhaft aufgebaut (' + pf + '). Es wurde nichts geändert.'; if (q) return Promise.reject(new Error(pm)); alert(pm); return; }
+  var oldF = [];   /* Dateien ersetzter Akten: erst löschen, wenn der Import gespeichert ist */
   var added = 0, ev = 0, nf = 0, miss = 0, jobs = [], T = function (v) { return String(v == null ? '' : v); };
   for (var pi0 = 0; pi0 < d.patients.length; pi0++) await (async function (src) {
     var name = (T(src.vorname) + ' ' + T(src.nachname)).trim();
@@ -11453,7 +11492,7 @@ async function doImportPatienten(d, files, q) {
     var p = { anrede: T(src.anrede), vorname: T(src.vorname).trim(), nachname: T(src.nachname).trim(), dob: T(src.dob), phone: T(src.phone), email: T(src.email), adresse: T(src.adresse), allergien: T(src.allergien), notizen: T(src.notizen), medikation: [], doku: [], log: [], bilder: [], dokumente: [], erstellt: tsParse(src.erstellt) };
     if (old) {
       p.id = old.id;
-      (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { fDel(x.id); if (x.logId) fDel(x.logId); });
+      (old.bilder || []).concat(old.dokumente || []).forEach(function (x) { oldF.push(x.id); if (x.logId) oldF.push(x.logId); });
       patients = patients.filter(function (x) { return x !== old; });
       events = events.filter(function (e) { return !eventBelongs(e, old); });
     }
@@ -11476,7 +11515,7 @@ async function doImportPatienten(d, files, q) {
     });
   })(d.patients[pi0]);
   return Promise.all(jobs).then(function () {
-    persist(); renderPatients(); renderCal(); if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
+    persist(); oldF.forEach(function (id) { fDel(id); }); renderPatients(); renderCal(); if (curP && document.getElementById('modal-akte').classList.contains('active')) renderVerlauf();
     if (q) return { added: added, ev: ev, nf: nf, miss: miss };
     alert(added + ' Patient(en), ' + ev + ' Termin(e) und ' + nf + ' Datei(en) wurden hinzugefügt.' + (miss ? '\n' + miss + ' Datei(en) konnten nicht übernommen werden.' : ''));
   });
@@ -11607,6 +11646,16 @@ async function backupStateHash(d) {
 }
 function validateBackupData(d) {
   if (!d || !Array.isArray(d.events) || !Array.isArray(d.patients)) throw new Error('Ungültiges Sicherungsformat');
+  /* Nur Aufbaufehler abweisen, mit denen die App nach dem Laden nicht mehr laufen würde */
+  var isO = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  var liste = function (a, was) { if (Array.isArray(a) && !a.every(isO)) throw new Error('Fehlerhafter Eintrag in: ' + was); };
+  liste(d.events, 'Termine'); liste(d.patients, 'Patienten'); liste(d.templates, 'Vorlagen'); liste(d.invoices, 'Rechnungen');
+  liste(d.ausgaben, 'Ausgaben'); liste(d.entw, 'Entwürfe'); liste(d.todos, 'To-Dos'); liste(d.dateien, 'Dateien'); liste(d.files, 'Dateien');
+  if (isO(d.lager)) { liste(d.lager.produkte, 'Lager'); liste(d.lager.chargen, 'Lager'); liste(d.lager.verbrauch, 'Lager'); }
+  d.events.forEach(function (e) { if (!/^\d{4}-\d{2}-\d{2}/.test(String(e.date))) throw new Error('Termin ohne gültiges Datum'); });
+  d.patients.forEach(function (p) {
+    ['doku', 'log', 'bilder', 'dokumente', 'medikation', 'videos'].forEach(function (k) { if (p[k] != null && p[k] !== '' && !Array.isArray(p[k])) throw new Error('Fehlerhafte Patientenakte (' + k + ')'); });
+  });
   if (d.format === 'ka-sicherung') {
     if (!Number.isInteger(+d.version) || +d.version < 3 || !Array.isArray(d.dateien)) throw new Error('Unvollständige Sicherung');
     if (+d.version >= 4 && (!d.integrity || d.integrity.alg !== 'SHA-256' || !/^[0-9a-f]{64}$/i.test(d.integrity.state || ''))) throw new Error('Integritätsangabe fehlt');
@@ -11885,7 +11934,7 @@ async function restoreZips(zips, inp) {
       parts.push({ map: map, info: info, file: zips[i] });
     }
     var inf = parts[0].info, have = {};
-    if (!Number.isInteger(+inf.teil) || !Number.isInteger(+inf.von) || +inf.von < 1) throw new Error('Ungültige Teilnummer');
+    if (!Number.isInteger(+inf.teil) || !Number.isInteger(+inf.von) || +inf.von < 1 || +inf.von > 10000) throw new Error('Ungültige Teilnummer');
     parts.forEach(function (p) {
       var x = p.info;
       if (x.sicherung !== inf.sicherung || +x.von !== +inf.von || !!x.verschluesselt !== !!inf.verschluesselt || x.salt !== inf.salt || +x.iter !== +inf.iter || x.pruefung !== inf.pruefung) throw new Error('Die ausgewählten Teile gehören nicht vollständig zur selben Sicherung');
@@ -12489,7 +12538,9 @@ async function syncBackups() {
 /* ===== Eingangskorb: Fotos aus dem Teilen-Menü des Handys (Service Worker legt sie vorübergehend ab) ===== */
 var EG = { urls: [], keys: [], open: false };
 /* Nach dem Entsperren werden die Fotos im Zwischenspeicher sofort mit dem App-Schlüssel verschlüsselt (an Ort und Stelle,
-   nicht im Dateispeicher, damit der Geräte-Abgleich sie nicht überträgt). Unverschlüsselt liegen sie nur zwischen Teilen und Entsperren. */
+   nicht im Dateispeicher, damit der Geräte-Abgleich sie nicht überträgt).
+   Seit 2026-12-22-a nimmt der Service Worker keine geteilten Fotos mehr an (sie lägen bis zum Entsperren unverschlüsselt);
+   der Eingangskorb übernimmt nur noch früher abgelegte Fotos. */
 async function egSeal() {
   if (!window.caches || !KA.key) return;
   try {
@@ -12568,7 +12619,7 @@ async function egCheck() {
   rt.appendChild(later); rt.appendChild(ok); foot.appendChild(del); foot.appendChild(rt);
   [h, th, q, lst, foot].forEach(function (n) { box.appendChild(n); }); ov.appendChild(box); document.body.appendChild(ov); fill();
 }
-try { egCheck(); document.addEventListener('visibilitychange', function () { if (!document.hidden) egCheck(); }); if (/eingang=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (x) {}
+try { egCheck(); document.addEventListener('visibilitychange', function () { if (!document.hidden) egCheck(); }); if (/[?&](eingang=1|teilen=aus)/.test(location.search)) { if (/teilen=aus/.test(location.search)) alert('Teilen an die App ist abgeschaltet, das Foto wurde nicht übernommen. Bitte in der Akte unter Anlagen, Hinzufügen, „Fotos vom Handy“ wählen.'); history.replaceState(null, '', location.pathname); } } catch (x) {}
 
 /* Zeilen-Buttons: Tipp auf die Zeile zeigt sie, Tipp daneben blendet sie wieder aus */
 document.addEventListener('click', function (ev) {

@@ -44,6 +44,16 @@ async function backupStateHash(d) {
 }
 function validateBackupData(d) {
   if (!d || !Array.isArray(d.events) || !Array.isArray(d.patients)) throw new Error('Ungültiges Sicherungsformat');
+  /* Nur Aufbaufehler abweisen, mit denen die App nach dem Laden nicht mehr laufen würde */
+  var isO = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  var liste = function (a, was) { if (Array.isArray(a) && !a.every(isO)) throw new Error('Fehlerhafter Eintrag in: ' + was); };
+  liste(d.events, 'Termine'); liste(d.patients, 'Patienten'); liste(d.templates, 'Vorlagen'); liste(d.invoices, 'Rechnungen');
+  liste(d.ausgaben, 'Ausgaben'); liste(d.entw, 'Entwürfe'); liste(d.todos, 'To-Dos'); liste(d.dateien, 'Dateien'); liste(d.files, 'Dateien');
+  if (isO(d.lager)) { liste(d.lager.produkte, 'Lager'); liste(d.lager.chargen, 'Lager'); liste(d.lager.verbrauch, 'Lager'); }
+  d.events.forEach(function (e) { if (!/^\d{4}-\d{2}-\d{2}/.test(String(e.date))) throw new Error('Termin ohne gültiges Datum'); });
+  d.patients.forEach(function (p) {
+    ['doku', 'log', 'bilder', 'dokumente', 'medikation', 'videos'].forEach(function (k) { if (p[k] != null && p[k] !== '' && !Array.isArray(p[k])) throw new Error('Fehlerhafte Patientenakte (' + k + ')'); });
+  });
   if (d.format === 'ka-sicherung') {
     if (!Number.isInteger(+d.version) || +d.version < 3 || !Array.isArray(d.dateien)) throw new Error('Unvollständige Sicherung');
     if (+d.version >= 4 && (!d.integrity || d.integrity.alg !== 'SHA-256' || !/^[0-9a-f]{64}$/i.test(d.integrity.state || ''))) throw new Error('Integritätsangabe fehlt');
