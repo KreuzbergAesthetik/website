@@ -319,3 +319,12 @@ pdf.js 3.11.174 durch 6.5.438 ersetzt (Anlass: CVE-2024-4367). Quelle: npm-Paket
 - Beim Umzug muss `https://app.kreuzberg-aesthetik.de` in `ERLAUBT` stehen, sonst wird die App abgewiesen (galt schon vorher).
 - `mail-snippet-wordpress.txt` ist unverändert: jede Anfrage braucht dort den Zugangsschlüssel.
 - Test: `tests/formular-snippet.mjs` (PHP mit nachgebautem WordPress, dazu ein echter Browser).
+
+## Neues App-Passwort mit Passkey (23.12.2026, Version 2026-12-23-a)
+Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkognito-Tab (gleiche Adresse) vermutlich ein falsches Passwort gespeichert, nur der Passkey ging noch.
+- Menü → Sicherheit → „Neues Passwort mit Passkey“ (nur mit eingerichtetem Passkey). `pkSetPassword()` in `dialoge.js`: Passkey gibt den Datenschlüssel frei, er wird mit dem neuen Passwort neu verpackt (`salt`, `wrap` in `ka_lock`). Daten bleiben unverändert, gilt nur für dieses Gerät, nicht für Abgleich oder Sicherungen.
+- Vor dem Speichern: Schlüssel passt zu den geöffneten Daten, neues Passwort lässt sich wieder auspacken. Sonst bleibt alles wie vorher.
+- Sicherheitsfolge: Wer die entsperrte App und den Passkey (Fingerabdruck oder Gerätesperre) hat, kann das Passwort ersetzen.
+- Nebenbei behoben: Antwortete der Passkey noch während des Ladens, startete die App unvollständig (`pkFinishUnlock` wartet jetzt).
+- **Bei Tests mit eigenem Passwort nie zur Adresse der echten App schicken, ohne vor dem Passwort-Manager zu warnen.**
+- Test: `tests/passwort-mit-passkey.mjs` (virtueller Passkey in Chromium). Mit dem Passkey-Anbieter des Tablets noch nicht geprüft.

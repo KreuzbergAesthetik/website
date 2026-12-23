@@ -252,7 +252,7 @@ function alUi() {
     ? 'Sperre und Verschlüsselung sind eingeschaltet. Alle Patientendaten, Fotos und Dateien auf diesem Gerät werden verschlüsselt gespeichert.'
     : 'Die Verschlüsselung wird beim nächsten Entsperren automatisch eingerichtet.';
   document.getElementById('al-curg').style.display = c ? '' : 'none';
-  document.getElementById('al-warn').textContent = 'Ohne das Passwort lassen sich die Daten nicht wieder herstellen. Es gibt keine „Passwort vergessen“-Funktion. Bitte regelmäßig verschlüsselt sichern und das Passwort an einem sicheren Ort aufbewahren.';
+  document.getElementById('al-warn').textContent = 'Ohne das Passwort lassen sich die Daten nicht wieder herstellen. ' + (c && c.pk ? 'Solange der Passkey auf diesem Gerät funktioniert, kannst Du im Menü unter Sicherheit ein neues Passwort festlegen.' : 'Es gibt keine „Passwort vergessen“-Funktion.') + ' Bitte regelmäßig verschlüsselt sichern und das Passwort an einem sicheren Ort aufbewahren.';
   document.getElementById('al-min').value = String(c ? c.min : 5);
   ['al-cur', 'al-new', 'al-new2'].forEach(function (i) { document.getElementById(i).value = ''; });
   document.getElementById('al-btn').style.display = c ? '' : 'none';

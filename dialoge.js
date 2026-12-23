@@ -45,7 +45,7 @@
       box.setAttribute('role', 'dialog'); box.appendChild(tx);
       if (def !== null) {
         inp = document.createElement('input'); inp.type = o.password ? 'password' : 'text'; inp.className = 'form-control'; inp.value = def;
-        inp.autocomplete = o.password ? 'current-password' : 'off'; if (o.readonly) inp.readOnly = true; box.appendChild(inp);
+        inp.autocomplete = o.autocomplete || (o.password ? 'current-password' : 'off'); if (o.readonly) inp.readOnly = true; box.appendChild(inp);
       }
       var done = function (v) { document.removeEventListener('keydown', key, true); if (ov.parentNode) ov.parentNode.removeChild(ov); res(v); };
       var ok = document.createElement('button'); ok.type = 'button';
@@ -105,6 +105,8 @@
   async function pkFinishUnlock(raw) {
     var msg = document.getElementById('al-msg');
     try {
+      /* Antwortet der Passkey, bevor die Seite fertig gelesen ist, fehlt noch das App-Skript: dann erst darauf warten, sonst startet die App unvollständig */
+      if (document.readyState === 'loading') await new Promise(function (res) { document.addEventListener('DOMContentLoaded', res, { once: true }); });
       window.KA.key = await window.alImportKey(raw);
       if (!window.KA.enc) {
         await window.rjEarlyCore(); await window.kaLoadAll(); await window.kaIdle();
@@ -183,6 +185,48 @@
     } finally {
       try { if (raw) raw.fill(0); } catch (x) {}
       try { if (prf) prf.fill(0); } catch (x) {}
+    }
+  }
+  /* Neues App-Passwort ohne das alte: Der Passkey gibt nach Fingerabdruck oder Gerätesperre den Datenschlüssel frei, dieser wird mit dem neuen
+     Passwort neu verpackt. Die Daten selbst werden nicht angefasst. Gespeichert wird erst, wenn der Schlüssel nachweislich zu den geöffneten Daten passt
+     und sich mit dem neuen Passwort wieder auspacken lässt; bis dahin gilt der bisherige Zugang unverändert. */
+  async function pkSetPassword() {
+    var c = typeof window.alGet === 'function' ? window.alGet() : null, alt = '\n\nEs wurde nichts verändert, Dein bisheriges Passwort gilt weiter.';
+    if (!c || !c.enc || !window.KA.key || document.documentElement.classList.contains('locked')) { alert('Bitte die App zuerst entsperren.'); return false; }
+    if (!c.pk) { alert('Auf diesem Gerät ist kein Passkey eingerichtet.'); return false; }
+    if (!pkSupported()) { alert('Passkeys werden in dieser Ansicht nicht unterstützt.'); return false; }
+    var o = { password: true, ok: 'Weiter', autocomplete: 'new-password' };
+    var pw = await dialog('Neues App-Passwort für dieses Gerät (mindestens 8 Zeichen). Danach bestätigst Du mit dem Passkey, das bisherige Passwort wird nicht gebraucht.', '', o);
+    if (pw === null) return false;
+    if (pw.length < 8) { alert('Das neue Passwort braucht mindestens 8 Zeichen.'); return false; }
+    var pw2 = await dialog('Neues Passwort wiederholen.', '', o);
+    if (pw2 === null) return false;
+    if (pw !== pw2) { alert('Die beiden neuen Passwörter sind nicht gleich.'); return false; }
+    var raw = null, prf = null, back = null;
+    try {
+      window.__kaPkEarly = null;   // immer frisch bestätigen lassen
+      prf = await pkEval(pkUnB64u(c.pk.id), pkUnB64u(c.pk.salt), c.pk.transports || []);
+      raw = await pkUnwrapRaw(c.pk.wrap, prf);
+      if (!raw) throw new Error('Der Passkey passt nicht zu dieser App.');
+      /* Gegenprobe: mit dem Schlüssel der geöffneten App verschlüsseln, mit dem Schlüssel aus dem Passkey öffnen */
+      var probe = await window.kaEncBytes(pkRand(32)), k = await window.alImportKey(raw);
+      try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: probe.subarray(0, 12) }, k, probe.subarray(12)); } catch (x) { throw new Error('Der Passkey passt nicht zu den Daten dieser App.'); }
+      var salt = window.alHex(pkRand(16)), wrap = await window.alWrap(pw, raw, salt), same = function (a, b) { return !!a && a.length === b.length && a.every(function (v, i) { return v === b[i]; }); };
+      back = await window.alUnwrap(pw, { salt: salt, wrap: wrap });
+      if (!same(back, raw)) throw new Error('Das neue Passwort konnte nicht geprüft werden.');
+      var fresh = window.alGet();
+      if (!fresh || !fresh.enc || !fresh.pk || fresh.pk.id !== c.pk.id || fresh.wrap !== c.wrap) throw new Error('Der Zugang wurde zwischenzeitlich geändert. Bitte noch einmal versuchen.');
+      fresh.salt = salt; fresh.wrap = wrap; window.alPut(fresh);
+      var now = window.alGet();
+      if (!now || now.wrap !== wrap || now.salt !== salt) throw new Error('Das neue Passwort konnte nicht gespeichert werden.');
+      if (typeof window.alUi === 'function') window.alUi(); if (typeof window.alArm === 'function') window.alArm();
+      await dialog('Das neue Passwort gilt ab jetzt auf diesem Gerät. Der Passkey funktioniert weiter.\n\nTrage das neue Passwort jetzt in Deinem Passwort-Manager ein.', null, { ok: 'OK', single: true, danger: false });
+      return true;
+    } catch (x) {
+      alert((x && x.name === 'NotAllowedError' ? 'Die Passkey-Bestätigung wurde abgebrochen.' : (x && x.message ? x.message : 'Das neue Passwort konnte nicht gesetzt werden.')) + alt);
+      return false;
+    } finally {
+      [raw, prf, back].forEach(function (a) { try { if (a) a.fill(0); } catch (x) {} });
     }
   }
   async function pkRemove() {
@@ -317,6 +361,7 @@
     }
     var c = typeof window.alGet === 'function' ? window.alGet() : null;
     item(c && c.pk ? 'Passkey ersetzen' : 'Passkey einrichten', KEY, function () { pkSetup(); });
+    if (c && c.pk) item('Neues Passwort mit Passkey', KEY, function () { pkSetPassword(); });
     if (c && c.pk) item('Passkey entfernen', KEY, function () { pkRemove(); });
     var CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', sessOn = !!(c && c.enc && c.sess !== false);
     item('Sitzung merken (20 Min.): ' + (sessOn ? 'an' : 'aus'), CLOCK, async function () {
@@ -367,6 +412,7 @@
   window.pkUnlock = pkUnlock;
   window.pkMaybeAutoUnlock = pkMaybeAutoUnlock;
   window.pkRemove = pkRemove;
+  window.pkSetPassword = pkSetPassword;
   window.pkWrapRaw = pkWrapRaw;
   window.pkUnwrapRaw = pkUnwrapRaw;
   window.alert = toast;
