@@ -4,6 +4,7 @@
 .tv-acts .tv-tool .tv-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); justify-content:center; }
 .tv-acts .tv-tool .tv-lbl { display:block !important; font-size:11px !important; line-height:1.1; letter-spacing:0 !important; color:#475569 !important; font-weight:600; }
 .tv-acts .tv-tool[data-tip]:hover::after { display:none !important; }
+.tv-acts .tv-tool .tv-ic { order:0; } /* auch „Formulare“: Kreis oben, Beschriftung darunter */
 .tv-foot .tv-fbtn:not(.tv-fdel) { width:auto !important; min-width:0 !important; height:36px !important; padding:0 14px !important; border-radius:999px !important; flex-direction:row !important; gap:6px !important; }
 .tv-foot .tv-fbtn:not(.tv-fdel) span { display:inline !important; font-size:13px !important; font-weight:600; }
 .tv-foot .tv-fbtn:not(.tv-fdel) svg { width:18px; height:18px; }

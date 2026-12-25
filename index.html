@@ -1400,6 +1400,7 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .tv-acts .tv-tool .tv-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1px solid var(--pf-navy); justify-content:center; }
 .tv-acts .tv-tool .tv-lbl { display:block !important; font-size:11px !important; line-height:1.1; letter-spacing:0 !important; color:#475569 !important; font-weight:600; }
 .tv-acts .tv-tool[data-tip]:hover::after { display:none !important; }
+.tv-acts .tv-tool .tv-ic { order:0; } /* auch „Formulare“: Kreis oben, Beschriftung darunter */
 .tv-foot .tv-fbtn:not(.tv-fdel) { width:auto !important; min-width:0 !important; height:36px !important; padding:0 14px !important; border-radius:999px !important; flex-direction:row !important; gap:6px !important; }
 .tv-foot .tv-fbtn:not(.tv-fdel) span { display:inline !important; font-size:13px !important; font-weight:600; }
 .tv-foot .tv-fbtn:not(.tv-fdel) svg { width:18px; height:18px; }
@@ -3512,7 +3513,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-23-a';
+var KA_V = '2026-12-24-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
