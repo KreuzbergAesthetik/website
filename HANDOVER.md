@@ -328,3 +328,10 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Nebenbei behoben: Antwortete der Passkey noch während des Ladens, startete die App unvollständig (`pkFinishUnlock` wartet jetzt).
 - **Bei Tests mit eigenem Passwort nie zur Adresse der echten App schicken, ohne vor dem Passwort-Manager zu warnen.**
 - Test: `tests/passwort-mit-passkey.mjs` (virtueller Passkey in Chromium). Mit dem Passkey-Anbieter des Tablets noch nicht geprüft.
+
+## Tagesbericht und Push (2026-12-26-a)
+- Server: eigenes Snippet `melde-snippet-wordpress.txt` (WPCode, die anderen Snippets bleiben unverändert). Route `POST /wp-json/ka/v1/melden`, Zugangsschlüssel des Abgleichs, nur eigene Herkunft.
+- Tagesbericht: Die App schickt für 14 Tage nur Datum und Anzahlen (Termine, Geburtstage, unter Mindestmenge, fällige To-dos, Doku fehlt). Versand 7 Uhr Berlin an `AN_MAIL` per WP-Cron; pünktlich nur mit Cron-Job beim Hoster. Leere Tage heißen „leerer Tag“, fehlende Zahlen „keine Zahlen“.
+- Push: nur bei neuem Webformular, ohne Inhalt (VAPID, Schlüsselpaar liegt in `ka-daten/melden`, gesperrt). Anzeigetext steht in `sw.js`. Der Haken ist `rest_post_dispatch` auf `/ka/v1/formular`.
+- Beide Schalter gelten je Gerät (`localStorage`), damit ein Gerät mit altem Stand die Zahlen nicht überschreibt.
+- Tests `tests/melde-snippet.mjs` (PHP-Nachbildung) und `tests/melde-app.mjs`. Nicht auf dem echten Server und nicht auf dem Tablet geprüft.

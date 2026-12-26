@@ -371,6 +371,7 @@ var KS = (function () {
     box.querySelector('.sy-off').style.display = c ? 'none' : '';
     box.querySelector('.sy-on').style.display = c ? '' : 'none';
     var mxb = document.getElementById('mail-box'); if (mxb) mxb.style.display = c ? '' : 'none';
+    var meb = document.getElementById('melde-box'); if (meb) meb.style.display = c ? '' : 'none';
     if (c) {
       var st = box.querySelector('.sy-state');
       st.textContent = S.busy ? (S.msg || 'Gleiche ab …') : S.err ? S.err : b.dirty ? 'Änderungen warten auf den Abgleich' + (syncMode() === 'auto' ? '' : ' (nächster Abgleich: ' + (syncMode() === 'manuell' ? 'wenn Du ihn startest' : 'morgen beim Öffnen oder auf Antippen') + ')') : 'Alles abgeglichen (' + ago(b.last) + ')';
@@ -427,9 +428,18 @@ var KS = (function () {
     if (neu && pfad === '/mail' && !j.v2) throw new Error('Auf dem Server läuft noch das alte Mail-Snippet ohne Anhänge. Bitte das neue aus mail-snippet-wordpress.txt einspielen.');
     return j;
   }
+  /* Tagesbericht und Push (eigenes Zusatz-Snippet melde-snippet-wordpress.txt), gleicher Zugangsschlüssel wie der Abgleich */
+  async function melden(a, extra) {
+    var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.');
+    var fd = new FormData(); fd.append('t', c.tok); fd.append('a', a); Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+    var r; try { r = await fetch(EP.replace(/\/abgleich$/, '/melden'), { method: 'POST', body: fd, cache: 'no-store' }); } catch (x) { throw new Error('Keine Verbindung zum Server.'); }
+    var j = null; try { j = await r.json(); } catch (x) {}
+    if (!j || !j.ok) throw new Error(r.status === 404 ? 'Auf dem Server fehlt das Zusatz-Snippet (melde-snippet-wordpress.txt).' : (j && j.error) || 'Fehler ' + r.status);
+    return j;
+  }
   /* geplante Mail auf dem Server zurücknehmen bzw. Stand abfragen (nur eigene, über den Zugangsschlüssel) */
   async function mailStorno(id) { var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.'); var fd = new FormData(); fd.append('t', c.tok); fd.append('id', String(id)); return mailPost('/mail/storno', fd, true); }
   async function mailStatus(ids) { var c = cfg(); if (!c) throw new Error('Der Geräte-Abgleich ist auf diesem Gerät nicht eingerichtet.'); var fd = new FormData(); fd.append('t', c.tok); fd.append('ids', (ids || []).join(',')); return mailPost('/mail/status', fd, true); }
   function setMode(m) { settings.syncMode = (m === 'auto' || m === 'manuell') ? m : 'taeglich'; persist(); ui(); if (settings.syncMode === 'auto') run(false); }
-  return { mail: mail, mailStorno: mailStorno, mailStatus: mailStatus, diagnose: diagnose, setMode: setMode, mode: syncMode, extFetch: extFetch, calOn: calOn, calOff: calOff, calPush: calPush, calUrl: calUrl, calBuild: calBuild, txtset: txtset, init: init, run: run, touch: touch, setup: setup, connect: connect, disconnect: disconnect, changePw: changePw, abrufen: abrufen, ui: ui, backups: backups, restoreBackup: restoreBackup, state: S, cfg: cfg, base: base };
+  return { melden: melden, mail: mail, mailStorno: mailStorno, mailStatus: mailStatus, diagnose: diagnose, setMode: setMode, mode: syncMode, extFetch: extFetch, calOn: calOn, calOff: calOff, calPush: calPush, calUrl: calUrl, calBuild: calBuild, txtset: txtset, init: init, run: run, touch: touch, setup: setup, connect: connect, disconnect: disconnect, changePw: changePw, abrufen: abrufen, ui: ui, backups: backups, restoreBackup: restoreBackup, state: S, cfg: cfg, base: base };
 })();
