@@ -2563,6 +2563,14 @@ function kaStart() {
         <details class="sy-info"><summary>Wie funktioniert der Abgleich?</summary><div>Je nach Einstellung läuft der Abgleich nur einmal täglich beim Öffnen der App, nur auf Antippen oder sofort nach jeder Änderung. Dabei wird auch das Postfach abgerufen. Dazwischen arbeitet die App ohne Verbindung zum Server, offline arbeitest Du normal weiter. Haben zwei Geräte gleichzeitig offline etwas geändert, fragt die App, welcher Stand gilt, und hebt den anderen verschlüsselt auf.</div></details>
       </div>
     </div>
+    <div class="card" id="melde-box" style="margin-top:16px; display:none;">
+      <div class="card-header"><span class="card-title">Benachrichtigungen</span></div>
+      <label class="sy-row" for="me-bericht" style="border-top:0;"><span class="t">Tagesbericht per E-Mail, 7 Uhr<small>Nur Anzahlen, keine Namen. Zahlen von diesem Gerät, Stand: zuletzt offen.</small></span><span class="sy-sw"><input type="checkbox" id="me-bericht" onchange="berichtSet(this.checked)"><i></i></span></label>
+      <button type="button" class="sy-row" id="me-btest" onclick="berichtTest()"><span class="t">Test-Bericht jetzt senden</span><span class="ch">›</span></button>
+      <label class="sy-row" for="me-push"><span class="t">Push bei neuem Formular<small>Gilt für dieses Gerät. Ohne Namen und Inhalt.</small></span><span class="sy-sw"><input type="checkbox" id="me-push" onchange="pushSet(this.checked)"><i></i></span></label>
+      <button type="button" class="sy-row" id="me-ptest" onclick="pushTest()"><span class="t">Test-Benachrichtigung senden</span><span class="ch">›</span></button>
+      <div id="me-st" style="font-size:12.5px; color:#64748b; padding:0 2px 4px;"></div>
+    </div>
     <div class="card" id="mail-box" style="margin-top:16px; display:none;">
       <div class="card-header"><span class="card-title">E-Mail</span></div>
       <label class="sy-row" for="sy-mail" style="border-top:0;"><span class="t">E-Mails direkt über den Server<small>Text per HTTPS über den Praxis-Server, nichts wird gespeichert. Mit Anhang weiter über Teilen.</small></span><span class="sy-sw"><input type="checkbox" id="sy-mail" onchange="mailServerSet(this.checked)"><i></i></span></label>
@@ -3513,7 +3521,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-24-a';
+var KA_V = '2026-12-26-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3763,6 +3771,7 @@ function persist() {
   try { renderHome(); } catch (x) {}
   try { updateTodoBadge(); } catch (x) {}
   try { KS.touch(); } catch (x) {}
+  try { berichtTouch(); } catch (x) {}
 }
 var pSort = 'desc', pKey = 'id';
 /* ===== Hinweise an Patienten: offene To-Dos und Termine ohne Rechnung ===== */
@@ -7133,6 +7142,89 @@ async function mailServerTest() {
   try { var j = await KS.mail({ an: an, betreff: 'Test aus der Praxis-App', text: 'Diese Test-E-Mail wurde direkt über den Praxis-Server gesendet.\n\nWenn sie angekommen ist, funktioniert der Mailversand aus der App.' }); if (j && j.von) { settings.mailVon = j.von; persist(); } st.textContent = 'Gesendet an ' + an + ' (Absender ' + ((j && j.von) || '?') + '). Bitte im Postfach nachsehen, auch im Spam-Ordner.'; st.style.color = '#15803d'; }
   catch (e) { st.textContent = 'Nicht gesendet: ' + (e && e.message ? e.message : 'Fehler'); st.style.color = '#b91c1c'; }
 }
+/* ===== Tagesbericht per E-Mail und Push bei neuem Formular (Server: melde-snippet-wordpress.txt) =====
+   An den Server gehen für 14 Tage nur Datum und Anzahlen, keine Namen, Uhrzeiten oder Leistungen. */
+var berichtTimer = null;
+function berichtTage() {
+  var now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), today = iso(now), out = [];
+  var doku = events.filter(function (e) { var en = toMin(e.time) + (e.dur || 60); return !e.alt && e.phase !== 'Abgesagt' && !dokFilled(e) && (e.date < today || (e.date === today && en <= nowMin)); }).length;
+  var nach = lager.produkte.filter(function (p) { return p.min > 0 && bestand(p.id) < p.min; }).length;
+  for (var i = 0; i < 14; i++) {
+    var d = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()), i), k = iso(d);
+    out.push({ d: k,
+      t: events.filter(function (e) { return e.date === k && e.phase !== 'Abgesagt' && !e.alt; }).length,
+      g: patients.filter(function (p) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(p.dob || ''); return m && +m[1] === d.getDate() && +m[2] === d.getMonth() + 1; }).length,
+      n: nach, dk: doku,
+      td: todos.filter(function (t) { return !t.done && (t.prio === 'hoch' || (t.due && t.due <= k)); }).length });
+  }
+  return out;
+}
+/* gilt je Gerät: so kann ein Gerät mit altem Stand die Zahlen nicht überschreiben */
+function berichtHier() { try { return localStorage.getItem('ka_bericht_an') === '1'; } catch (x) { return false; } }
+function berichtAn() { return !!(berichtHier() && window.KS && KS.cfg && KS.cfg()); }
+async function berichtSenden(sofort) {
+  if (!berichtAn()) return false;
+  var d = JSON.stringify({ tage: berichtTage() }), alt = null;
+  try { alt = JSON.parse(localStorage.getItem('ka_bericht') || 'null'); } catch (x) {}
+  if (!sofort && alt && alt.d === d && Date.now() - alt.ts < 6 * 3600000) return false;
+  await KS.melden('bericht', { d: d });
+  try { localStorage.setItem('ka_bericht', JSON.stringify({ d: d, ts: Date.now() })); } catch (x) {}
+  return true;
+}
+/* nach Änderungen (kurz gesammelt) und beim Start; Fehler still, der nächste Anlass versucht es erneut */
+function berichtTouch() { if (!berichtHier()) return; clearTimeout(berichtTimer); berichtTimer = setTimeout(function () { berichtSenden(false).catch(function () {}); }, 15000); }
+function pushAn() { try { return localStorage.getItem('ka_push') || ''; } catch (x) { return ''; } }
+function meldeStatus(t, fehler) { var st = document.getElementById('me-st'); if (st) { st.textContent = t || ''; st.style.color = fehler ? '#b91c1c' : '#64748b'; } }
+function meldeRender() {
+  var box = document.getElementById('melde-box'); if (!box) return;
+  box.style.display = window.KS && KS.cfg && KS.cfg() ? '' : 'none';
+  document.getElementById('me-bericht').checked = berichtHier();
+  document.getElementById('me-push').checked = !!pushAn();
+  document.getElementById('me-btest').style.display = berichtHier() ? '' : 'none';
+  document.getElementById('me-ptest').style.display = pushAn() ? '' : 'none';
+  meldeStatus('');
+}
+function meldeFehler(e) { meldeRender(); meldeStatus(e && e.message ? e.message : 'Das hat nicht geklappt.', true); }
+async function berichtSet(on) {
+  meldeStatus('Einen Moment …');
+  try {
+    if (on) { localStorage.setItem('ka_bericht_an', '1'); await berichtSenden(true); }
+    else { await KS.melden('berichtaus'); localStorage.removeItem('ka_bericht_an'); localStorage.removeItem('ka_bericht'); }
+    meldeRender(); meldeStatus(on ? 'Der Bericht kommt täglich um 7 Uhr.' : 'Tagesbericht ist aus, die Zahlen sind auf dem Server gelöscht.');
+  } catch (e) { if (on) localStorage.removeItem('ka_bericht_an'); meldeFehler(e); }
+}
+async function berichtTest() {
+  meldeStatus('Wird gesendet …');
+  try { await berichtSenden(true); await KS.melden('test'); meldeStatus('Test-Bericht für heute gesendet.'); } catch (e) { meldeFehler(e); }
+}
+async function pushSet(on) {
+  meldeStatus('Einen Moment …');
+  try {
+    if (!('serviceWorker' in navigator) || !window.PushManager || !window.Notification) throw new Error('Dieser Browser unterstützt keine Push-Benachrichtigungen.');
+    var reg = await navigator.serviceWorker.getRegistration(); if (!reg) throw new Error('Die App ist noch nicht vollständig installiert. Bitte einmal neu laden.');
+    var sub = await reg.pushManager.getSubscription();
+    if (on) {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Benachrichtigungen sind für die App nicht erlaubt. Bitte in den Einstellungen des Browsers erlauben.');
+      var key = (await KS.melden('key')).key, roh = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4)), bytes = new Uint8Array(roh.length);
+      for (var i = 0; i < roh.length; i++) bytes[i] = roh.charCodeAt(i);
+      if (sub) await sub.unsubscribe();
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+      await KS.melden('sub', { s: sub.endpoint });
+      localStorage.setItem('ka_push', sub.endpoint);
+    } else {
+      var alt = pushAn(); if (sub) await sub.unsubscribe();
+      localStorage.removeItem('ka_push');
+      if (alt) await KS.melden('unsub', { s: alt });
+    }
+    meldeRender(); meldeStatus(on ? 'Dieses Gerät meldet neue Formulare.' : 'Push ist auf diesem Gerät aus.');
+  } catch (e) { meldeFehler(e); }
+}
+async function pushTest() {
+  meldeStatus('Wird gesendet …');
+  try { await KS.melden('pushtest'); meldeStatus('Test gesendet. Die Benachrichtigung sollte gleich erscheinen.'); } catch (e) { meldeFehler(e); }
+}
+setTimeout(berichtTouch, 3000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') berichtSenden(false).catch(function () {}); });
 /* Adresse im mailto: ohne %40 – manche Mailprogramme (Android) füllen das Feld „An“ sonst nicht aus */
 function mailAdr(a) { return encodeURIComponent(String(a || '').trim()).replace(/%40/g, '@').replace(/%2C/gi, ','); }
 function mailtoOpen(mail) {
@@ -12484,7 +12576,7 @@ var SY_MODES = [['taeglich', 'Einmal täglich beim Öffnen (empfohlen)', 'Einmal
 function syErw(b) { var e = document.getElementById('sy-erw'), on = e.style.display === 'none'; e.style.display = on ? '' : 'none'; b.setAttribute('aria-expanded', on ? 'true' : 'false'); var c = document.getElementById('sy-erwch'); if (c) c.textContent = on ? '⌄' : '›'; }
 function syModeLabel() { var l = document.getElementById('sy-modelbl'); if (!l || !window.KS) return; var m = SY_MODES.filter(function (x) { return x[0] === KS.mode(); })[0] || SY_MODES[0]; l.textContent = m[2]; }
 function syModeMenu(ev) { tlMenu(ev, SY_MODES.map(function (m) { return [m[1], function () { KS.setMode(m[0]); syModeLabel(); }]; })); }
-function renderSync() { var m = document.getElementById('sy-msg'); if (m) m.textContent = ''; var sm = document.getElementById('sy-mail'); if (sm) sm.checked = !!settings.mailServer; syModeLabel(); document.getElementById('sy-baks').innerHTML = ''; KS.ui(); EXT.ui(); }
+function renderSync() { var m = document.getElementById('sy-msg'); if (m) m.textContent = ''; meldeRender(); var sm = document.getElementById('sy-mail'); if (sm) sm.checked = !!settings.mailServer; syModeLabel(); document.getElementById('sy-baks').innerHTML = ''; KS.ui(); EXT.ui(); }
 async function syncGo(mode) {
   var pw = document.getElementById('sy-pw').value, m = document.getElementById('sy-msg'); m.className = ''; m.style.color = '#64748b';
   if (pw.length < 12) { m.style.color = '#b91c1c'; m.textContent = 'Das Passwort braucht mindestens 12 Zeichen.'; return; }

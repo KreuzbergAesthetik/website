@@ -1,0 +1,177 @@
+/*
+ * Zusatz-Snippet für Kreuzberg Ästhetik: täglicher Bericht per E-Mail und Push bei neuem Formular.
+ * Das ist ein EIGENES Snippet in WPCode (PHP-Snippet, überall ausführen). Die anderen Snippets bleiben unverändert.
+ *
+ * - Tagesbericht: Die App berechnet ohne Namen nur Anzahlen je Tag (Termine, Geburtstage, Nachbestellen, To-dos, offene
+ *   Dokumentation) für 14 Tage und legt sie hier ab. Der Server verschickt jeden Morgen um 7 Uhr (Berlin) die Zahlen des Tages.
+ *   Andere Angaben nimmt er nicht an.
+ * - Push: Bei einem neuen Webformular weckt der Server die angemeldeten Geräte (Web Push, ohne Inhalt). Den Text
+ *   „Neues Formular eingegangen“ zeigt die App selbst an.
+ * - Die App weist sich mit dem Zugangsschlüssel des Geräte-Abgleichs aus.
+ * - Adresse: …/wp-json/ka/v1/melden
+ * - Der Versand läuft über WP-Cron. Pünktlich um 7 Uhr nur, wenn beim Hoster ein Cron-Job wp-cron.php aufruft, sonst beim
+ *   ersten Aufruf der Website danach.
+ */
+if (!function_exists('ka_melden')) {
+    function ka_mdcfg() {
+        return array(
+            'AN'       => true,
+            'AN_MAIL'  => 'info@kreuzberg-aesthetik.de',   // Empfänger des Tagesberichts
+            'ABSENDER' => 'info@kreuzberg-aesthetik.de',
+            'STUNDE'   => 7,
+            'ERLAUBT'  => array('https://kreuzbergaesthetik.github.io', 'https://fellamanuel-arch.github.io'),
+        );
+    }
+    function ka_md_dir() {
+        $d = WP_CONTENT_DIR . '/ka-daten/melden';
+        if (!is_dir($d)) { wp_mkdir_p($d); @file_put_contents($d . '/.htaccess', "Require all denied\nDeny from all\n"); @file_put_contents($d . '/index.html', ''); }
+        return $d;
+    }
+    function ka_md_get($n) { $f = ka_md_dir() . '/' . $n . '.json'; $j = is_file($f) ? json_decode(file_get_contents($f), true) : null; return is_array($j) ? $j : array(); }
+    function ka_md_put($n, $v) { file_put_contents(ka_md_dir() . '/' . $n . '.json', json_encode($v), LOCK_EX); }
+    function ka_md_zeit() { return (int) current_time('timestamp', true); }
+    function ka_md_now() { $d = new DateTime('@' . ka_md_zeit()); $d->setTimezone(new DateTimeZone('Europe/Berlin')); return $d; }
+    function ka_md_fail($code, $msg) { return new WP_REST_Response(array('ok' => false, 'error' => $msg), $code); }
+    function ka_md_ok($x = array()) { return new WP_REST_Response(array_merge(array('ok' => true), $x), 200); }
+
+    /* ---------- Tagesbericht ---------- */
+    function ka_md_text($datum) {
+        $b = ka_md_get('bericht'); if (empty($b['tage'])) return null;
+        $d = DateTime::createFromFormat('!Y-m-d', $datum, new DateTimeZone('Europe/Berlin'));
+        $wt = array('So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa');
+        $kopf = 'Tagesbericht ' . $wt[(int) $d->format('w')] . ', ' . $d->format('d.m.');
+        $tag = null; foreach ($b['tage'] as $t) if ($t['d'] === $datum) $tag = $t;
+        $stand = new DateTime('@' . (int) $b['stand']); $stand->setTimezone(new DateTimeZone('Europe/Berlin'));
+        $fuss = "\n\nStand: " . $stand->format('d.m., H:i') . " Uhr\n";
+        if (!$tag) return array($kopf . ': keine Zahlen', "Für heute liegen keine Zahlen vor. Bitte die App einmal öffnen." . $fuss);
+        $z = array();
+        if ($tag['t']) $z[] = $tag['t'] . ($tag['t'] === 1 ? ' Termin' : ' Termine');
+        if ($tag['g']) $z[] = $tag['g'] . ($tag['g'] === 1 ? ' Geburtstag' : ' Geburtstage');
+        if ($tag['n']) $z[] = 'Produkte nachbestellen: ' . $tag['n'];
+        if ($tag['td']) $z[] = $tag['td'] . ($tag['td'] === 1 ? ' To-do fällig' : ' To-dos fällig');
+        if ($tag['dk']) $z[] = $tag['dk'] . ' × Doku fehlt';
+        if (!$z) return array($kopf . ': leerer Tag', "Leerer Tag: nichts steht an." . $fuss);
+        return array($kopf, implode("\n", $z) . $fuss);
+    }
+    function ka_md_senden($datum) {
+        $m = ka_md_text($datum); if (!$m) return false; $c = ka_mdcfg();
+        return wp_mail($c['AN_MAIL'], $m[0], $m[1], array('Content-Type: text/plain; charset=UTF-8', 'From: Kreuzberg Ästhetik <' . $c['ABSENDER'] . '>'));
+    }
+    function ka_md_plan() {
+        $b = ka_md_get('bericht'); if (empty($b['tage']) || wp_next_scheduled('ka_bericht_cron')) return;
+        $c = ka_mdcfg(); $n = ka_md_now(); $z = clone $n; $z->setTime($c['STUNDE'], 0);
+        if ($z <= $n) $z->modify('+1 day');
+        wp_schedule_single_event($z->getTimestamp(), 'ka_bericht_cron');
+    }
+    function ka_md_cron() {
+        $c = ka_mdcfg(); $n = ka_md_now(); $heute = $n->format('Y-m-d'); $l = ka_md_get('zuletzt');
+        if (!empty($c['AN']) && (int) $n->format('G') >= $c['STUNDE'] && (!isset($l['d']) || $l['d'] !== $heute)) {
+            ka_md_put('zuletzt', array('d' => $heute));
+            ka_md_senden($heute);
+        }
+        ka_md_plan();
+    }
+    /* nur Datum und ganze Zahlen übernehmen: so kann nie ein Name oder Text in die E-Mail geraten */
+    function ka_md_pruefen($j) {
+        if (!is_array($j) || !isset($j['tage']) || !is_array($j['tage']) || count($j['tage']) < 1 || count($j['tage']) > 31) return null;
+        $tage = array();
+        foreach ($j['tage'] as $t) {
+            if (!is_array($t) || !isset($t['d']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $t['d'])) return null;
+            $e = array('d' => $t['d']);
+            foreach (array('t', 'g', 'n', 'td', 'dk') as $k) $e[$k] = max(0, min(9999, (int) (isset($t[$k]) ? $t[$k] : 0)));
+            $tage[] = $e;
+        }
+        return array('stand' => ka_md_zeit(), 'tage' => $tage);
+    }
+
+    /* ---------- Web Push ---------- */
+    function ka_md_b64($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+    function ka_md_keys() {
+        $k = ka_md_get('schluessel'); if (!empty($k['pem'])) return $k;
+        $r = openssl_pkey_new(array('curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC));
+        if (!$r || !openssl_pkey_export($r, $pem)) return null;
+        $d = openssl_pkey_get_details($r);
+        $pub = "\x04" . str_pad($d['ec']['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['ec']['y'], 32, "\0", STR_PAD_LEFT);
+        $k = array('pem' => $pem, 'pub' => ka_md_b64($pub)); ka_md_put('schluessel', $k); return $k;
+    }
+    /* Unterschrift von OpenSSL (DER) in die für Web Push nötige Form r+s (je 32 Byte) */
+    function ka_md_rs($der) {
+        $o = 2; if (ord($der[1]) & 0x80) $o += ord($der[1]) & 0x7f;
+        $out = '';
+        for ($i = 0; $i < 2; $i++) { $l = ord($der[$o + 1]); $v = ltrim(substr($der, $o + 2, $l), "\0"); $out .= str_pad($v, 32, "\0", STR_PAD_LEFT); $o += 2 + $l; }
+        return $out;
+    }
+    /* nur die bekannten Push-Dienste der Browser, damit der Server nicht beliebige Adressen aufruft */
+    function ka_md_endpoint_ok($u) {
+        if (strlen($u) > 600 || !preg_match('#^https://([a-z0-9.-]+)/#i', $u, $m)) return false;
+        return (bool) preg_match('#^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)$#i', $m[1]);
+    }
+    function ka_md_push() {
+        $c = ka_mdcfg(); if (empty($c['AN'])) return 0;
+        $subs = ka_md_get('geraete'); if (!$subs) return 0;
+        $k = ka_md_keys(); if (!$k) return 0;
+        $weg = array(); $ok = 0;
+        foreach ($subs as $u) {
+            $p = parse_url($u);
+            $jwt = ka_md_b64(json_encode(array('typ' => 'JWT', 'alg' => 'ES256'))) . '.' . ka_md_b64(json_encode(array('aud' => $p['scheme'] . '://' . $p['host'], 'exp' => time() + 43200, 'sub' => 'mailto:' . $c['ABSENDER']), JSON_UNESCAPED_SLASHES));
+            if (!openssl_sign($jwt, $sig, $k['pem'], OPENSSL_ALGO_SHA256)) continue;
+            $r = wp_remote_post($u, array('timeout' => 5, 'redirection' => 0, 'headers' => array('Authorization' => 'vapid t=' . $jwt . '.' . ka_md_b64(ka_md_rs($sig)) . ', k=' . $k['pub'], 'TTL' => '86400', 'Urgency' => 'high', 'Content-Length' => '0'), 'body' => ''));
+            $code = is_wp_error($r) ? 0 : (int) wp_remote_retrieve_response_code($r);
+            if ($code === 404 || $code === 410) $weg[] = $u; elseif ($code >= 200 && $code < 300) $ok++;
+        }
+        if ($weg) ka_md_put('geraete', array_values(array_diff($subs, $weg)));
+        return $ok;
+    }
+    /* neues Webformular angenommen (nicht in der Spam-Falle): Geräte wecken */
+    function ka_md_formular($resp, $server, $req) {
+        if ($req->get_route() === '/ka/v1/formular' && $req->get_method() === 'POST' && (string) $req->get_param('website') === '') {
+            $d = is_object($resp) ? (isset($resp->data) ? $resp->data : null) : null;
+            if (!empty($d['ok'])) ka_md_push();
+        }
+        return $resp;
+    }
+
+    /* ---------- Anfragen der App ---------- */
+    function ka_melden($req) {
+        $c = ka_mdcfg();
+        if (empty($c['AN'])) return ka_md_fail(403, 'Berichte sind im Server-Skript ausgeschaltet.');
+        if (!in_array((string) $req->get_header('origin'), $c['ERLAUBT'], true)) return ka_md_fail(403, 'Nicht erlaubt.');
+        $ipKey = 'ka_md_' . md5(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'x');
+        if ((int) get_transient($ipKey) >= 40) return ka_md_fail(429, 'Zu viele Fehlversuche. Bitte in einer Stunde noch einmal versuchen.');
+        $t = strtolower((string) $req->get_param('t'));
+        if (!preg_match('/^[0-9a-f]{64}$/', $t) || !is_dir(WP_CONTENT_DIR . '/ka-daten/v/' . hash('sha256', $t))) {
+            set_transient($ipKey, (int) get_transient($ipKey) + 1, HOUR_IN_SECONDS);
+            return ka_md_fail(403, 'Dieses Gerät ist nicht für den Server angemeldet. Bitte unter Geräte-Abgleich einrichten.');
+        }
+        $a = (string) $req->get_param('a');
+        if ($a === 'bericht') {
+            $raw = (string) $req->get_param('d'); $b = strlen($raw) < 5000 ? ka_md_pruefen(json_decode($raw, true)) : null;
+            if (!$b) return ka_md_fail(400, 'Ungültige Zahlen.');
+            $neu = !ka_md_get('bericht'); ka_md_put('bericht', $b);
+            if ($neu) { $n = ka_md_now(); if ((int) $n->format('G') >= $c['STUNDE']) ka_md_put('zuletzt', array('d' => $n->format('Y-m-d'))); }
+            ka_md_plan(); return ka_md_ok();
+        }
+        if ($a === 'berichtaus') { @unlink(ka_md_dir() . '/bericht.json'); return ka_md_ok(); }
+        if ($a === 'test') {
+            $key = 'ka_md_test'; $n = (int) get_transient($key); if ($n >= 10) return ka_md_fail(429, 'Heute schon zehn Test-Berichte gesendet.');
+            set_transient($key, $n + 1, DAY_IN_SECONDS);
+            return ka_md_senden(ka_md_now()->format('Y-m-d')) ? ka_md_ok() : ka_md_fail(500, 'Der Bericht konnte nicht gesendet werden.');
+        }
+        if ($a === 'key') { $k = ka_md_keys(); return $k ? ka_md_ok(array('key' => $k['pub'])) : ka_md_fail(500, 'Der Server kann keinen Schlüssel erzeugen.'); }
+        if ($a === 'sub' || $a === 'unsub') {
+            $u = (string) $req->get_param('s'); if (!ka_md_endpoint_ok($u)) return ka_md_fail(400, 'Dieser Push-Dienst wird nicht unterstützt.');
+            $subs = array_values(array_diff(ka_md_get('geraete'), array($u)));
+            if ($a === 'sub') { $subs[] = $u; $subs = array_slice($subs, -5); }
+            ka_md_put('geraete', $subs); return ka_md_ok();
+        }
+        if ($a === 'pushtest') return ka_md_push() ? ka_md_ok() : ka_md_fail(502, 'Der Push-Dienst hat die Nachricht nicht angenommen.');
+        return ka_md_fail(400, 'Unbekannte Anfrage.');
+    }
+}
+
+add_action('rest_api_init', function () {
+    register_rest_route('ka/v1', '/melden', array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'ka_melden'));
+});
+add_action('ka_bericht_cron', 'ka_md_cron');
+add_action('init', 'ka_md_plan');
+add_filter('rest_post_dispatch', 'ka_md_formular', 10, 3);
