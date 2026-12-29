@@ -339,3 +339,10 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 ## Bargeld außerhalb der App (2026-12-29-a)
 - Entscheidung des Praxisinhabers: Bargeld läuft über ein Kassenbuch auf Papier, „Bar“ ist in der App nicht mehr wählbar (Grund: § 146a AO / TSE). Alte „Bar“-Zahlungen bleiben unverändert sichtbar. Test `tests/kein-bargeld.mjs`.
 - Offen (Frage an den Steuerberater): ob das genügt und wie eine bar bezahlte Rechnung in der App gekennzeichnet werden soll. Auf Wunsch des Praxisinhabers gibt es bei der Zahlung die Art „Ohne Angabe“, um eine Rechnung als bezahlt zu setzen.
+
+## Ruhiges Design mit Karten (2026-12-29-f)
+- Auftrag des Praxisinhabers nach Vorlagen: blass graublauer Hintergrund (`#eff3f8`), weiße Karten, dünne Symbole, leichte Schrift, gedecktes Blaugrau (`--pf-navy:#2f3a50`) statt Dunkelblau. Die untere Leiste bleibt.
+- Alle Regeln stehen gesammelt am Ende des CSS in `index.html` ab dem Kommentar „Ruhiges Design mit Karten“ und überschreiben die älteren Regeln.
+- Akte: jeder Eintrag eine Karte. Der Kartenrahmen ist ein innerer Schatten, kein `border`, damit der Farbstrich pixelgenau bleibt (`tests/verlauf-strich.mjs`). Schriftgröße des Namens nicht fest setzen, die App passt sie bei langen Namen selbst an.
+- Patientenliste: Kopfzeile ausgeblendet, sortiert wird über den Knopf `#pt-sort` (`ptSortMenu`): ID, Name, Geburtsdatum, Erstellt am; ab 700 px dort auch die Spalte „Erstellt am“.
+- Rechnungsliste: jede Rechnung eine Karte, der Rahmen um Storno und Original liegt außen um beide Karten (`invPairFrames`).
