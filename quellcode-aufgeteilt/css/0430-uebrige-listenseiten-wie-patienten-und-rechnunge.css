@@ -1,0 +1,25 @@
+/* Übrige Listenseiten wie Patienten und Rechnungen: Seite ohne Fläche, jede Zeile eine weiße Karte */
+#tab-zahlungen > .card, #tab-leistungen > .card:first-child, #tab-dokumente > .card, #tab-nachrichten > .card, #tab-webformulare > .card, #tab-lager > .card, #tab-textbausteine > .card { background:transparent !important; border:0 !important; padding:0 !important; }
+#tab-zahlungen .list-frame, #tab-leistungen .list-frame, #tab-lager .list-frame { display:none !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt { border-spacing:0 6px !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody::before { display:none !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt thead th { background:transparent !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody tr { background:#fff; border-radius:10px; box-shadow:inset 0 0 0 1px #e3e8f1; clip-path:inset(0 round 10px); }   /* Karte an der Zeile, damit ausgeblendete Spalten keine Rolle spielen */
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody tr td { --sep:transparent; background-color:transparent !important; border:0 !important; border-radius:0 !important; }
+#zl-open-t tr.t-late { background:#fff1e0 !important; }
+#tp-table tr { background:#fff !important; box-shadow:inset 0 0 0 1px #e3e8f1; }
+@media (min-width:761px) {
+  #tab-dokumente .scroll > table.pt { border-collapse:separate !important; border-spacing:0 6px !important; }
+  #tab-dokumente .scroll > table.pt thead th { background:transparent !important; }
+  #tp-table tr { border-radius:10px; clip-path:inset(0 round 10px); }
+  #tp-table tr td { background:transparent !important; border:0 !important; }
+}
+.nv-t, .ph-row, .wf-row, .tb-grp, .entw-row, #pk-list .hm-row { background:#fff !important; border:1px solid #e3e8f1 !important; border-radius:10px !important; }
+#pk-list .hm-row { padding:10px 14px; margin-bottom:6px; }
+/* Namen überall fein und blaugrau wie in Patientenliste und Akte */
+#inv-table .inv-cell-action .inv-l1 b, #zl-open-t .inv-cell-action .inv-l1 b, #tab-zahlungen .za-n1 { font-weight:500 !important; color:#2f3a50 !important; }
+#inv-table .inv-cell-action:not(.inv-pay-action) .inv-l2, #zl-open-t .inv-cell-action:not(.inv-pay-action) .inv-l2, #tab-zahlungen .za-n2 { font-weight:300 !important; color:#2f3a50 !important; }
+/* Dialoge: Titel wie die Seitentitel, ohne Balken; der Farbbalken im Termin zeigt die Terminfarbe und bleibt */
+.modal-header::before { display:none !important; }
+.modal-header { padding-left:18px !important; }
+.modal-header strong, .tm-title, .tv-name { font-weight:500 !important; color:#2f3a50 !important; }

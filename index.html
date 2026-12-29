@@ -1899,8 +1899,14 @@ body, .btn, .card-title, .a-nl, .a-nf, .pn-l, .pn-f, .tl-label, .tl-first, butto
 #tab-patienten .pt-hints .d-allergy { background:#fbe9ea !important; color:#a4262c !important; }
 html body #tab-patienten .pt-hints .pt-dot.d-allergy { background:#fbe9ea !important; color:#a4262c !important; box-shadow:none !important; }
 html body.akte-open .a-top .a-fab .a-ci { background:transparent !important; border:1px solid #dfe4ec !important; color:#46526b !important; }
-html body #a-flagcard .fl { background:#eaeef6 !important; color:#2f3a50 !important; font-weight:500 !important; }
-html body #a-flagcard .fl * { color:#2f3a50 !important; background:transparent !important; }
+/* Hinweise in der Akte in denselben zarten Farben wie in der Patientenliste */
+#a-flagcard .fl, #a-flagpop .fl { font-weight:500 !important; }
+#a-flagcard .fl *, #a-flagpop .fl * { color:inherit !important; }
+#a-flagcard .fl-n, #a-flagpop .fl-n { background:rgba(255,255,255,.65) !important; }
+#a-flagcard .fl-red, #a-flagpop .fl-red { background:#fee2e2 !important; color:#b91c1c !important; }
+#a-flagcard .fl-blue, #a-flagpop .fl-blue { background:#dbeafe !important; color:#1d4ed8 !important; }
+#a-flagcard .fl-orange, #a-flagpop .fl-orange { background:#ffedd5 !important; color:#c2410c !important; }
+#a-flagcard .fl-amb, #a-flagpop .fl-amb { background:#fef3c7 !important; color:#92400e !important; }
 :root { --pf-navy:#2f3a50 !important; }
 #hm-greet { font-weight:500 !important; }
 .a-top .a-title { align-items:center !important; }
@@ -1915,15 +1921,55 @@ html body #a-flagcard .fl * { color:#2f3a50 !important; background:transparent !
 .za-b.on b { color:inherit !important; }
 .inv-pair-frame { border-radius:15px !important; }
 #tab-rechnungen .scroll { overflow:visible !important; }
-/* Umschalter Rechnungen / Test-Rechnungen als Pillen-Reiter wie in der Akte */
-#inv-kind { gap:6px; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; }
-#inv-kind button, #inv-kind button:not(.on) { height:36px; border:0 !important; border-radius:99px !important; background:transparent !important; color:#6b7590 !important; font-weight:400 !important; }
-#inv-kind button.on { background:#2f3a50 !important; color:#fff !important; font-weight:500 !important; }
+/* Alle Umschalter als Pillen-Reiter wie in der Akte; die Dringlichkeit im To-Do-Filter behält ihre Farbe */
+.seg { gap:4px; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; }
+.seg button, .seg button:not(.on), #inv-kind button:not(.on) { height:36px; border:0 !important; border-radius:99px !important; background:transparent !important; color:#6b7590 !important; font-weight:400 !important; }
+.seg button.on { background:#2f3a50 !important; color:#fff !important; font-weight:500 !important; }
+#td-prio button.on[data-v="hoch"] { background:#dc2626 !important; } #td-prio button.on[data-v="mittel"] { background:#d97706 !important; } #td-prio button.on[data-v="niedrig"] { background:#16a34a !important; }
 #inv-table tr td { --sep:transparent; background-color:#fff !important; border:0 !important; border-top:1px solid #e3e8f1 !important; border-bottom:1px solid #e3e8f1 !important; border-radius:0 !important; }
 #inv-table tr.t-late td { background-color:#fff1e0 !important; }
 #inv-table tr.t-kv td { background-color:#fffcf3 !important; }
-#inv-table tr td:first-child { border-left:1px solid #e3e8f1 !important; border-radius:12px 0 0 12px !important; }
-#inv-table tr td:last-child { border-right:1px solid #e3e8f1 !important; border-radius:0 12px 12px 0 !important; }
+#inv-table tr td:first-child { border-left:1px solid #e3e8f1 !important; border-radius:10px 0 0 10px !important; }
+#inv-table tr td:last-child { border-right:1px solid #e3e8f1 !important; border-radius:0 10px 10px 0 !important; }
+/* Übrige Listenseiten wie Patienten und Rechnungen: Seite ohne Fläche, jede Zeile eine weiße Karte */
+#tab-zahlungen > .card, #tab-leistungen > .card:first-child, #tab-dokumente > .card, #tab-nachrichten > .card, #tab-webformulare > .card, #tab-lager > .card, #tab-textbausteine > .card { background:transparent !important; border:0 !important; padding:0 !important; }
+#tab-zahlungen .list-frame, #tab-leistungen .list-frame, #tab-lager .list-frame { display:none !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt { border-spacing:0 6px !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody::before { display:none !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt thead th { background:transparent !important; }
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody tr { background:#fff; border-radius:10px; box-shadow:inset 0 0 0 1px #e3e8f1; clip-path:inset(0 round 10px); }   /* Karte an der Zeile, damit ausgeblendete Spalten keine Rolle spielen */
+:is(#tab-zahlungen, #tab-leistungen, #tab-lager) .scroll > table.pt tbody tr td { --sep:transparent; background-color:transparent !important; border:0 !important; border-radius:0 !important; }
+#zl-open-t tr.t-late { background:#fff1e0 !important; }
+#tp-table tr { background:#fff !important; box-shadow:inset 0 0 0 1px #e3e8f1; }
+@media (min-width:761px) {
+  #tab-dokumente .scroll > table.pt { border-collapse:separate !important; border-spacing:0 6px !important; }
+  #tab-dokumente .scroll > table.pt thead th { background:transparent !important; }
+  #tp-table tr { border-radius:10px; clip-path:inset(0 round 10px); }
+  #tp-table tr td { background:transparent !important; border:0 !important; }
+}
+.nv-t, .ph-row, .wf-row, .tb-grp, .entw-row, #pk-list .hm-row { background:#fff !important; border:1px solid #e3e8f1 !important; border-radius:10px !important; }
+#pk-list .hm-row { padding:10px 14px; margin-bottom:6px; }
+/* Namen überall fein und blaugrau wie in Patientenliste und Akte */
+#inv-table .inv-cell-action .inv-l1 b, #zl-open-t .inv-cell-action .inv-l1 b, #tab-zahlungen .za-n1 { font-weight:500 !important; color:#2f3a50 !important; }
+#inv-table .inv-cell-action:not(.inv-pay-action) .inv-l2, #zl-open-t .inv-cell-action:not(.inv-pay-action) .inv-l2, #tab-zahlungen .za-n2 { font-weight:300 !important; color:#2f3a50 !important; }
+/* Dialoge: Titel wie die Seitentitel, ohne Balken; der Farbbalken im Termin zeigt die Terminfarbe und bleibt */
+.modal-header::before { display:none !important; }
+.modal-header { padding-left:18px !important; }
+.modal-header strong, .tm-title, .tv-name { font-weight:500 !important; color:#2f3a50 !important; }
+/* Einheitliche Ecken, feine Symbole auf der Startseite, untere Leiste weiß, Namensfeld im Querformat weiß */
+.a-pane .card, .tl-day .tl-item { border-radius:10px !important; }
+.inv-pair-frame { border-radius:13px !important; }
+#tab-patienten .scroll > table.pt tbody td:first-child { border-radius:10px 0 0 10px !important; }
+#tab-patienten .scroll > table.pt tbody td:nth-child(2) { border-radius:0 10px 10px 0 !important; }
+.hm-main > span:has(> b) { font-weight:300; color:#2f3a50; } .hm-main > span > b { font-weight:500 !important; }
+.hc-ic svg { stroke-width:1.4 !important; }
+.bnav { background:#fff !important; border-top:1px solid #e3e8f1 !important; }
+.a-sidecol .a-top { background:#fff !important; }
+@media (min-width:700px) {
+  #tab-patienten.pt-shower .scroll > table.pt tbody td:nth-child(2) { border-radius:0 !important; }
+  #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-radius:0 10px 10px 0 !important; }
+  #zl-arts .za-b { flex:0 0 auto; padding:5px 14px; }   /* Zahlarten nicht abschneiden */
+}
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3607,7 +3653,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-f';
+var KA_V = '2026-12-29-g';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],

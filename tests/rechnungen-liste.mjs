@@ -41,11 +41,11 @@ try {
     const pt = rs.classList.contains('pair-top') ? rs : ro, pb = pt === rs ? ro : rs;
     const fr = document.querySelector('#tab-rechnungen .inv-pair-frame'), ft = fr && fr.getBoundingClientRect(), pr = pt.getBoundingClientRect(), br = pb.getBoundingClientRect();
     out.rahmen = !!fr && ft.top < pr.top && ft.bottom > br.bottom && ft.left < pr.left && ft.right > pr.right && parseFloat(getComputedStyle(fr).borderTopLeftRadius) >= 10 && getComputedStyle(fr).pointerEvents === 'none' && document.querySelectorAll('#tab-rechnungen .inv-pair-frame').length === 1
-      && parseFloat(getComputedStyle(pt.cells[0]).borderTopLeftRadius) === 12 && parseFloat(getComputedStyle(pb.cells[0]).borderBottomLeftRadius) === 12 && getComputedStyle(pt.cells[0]).boxShadow === 'none' && getComputedStyle(pt.cells[0]).backgroundColor === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).backgroundColor;
+      && parseFloat(getComputedStyle(pt.cells[0]).borderTopLeftRadius) === 10 && parseFloat(getComputedStyle(pb.cells[0]).borderBottomLeftRadius) === 10 && getComputedStyle(pt.cells[0]).boxShadow === 'none' && getComputedStyle(pt.cells[0]).backgroundColor === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).backgroundColor;
     const rr = el => Math.round(el.getBoundingClientRect().right), th3 = document.querySelector('#tab-rechnungen .pt thead th:nth-child(3)');
     const rechts = rows.map(tr => { const c = tr.cells[2]; const l2 = c.querySelector('.inv-l2'), l1 = c.querySelector('.inv-l1'); const rng = document.createRange(); rng.selectNodeContents(l2); const r2 = Math.round(rng.getBoundingClientRect().right); rng.selectNodeContents(l1); return Math.abs(r2 - Math.round(rng.getBoundingClientRect().right)) <= 24 && getComputedStyle(l2).textAlign === 'right'; });
     out.betragRechts = rechts.every(Boolean) && getComputedStyle(th3).textAlign === 'right';
-    out.vornameSchwarz = getComputedStyle(t0.cells[1].querySelector('.inv-l2')).color === 'rgb(15, 23, 42)';
+    out.vornameBlaugrau = getComputedStyle(t0.cells[1].querySelector('.inv-l2')).color === 'rgb(47, 58, 80)';
     out.warnDreieck = !!open.cells[2].querySelector('.inv-pay-cross svg path[d^="M12 3.5"]') && !/×/.test(open.cells[2].textContent);
     out.stornoX = !!ro.cells[2].querySelector('.inv-pay-cross svg path[d^="M6 6"]');
     const cfr = document.querySelector('#tab-rechnungen .inv-card-frame');
