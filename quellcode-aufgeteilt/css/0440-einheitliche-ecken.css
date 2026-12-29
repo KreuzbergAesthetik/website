@@ -1,0 +1,14 @@
+/* Einheitliche Ecken, feine Symbole auf der Startseite, untere Leiste weiß, Namensfeld im Querformat weiß */
+.a-pane .card, .tl-day .tl-item { border-radius:10px !important; }
+.inv-pair-frame { border-radius:13px !important; }
+#tab-patienten .scroll > table.pt tbody td:first-child { border-radius:10px 0 0 10px !important; }
+#tab-patienten .scroll > table.pt tbody td:nth-child(2) { border-radius:0 10px 10px 0 !important; }
+.hm-main > span:has(> b) { font-weight:300; color:#2f3a50; } .hm-main > span > b { font-weight:500 !important; }
+.hc-ic svg { stroke-width:1.4 !important; }
+.bnav { background:#fff !important; border-top:1px solid #e3e8f1 !important; }
+.a-sidecol .a-top { background:#fff !important; }
+@media (min-width:700px) {
+  #tab-patienten.pt-shower .scroll > table.pt tbody td:nth-child(2) { border-radius:0 !important; }
+  #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-radius:0 10px 10px 0 !important; }
+  #zl-arts .za-b { flex:0 0 auto; padding:5px 14px; }   /* Zahlarten nicht abschneiden */
+}

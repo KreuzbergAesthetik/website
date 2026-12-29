@@ -346,3 +346,10 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Akte: jeder Eintrag eine Karte. Der Kartenrahmen ist ein innerer Schatten, kein `border`, damit der Farbstrich pixelgenau bleibt (`tests/verlauf-strich.mjs`). Schriftgröße des Namens nicht fest setzen, die App passt sie bei langen Namen selbst an.
 - Patientenliste: Kopfzeile ausgeblendet, sortiert wird über den Knopf `#pt-sort` (`ptSortMenu`): ID, Name, Geburtsdatum, Erstellt am; ab 700 px dort auch die Spalte „Erstellt am“.
 - Rechnungsliste: jede Rechnung eine Karte, der Rahmen um Storno und Original liegt außen um beide Karten (`invPairFrames`).
+
+## Design vereinheitlicht (2026-12-29-g)
+- Listenseiten (Zahlungen, Leistungen, Vorlagen, Nachrichten, Webformulare, Lager, Textbausteine) wie Patienten und Rechnungen: Seite ohne Fläche, jede Zeile eine weiße Karte. Bei Tabellen liegt die Karte an der Zeile (`tr`, `clip-path`), damit ausgeblendete Spalten keine Rolle spielen. Zeilen innerhalb einer weißen Karte (Startseite, To-Dos, Sicherung, Statistik) behalten die hellblaue Fläche.
+- Alle Umschalter (`.seg`) sind Pillen-Reiter, die Dringlichkeit im To-Do-Filter behält ihre Farbe.
+- Hinweise in der Akte (`#a-flagcard`, `#a-flagpop`) in den zarten Farben der Patientenliste.
+- Dialogtitel ohne Balken und in mittlerer Schriftstärke; der Farbbalken im Termin zeigt die Terminfarbe und bleibt.
+- Kartenecken einheitlich 10 px, Rahmen um Storno und Original 13 px.
