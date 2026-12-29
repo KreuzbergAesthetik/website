@@ -66,7 +66,9 @@ async function deleteInvoice() {
 }
 var payCur = null;
 function payFill(art, amount, date, titel, edit) {
-  var sel = document.getElementById('pay-art'); if (![].some.call(sel.options, function (o) { return o.text === art; })) sel.appendChild(mk('option', '', art));
+  /* Arten, die es nicht mehr zur Auswahl gibt (z. B. „Bar“), erscheinen nur beim Bearbeiten der betreffenden alten Zahlung */
+  var sel = document.getElementById('pay-art'); [].slice.call(sel.querySelectorAll('option[data-alt]')).forEach(function (o) { o.remove(); });
+  if (![].some.call(sel.options, function (o) { return o.text === art; })) { var alt = mk('option', '', art); alt.setAttribute('data-alt', '1'); sel.appendChild(alt); }
   sel.value = art; document.getElementById('pay-betrag').value = nf(amount); document.getElementById('pay-datum').value = date;
   document.getElementById('pay-title').textContent = titel; document.getElementById('pay-del').style.display = edit ? '' : 'none';
   openModal('modal-pay');
