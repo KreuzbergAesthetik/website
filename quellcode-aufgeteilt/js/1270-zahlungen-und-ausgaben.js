@@ -45,9 +45,23 @@ function zlAdd() {
   d.addEventListener('click', function (ev) { if (ev.target === d) d.remove(); });
 }
 function zEur(v) { return window.innerWidth <= 760 && Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('de-DE') + ' €' : eur(v); }
+function zlPerText() { return zMonth ? MN[+zMonth.slice(5, 7) - 1] + ' ' + zMonth.slice(0, 4) : 'Alle'; }
+function zlPerMenu(ev) {
+  var n = new Date(), a = iso(n).slice(0, 7), b = iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)).slice(0, 7);
+  var set = function (m) { return function () { zMonth = m; renderZahlungen(); }; }, ck = function (on) { return on ? '✓ ' : ''; };
+  tlMenu(ev, [[ck(zMonth === a) + 'Dieser Monat', set(a)], [ck(zMonth === b) + 'Letzter Monat', set(b)], [ck(!zMonth) + 'Alle', set('')], [ck(zMonth && zMonth !== a && zMonth !== b) + 'Anderer Monat …', zlPerCustom]]);
+}
+function zlPerCustom() {
+  var d = document.createElement('div'); d.className = 'ka-dlg';
+  d.innerHTML = '<div class="ka-dlg-box"><div class="ka-dlg-msg"><b>Monat wählen</b></div><div class="form-group"><input type="month" id="zl-month" class="form-control" aria-label="Monat"></div><div class="ka-dlg-foot"><button type="button" class="btn btn-cancel" id="zm-no">Abbrechen</button><button type="button" class="btn btn-success" id="zm-ok">Anzeigen</button></div></div>';
+  document.body.appendChild(d); var f = d.querySelector('#zl-month'); f.value = zMonth || iso(new Date()).slice(0, 7);
+  d.querySelector('#zm-no').onclick = function () { d.remove(); };
+  d.querySelector('#zm-ok').onclick = function () { if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.value)) { alert('Bitte einen Monat angeben.'); return; } zMonth = f.value; d.remove(); renderZahlungen(); };
+}
 function renderZahlungen() {
   var tin = document.getElementById('zl-in'); if (!tin) return;
-  document.getElementById('zl-month').value = zMonth;
+  var zf = document.getElementById('zl-flt'); zf.classList.toggle('on', zMonth !== iso(new Date()).slice(0, 7)); zf.title = 'Zeitraum: ' + zlPerText();
+  document.getElementById('zl-in-h').textContent = 'Einnahmen · ' + zlPerText();
   var inM = function (d) { return !zMonth || String(d).slice(0, 7) === zMonth; };
   var allP = allPayments().filter(function (p) { return inM(p.date); }), pays = allP.filter(function (p) { return !zArt || p.art === zArt; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   var sumIn = 0, byArt = {};
@@ -58,13 +72,13 @@ function renderZahlungen() {
   var zs = document.getElementById('zl-arts'); zs.innerHTML = '';
   var allSum = {}; allP.forEach(function (p) { allSum[p.art] = (allSum[p.art] || 0) + p.amount; });
   var tot = allP.reduce(function (a, p) { return a + p.amount; }, 0);
-  var segBtn = function (key, dot, label, sum) {
+  var segBtn = function (key, label, sum) {
     var b = mk('button', 'za-b' + ((zArt || '') === key ? ' on' : '')); b.type = 'button';
-    var lb = mk('span', 'za-l'); if (dot) { var d = mk('i'); d.style.background = dot; lb.appendChild(d); } lb.appendChild(document.createTextNode(label === 'Überweisung' ? 'Überw.' : label)); b.title = label; b.appendChild(lb); b.appendChild(mk('b', '', zEur(sum)));
+    var lb = mk('span', 'za-l'); lb.appendChild(document.createTextNode(label === 'Überweisung' ? 'Überw.' : label)); b.title = label; b.appendChild(lb); b.appendChild(mk('b', '', zEur(sum)));
     b.onclick = function () { zArt = ((zArt || '') === key) ? '' : key; renderZahlungen(); }; zs.appendChild(b);
   };
-  segBtn('', null, 'Alle', tot);
-  ['Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, ZA_COL[k] || '#94a3b8', k, allSum[k] || 0); });
+  segBtn('', 'Alle', tot);
+  ['Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, k, allSum[k] || 0); });
   tin.innerHTML = '';
   pays.forEach(function (p) {
     var row = tin.insertRow(), c0 = row.insertCell(), c1 = row.insertCell(), c2 = row.insertCell(), c3 = row.insertCell(), c4 = row.insertCell();

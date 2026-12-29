@@ -37,7 +37,7 @@ try {
     const sb = invoices.find(i => i.stornoFor === b.nr);
     const rs = rows.find(tr => tr.dataset.nr === sb.nr), ro = rows.find(tr => tr.dataset.nr === b.nr);
     out.stornoVerbunden = rs.classList.contains('t-link') && ro.classList.contains('t-link') && ((rs.classList.contains('pair-top') && ro.classList.contains('pair-bot')) || (ro.classList.contains('pair-top') && rs.classList.contains('pair-bot'))) && !!rs.querySelector('.inv-link') && !!ro.querySelector('.inv-link');
-    out.grauerStrich = rs.classList.contains('t-storno') && ro.classList.contains('t-storno') && getComputedStyle(rs).getPropertyValue('--bar').trim() === '#94a3b8' && getComputedStyle(ro).getPropertyValue('--bar').trim() === '#94a3b8' && getComputedStyle(rs.cells[0]).paddingLeft === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).paddingLeft;
+    out.ohneFarbstrich = rs.classList.contains('t-storno') && ro.classList.contains('t-storno') && getComputedStyle(rs.cells[1]).backgroundImage === 'none' && getComputedStyle(ro.cells[1]).backgroundImage === 'none' && getComputedStyle(rs.cells[0]).paddingLeft === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).paddingLeft;
     const pt = rs.classList.contains('pair-top') ? rs : ro, pb = pt === rs ? ro : rs;
     const fr = document.querySelector('#tab-rechnungen .inv-pair-frame'), ft = fr && fr.getBoundingClientRect(), pr = pt.getBoundingClientRect(), br = pb.getBoundingClientRect();
     out.rahmen = !!fr && ft.top < pr.top && ft.bottom > br.bottom && ft.left < pr.left && ft.right > pr.right && parseFloat(getComputedStyle(fr).borderTopLeftRadius) >= 10 && getComputedStyle(fr).pointerEvents === 'none' && document.querySelectorAll('#tab-rechnungen .inv-pair-frame').length === 1

@@ -353,3 +353,9 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Hinweise in der Akte (`#a-flagcard`, `#a-flagpop`) in den zarten Farben der Patientenliste.
 - Dialogtitel ohne Balken und in mittlerer Schriftstärke; der Farbbalken im Termin zeigt die Terminfarbe und bleibt.
 - Kartenecken einheitlich 10 px, Rahmen um Storno und Original 13 px.
+
+## Rückmeldungen zum Design vom Handy (2026-12-29-h)
+- Untere Leiste nur mit Symbolen (Namen als `aria-label`), Logo größer, Info-Knopf (Legende) nur noch im Kalender.
+- To-Dos ohne farbige Fläche, die Dringlichkeit zeigt das Label.
+- Rechnungen und Zahlungen: zwei Titel (`.fin-t`) zum Wechseln. Farbstriche und Farbpunkte der Zahlungsarten entfallen.
+- Zahlungen: Monat hinter dem Filter-Knopf `#zl-flt` (`zlPerMenu`), der gewählte Zeitraum steht neben „Einnahmen“.

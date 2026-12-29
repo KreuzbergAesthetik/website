@@ -89,6 +89,9 @@ try {
     out.zahlungenZeile = zrows.length === 1 && /Bar/.test(zrows[0].cells[3].textContent) && /90/.test(zrows[0].cells[4].textContent) && zrows[0].textContent.includes(bezahlt.nr.split('-')[0]);
     out.offenOberhalb = document.getElementById('zl-open').compareDocumentPosition(document.getElementById('zl-in')) & Node.DOCUMENT_POSITION_FOLLOWING;
     // Filter nach Zahlart: Karte schließt die Barzahlung aus, Bar zeigt sie, erneutes Antippen hebt den Filter auf
+    // Monat hinter dem Filter-Knopf: „Alle“ und zurück auf diesen Monat
+    const flt = async n => { document.getElementById('zl-flt').click(); await wait(50); document.querySelectorAll('#tl-menu button')[n].click(); await wait(50); return document.getElementById('zl-in-h').textContent; };
+    out.monatsfilter = /Alle/.test(await flt(2)) && zMonth === '' && !/Alle/.test(await flt(0)) && zMonth === iso(new Date()).slice(0, 7) && !document.querySelector('#zl-arts i');
     const artBtn = name => [...document.querySelectorAll('#zl-arts .za-b')].find(b => b.title === name);
     artBtn('Karte').click(); const nKarte = [...document.querySelectorAll('#zl-in tr')].filter(tr => tr.cells.length === 5).length;
     artBtn('Bar').click(); const nBar = [...document.querySelectorAll('#zl-in tr')].filter(tr => tr.cells.length === 5).length;
