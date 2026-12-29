@@ -21,6 +21,10 @@ try {
   await page.evaluate(() => { closeModal('modal-pay'); openPayEdit('kb1', invoices[0].payments[1]); });
   assert.equal(await page.inputValue('#pay-art'), 'Karte'); assert.ok(!(await wahl()).zahlung.includes('Bar'), 'Bar bleibt nicht in der Auswahl');
   assert.deepEqual(await page.evaluate(() => invoices[0].payments.map(p => p.art)), ['Bar', 'Karte']);
+  // bar bezahlte Rechnung: als bezahlt setzen, ohne die Zahlungsart zu nennen
+  await page.evaluate(() => { const h = iso(new Date()); invoices.push({ id: 'kb2', nr: 'R-2', date: h, name: 'Erika Beispiel', total: 50, items: [], payments: [] }); persist(); viewInvoice('kb2'); openPay(); });
+  await page.selectOption('#pay-art', 'Ohne Angabe'); await page.evaluate(() => savePay());
+  assert.equal(await page.evaluate(() => invState(invoices.find(i => i.id === 'kb2')).txt), 'Bezahlt');
   assert.deepEqual(pageErrors, [], 'JavaScript-Fehler im Browser');
   console.log('Kein Bargeld in der Auswahl OK (alte Barzahlungen bleiben erhalten)');
 } finally {
