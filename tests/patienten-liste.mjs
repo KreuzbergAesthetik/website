@@ -21,11 +21,15 @@ try {
     todos.push({ id: 't1', text: 'Erfundenes To-Do', prio: 'hoch', done: false, pid: 'a' });
     const d = new Date(); d.setDate(d.getDate() + 3); events.push({ id: 1, patientId: 'a', patient: nameKey(ps[0]), date: iso(d), time: '10:00', dur: 30, behandlung: 'Probe' });
     FLC = null; switchTab('patienten'); renderPatients(); await wait(400);
+    const namen = () => [...document.querySelectorAll('#tab-patienten tbody tr .pn-l')].map(e => e.textContent).join(' ');
+    const waehle = t => { document.getElementById('pt-sort').click(); [...document.querySelectorAll('#tl-menu button')].find(b => b.textContent.indexOf(t) === 0).click(); };
+    waehle('Name'); const auf = namen(); waehle('Name'); const ab = namen(); waehle('ID');
+    out.sortierKnopf = auf === 'MUSTER, PROBE,' && ab === 'PROBE, MUSTER,';
     const rows = [...document.querySelectorAll('#tab-patienten tbody tr')];
     const strich = tr => { const dts = tr.querySelector('.pt-dots'), c = tr.cells[1].getBoundingClientRect(), b = dts.getBoundingClientRect(), h = tr.querySelectorAll('.pt-hints .pt-dot'); return { voll: Math.abs(b.height - c.height) < 1.5, ohneFarbe: getComputedStyle(dts).backgroundColor === 'rgba(0, 0, 0, 0)', farben: [...h].map(x => getComputedStyle(x).backgroundColor) }; };
     const sa = strich(rows.find(t => /MUSTER/i.test(t.textContent))), sb = strich(rows.find(t => /PROBE/i.test(t.textContent)));
-    out.keinHinweis = sb.voll && sb.ohneFarbe && sb.farben.length === 0;
-    out.mehrfarbig = sa.voll && sa.ohneFarbe && sa.farben.length >= 2 && new Set(sa.farben).size === sa.farben.length;
+    out.keinHinweis = sb.ohneFarbe && sb.farben.length === 0;
+    out.mehrfarbig = sa.ohneFarbe && sa.farben.length >= 2 && new Set(sa.farben).size === sa.farben.length;
     out.zeileKompakt = rows.every(tr => tr.getBoundingClientRect().height <= 110);
     out.nurDreiPunkte = rows.every(tr => tr.querySelectorAll('.pt-acts > .pt-ib').length === 1 && getComputedStyle(tr.querySelector('.pt-quick')).opacity === '0' && getComputedStyle(tr.querySelector('.pt-acts')).opacity === '1');
     const mc = getComputedStyle(rows[0].querySelector('.pt-ib.ib-more')); out.punkteOhneKnopf = mc.boxShadow === 'none' && mc.backgroundColor === 'rgba(0, 0, 0, 0)' && mc.borderTopWidth === '0px';

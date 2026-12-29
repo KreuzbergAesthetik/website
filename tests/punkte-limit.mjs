@@ -36,13 +36,10 @@ try {
       out.liste = !!pop && pop.classList.contains('on') && /Allergie/.test(pop.textContent) && /To-Do/.test(pop.textContent) && /Termin/.test(pop.textContent) && pop.querySelectorAll('.pt-hintrow').length === 4;
       out.akteNichtOffen = !document.getElementById('modal-akte').classList.contains('active');
       document.body.click(); await wait(100); out.listeZu = !pop.classList.contains('on');
-      if (innerWidth >= 700) { const hi = document.querySelector('.pt-hi'), ln = row('VIELE').querySelector('.pt-iln'); out.infoLinks = Math.abs(ln.getBoundingClientRect().left - row('VIELE').querySelector('.pt-info').getBoundingClientRect().left) <= 1 && ln.getBoundingClientRect().left - hi.getBoundingClientRect().left <= 20; }
+      if (innerWidth >= 700) { const ln = row('VIELE').querySelector('.pt-iln'); out.infoLinks = Math.abs(ln.getBoundingClientRect().left - row('VIELE').querySelector('.pt-info').getBoundingClientRect().left) <= 1; }
       else out.infoLinks = true;
-      if (innerWidth >= 700) {
-        const tx = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect().left; } return NaN; };
-        const r0 = row('VIELE'), hs = document.querySelectorAll('.pt-hg > *'), th0 = document.querySelector('#tab-patienten table.pt thead th');
-        out.ueberschriften = Math.abs(tx(th0) - tx(r0.cells[0])) <= 1 && Math.abs(tx(hs[0]) - tx(r0.querySelector('.pn-row'))) <= 1 && Math.abs(tx(hs[1]) - tx(r0.querySelector('.pt-dobc'))) <= 1 && Math.abs(tx(r0.parentElement.parentElement.querySelector('.pt-hi')) - r0.querySelector('.pt-iln').getBoundingClientRect().left) <= 1;
-      } else out.ueberschriften = true;
+      /* Die Kopfzeile ist ausgeblendet; sortiert wird über den Knopf oben */
+      out.ueberschriften = getComputedStyle(document.querySelector('#tab-patienten table.pt thead')).display === 'none' && !!document.getElementById('pt-sort').offsetParent;
       if (innerWidth >= 700) {
         const rz = row('VIELE').querySelector('.pt-rz'), q = rz.querySelector('.pt-quick');
         out.quickAus = getComputedStyle(q).opacity === '0';

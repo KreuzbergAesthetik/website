@@ -44,7 +44,7 @@ try {
     out.uhrzeitImmer = rows.every(x => /^\d{2}:\d{2}$/.test(x.querySelector('.tl-date span').textContent.trim()));
     out.datumRechtsbuendig = getComputedStyle(rows[0].querySelector('.tl-date')).textAlign === 'right';
     out.sortiertNeuZuerst = koepfe.length >= 4 && koepfe[0].textContent !== koepfe[koepfe.length - 1].textContent;
-    out.dickeTagesLinie = koepfe.slice(1).every(k => getComputedStyle(k).borderTopWidth === '2px') && getComputedStyle(koepfe[0]).borderTopWidth === '0px';
+    out.dickeTagesLinie = koepfe.every(k => getComputedStyle(k).borderTopWidth === '0px');
     out.terminDokuOffen = rows.filter(x => x.classList.contains('tl-termin') || x.classList.contains('tl-doku')).every(x => x.classList.contains('open'));
     const notiz = rows.find(x => x.classList.contains('tl-notiz')); const offenVor = notiz.classList.contains('open');
     notiz.querySelector('.tl-body').click(); out.notizKlappt = !offenVor && notiz.classList.contains('open');
