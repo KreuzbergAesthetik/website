@@ -1,5 +1,5 @@
 /* Ruhiges Design mit Karten: flacher Hintergrund, feine Rahmen, runde Reiter, jeder Eintrag und jeder Patient eine eigene Karte */
-html, body, body.akte-open, #modal-akte { background:#eef1f7 !important; }
+html, body, body.akte-open, #modal-akte { background:#eff3f8 !important; }
 body::before { display:none !important; }
 header { background:#fff !important; box-shadow:0 1px 0 #dfe5ee !important; }
 .card { box-shadow:none !important; border:1px solid #d9e0ec !important; }

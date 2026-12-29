@@ -42,7 +42,7 @@ try {
   assert.ok(r.erKnopf, 'Erstellt-am-Symbol hat Rand oder Fläche');
   assert.equal(r.strich, 'rgba(0, 0, 0, 0)', 'Zwischen ID und Name steht kein farbiger Strich');
   assert.ok(r.infoZeilen === 2 && r.symbole && r.untereinander, 'Telefon und E-Mail mit Symbol untereinander: ' + JSON.stringify(r));
-  assert.equal(r.vorname, 'rgb(15, 23, 42)', 'Vorname nicht schwarz');
+  assert.equal(r.vorname, 'rgb(47, 58, 80)', 'Vorname nicht in der Textfarbe Blaugrau');
   assert.ok(r.legende && r.legendeFix === 'fixed', 'Schwebende Legende (Knopf mit Ausklappen) fehlt');
   assert.ok(r.erKopf && r.altKnopfWeg, 'Erstellt-am nicht im Sortiermenü: ' + JSON.stringify(r));
   assert.ok(r.klickBreite > 200 && r.klickHoehe >= 50, 'Klickfläche zu klein: ' + r.klickBreite + 'x' + r.klickHoehe);

@@ -40,7 +40,7 @@ try {
     const t = await neu(w, h);
     const r = await pruefe(t.page, [['Frau', 'Eva', 'Lau'], ['Herr', 'Jan', 'Lau'], ['Divers', 'Alex', 'Beispiel'], ['', 'Eva', 'Muster'], ['Herr', 'Jan', 'Musterfrau-Beispiel'], lang]);
     const [a, b, c, d, e, g] = r;
-    for (const x of [a, b, c, d]) assert.equal(x.farbe, 'rgb(217, 224, 236)', w + ' Rahmen immer gleich und hell');
+    for (const x of [a, b, c, d]) assert.equal(x.farbe, 'rgb(227, 232, 241)', w + ' Rahmen immer gleich und hell');
     assert.equal(a.pfeil, 'rgb(232, 121, 169)', w + ' Pfeil Frau'); assert.equal(b.pfeil, 'rgb(91, 135, 214)', w + ' Pfeil Herr'); assert.equal(c.pfeil, 'rgb(124, 195, 138)', w + ' Pfeil Divers');
     assert.ok(a.ein && a.zeilen === 1, w + ' kurzer Name einzeilig ' + JSON.stringify(a));
     for (const x of r) { assert.ok(x.ein !== x.zwei, w + ' genau ein Modus'); assert.ok(x.zeilen <= 2, w + ' nie dreizeilig ' + JSON.stringify(x)); assert.ok(x.vornameUnten, w + ' Vorname unter Nachname'); assert.ok(x.rechtsbuendig, w + ' Stift, Alter, Nummer rechtsbündig ' + JSON.stringify(x)); assert.ok(x.rechtsUntereinander, w + ' Stift, Alter, Nummer untereinander ' + JSON.stringify(x)); if (x !== g) assert.ok(x.nichtAbgeschnitten, w + ' nichts abgeschnitten ' + JSON.stringify(x)); }

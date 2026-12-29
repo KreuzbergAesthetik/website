@@ -1839,7 +1839,7 @@ body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst �
 .tl-docs.todo { display:inline-block; background:#fef3c7; color:#92400e; font-weight:700; border-radius:999px; padding:1px 9px; font-size:12px; }
 .tl-day.tl-all .tl-item.tl-todo { --tlc:#f59e0b; }
 /* Ruhiges Design mit Karten: flacher Hintergrund, feine Rahmen, runde Reiter, jeder Eintrag und jeder Patient eine eigene Karte */
-html, body, body.akte-open, #modal-akte { background:#eef1f7 !important; }
+html, body, body.akte-open, #modal-akte { background:#eff3f8 !important; }
 body::before { display:none !important; }
 header { background:#fff !important; box-shadow:0 1px 0 #dfe5ee !important; }
 .card { box-shadow:none !important; border:1px solid #d9e0ec !important; }
@@ -1869,6 +1869,44 @@ header { background:#fff !important; box-shadow:0 1px 0 #dfe5ee !important; }
   #tab-patienten.pt-shower .scroll > table.pt tbody td:nth-child(2) { border-right:0 !important; border-radius:0 !important; }
   #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-right:1px solid #d9e0ec !important; border-radius:0 14px 14px 0 !important; }
 }
+/* Feine Fassung: blass graublauer Hintergrund, dünne Symbole, leichte Schrift, gedecktes Blaugrau */
+header { box-shadow:0 1px 0 #e3e8f1 !important; }
+header nav, .bnav, nav { box-shadow:none !important; }
+svg[stroke="currentColor"], svg[fill="none"] { stroke-width:1.4 !important; }
+body, .btn, .card-title, .a-nl, .a-nf, .pn-l, .pn-f, .tl-label, .tl-first, button, th, td, h1, h2, h3, b, strong { letter-spacing:0 !important; }
+.card-title, h1, h2, h3, .hc h1 { font-weight:500 !important; color:#2f3a50 !important; }
+.card-header .card-title::before, .card-title::before, .hc::before { display:none !important; }
+.card { border-color:#e3e8f1 !important; border-radius:10px !important; }
+.btn, button { font-weight:500 !important; }
+.a-nl { font-weight:500 !important; color:#2f3a50 !important; }
+.a-nf { font-weight:300 !important; color:#2f3a50 !important; }
+.a-top { border-color:#e3e8f1 !important; border-radius:10px !important; }
+.a-top .a-fab .a-ci { background:transparent !important; border:1px solid #e3e7ee !important; color:#46526b !important; width:34px !important; height:34px !important; }
+.a-top .a-fab .a-lb { font-weight:400 !important; color:#6b7590 !important; }
+.a-tabs button { height:36px !important; border:0 !important; background:transparent !important; color:#6b7590 !important; font-weight:400 !important; font-size:14.5px !important; }
+.a-tabs button.on { background:#2f3a50 !important; color:#fff !important; font-weight:500 !important; }
+.tl-dg .tl-dh { font-size:12px !important; font-weight:500 !important; color:#2f3a50 !important; }
+.tl-day .tl-item { box-shadow:inset 0 0 0 1px #e3e8f1 !important; border-radius:8px !important; }
+.tl-day .tl-item .tl-body, .tl-day .tl-item .tl-body * { font-weight:300 !important; color:#2f3a50; }
+.tl-day .tl-item .tl-label { font-weight:400 !important; }
+.tl-day .tl-item .tl-body b, .tl-day .tl-item .tl-body strong { font-weight:500 !important; }
+.tl-day .tl-item .tl-body div { background:transparent !important; }
+#tab-patienten .scroll > table.pt tbody td { border-color:#e3e8f1 !important; }
+#tab-patienten .pn-l { font-weight:500 !important; color:#2f3a50 !important; }
+#tab-patienten .pn-f { font-weight:300 !important; color:#2f3a50 !important; }
+#tab-patienten .pidb, #tab-patienten .pt-dob { font-weight:300 !important; color:#8d96ab !important; }
+#tab-patienten .pt-hints .pt-dot { font-weight:400 !important; }
+#tab-patienten .pt-hints .d-allergy { background:#fbe9ea !important; color:#a4262c !important; }
+html body #tab-patienten .pt-hints .pt-dot.d-allergy { background:#fbe9ea !important; color:#a4262c !important; box-shadow:none !important; }
+html body.akte-open .a-top .a-fab .a-ci { background:transparent !important; border:1px solid #dfe4ec !important; color:#46526b !important; }
+html body #a-flagcard .fl { background:#eaeef6 !important; color:#2f3a50 !important; font-weight:500 !important; }
+html body #a-flagcard .fl * { color:#2f3a50 !important; background:transparent !important; }
+:root { --pf-navy:#2f3a50 !important; }
+#hm-greet { font-weight:500 !important; }
+.a-top .a-title { align-items:center !important; }
+.bnav-it svg, header svg, header .nav-ic, .nav-items > button svg { stroke-width:1.3 !important; }
+.bnav-l, header nav .nav-btn { font-weight:400 !important; }
+.bnav-it.on .bnav-l, .bnav-it.active .bnav-l, header nav .nav-btn.active { font-weight:500 !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3552,7 +3590,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-c';
+var KA_V = '2026-12-29-d';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
