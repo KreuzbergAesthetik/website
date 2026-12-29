@@ -1222,7 +1222,7 @@ header nav .nav-btn.nav-more { --np:10px; }
 .pt-dot.d-allergy::after, .pt-leg i.lg-allergy::after { content:'!'; position:absolute; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#fff; font:800 11px/1 Inter,Arial,sans-serif; }
 .pt-leg i.lg-allergy { position:relative; width:15px; height:15px; vertical-align:-3px; } .pt-leg i.lg-allergy::after { font-size:11px; }
 #tab-patienten .scroll > table.pt tbody td:nth-child(2) { padding-left:36px; }
-#tab-patienten .pt-dots { background:#3b82f6; }
+#tab-patienten .pt-dots { background:none; }
 #tab-patienten .pt-dots .pt-dot { background:transparent !important; }
 #tab-patienten .pn-f { color:#0f172a; }
 .pt-rz { display:contents; }
@@ -1838,6 +1838,92 @@ body.akte-open .lg-float { display:none !important; }   /* Legende liegt sonst �
 .tl-item.tl-todo .tl-label { color:#b45309 !important; }
 .tl-docs.todo { display:inline-block; background:#fef3c7; color:#92400e; font-weight:700; border-radius:999px; padding:1px 9px; font-size:12px; }
 .tl-day.tl-all .tl-item.tl-todo { --tlc:#f59e0b; }
+/* Ruhiges Design mit Karten: flacher Hintergrund, feine Rahmen, runde Reiter, jeder Eintrag und jeder Patient eine eigene Karte */
+html, body, body.akte-open, #modal-akte { background:#eff3f8 !important; }
+body::before { display:none !important; }
+header { background:#fff !important; box-shadow:0 1px 0 #dfe5ee !important; }
+.card { box-shadow:none !important; border:1px solid #d9e0ec !important; }
+.a-top { border:1px solid #d9e0ec !important; box-shadow:none !important; }
+.a-flagcard { padding-top:8px !important; padding-bottom:8px !important; }
+.a-tabs { gap:6px !important; background:none !important; border:0 !important; padding:0 0 10px !important; }
+.a-tabs button { height:44px !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:1px solid #d9e0ec !important; border-radius:99px !important; background:#fff !important; color:#3d4a66 !important; box-shadow:none !important; }
+.a-tabs button.on { background:#012265 !important; border-color:#012265 !important; color:#fff !important; }
+.a-pane { border:0 !important; background:none !important; box-shadow:none !important; padding:0 !important; }
+.a-pane .card { border:1px solid #d9e0ec !important; border-radius:14px !important; background:#fff !important; padding:10px !important; }
+#at-akte .card { border:0 !important; background:transparent !important; padding:0 !important; }
+#at-akte .card > .ak-h { border:0 !important; padding:0 4px !important; min-height:0 !important; }
+.tl-day, .tl-day .tl-dg, .tl-dg.tl-dg2 { background:none !important; border:0 !important; box-shadow:none !important; }
+.tl-day::before, .tl-day::after, .tl-dg::before, .tl-dg::after { display:none !important; }
+.tl-dg .tl-dh { background:none !important; border:0 !important; padding-top:14px !important; letter-spacing:.06em; }
+.tl-dg .tl-dh, .tl-dg .tl-dh * { background-image:none !important; border-left:0 !important; }
+.tl-dg .tl-dh::before, .tl-dg .tl-dh::after { display:none !important; }
+.tl-day .tl-item.tl-termin, .tl-day .tl-item.tl-doku { padding-left:0 !important; }
+.tl-day .tl-item { background:#fff !important; border:0 !important; border-radius:12px !important; margin:0 0 6px !important; box-shadow:inset 0 0 0 1px #d9e0ec !important; overflow:hidden; }   /* Rahmen als Schatten, damit der Farbstrich pixelgenau bleibt */
+#tab-patienten > .card { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+#tab-patienten .list-frame, #tab-patienten .pt thead { display:none !important; }
+#tab-patienten .scroll > table.pt { border-collapse:separate !important; border-spacing:0 8px !important; }
+#tab-patienten .scroll > table.pt tbody td { background:#fff !important; background-image:none !important; border:0 !important; border-top:1px solid #d9e0ec !important; border-bottom:1px solid #d9e0ec !important; border-radius:0 !important; padding-top:12px !important; padding-bottom:12px !important; }
+#tab-patienten .scroll > table.pt tbody td:first-child { border-left:1px solid #d9e0ec !important; border-radius:14px 0 0 14px !important; }
+#tab-patienten .scroll > table.pt tbody td:nth-child(2) { border-right:1px solid #d9e0ec !important; border-radius:0 14px 14px 0 !important; }
+@media (min-width:700px) {
+  #tab-patienten.pt-shower .scroll > table.pt tbody td:nth-child(2) { border-right:0 !important; border-radius:0 !important; }
+  #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-right:1px solid #d9e0ec !important; border-radius:0 14px 14px 0 !important; }
+}
+/* Feine Fassung: blass graublauer Hintergrund, dünne Symbole, leichte Schrift, gedecktes Blaugrau */
+header { box-shadow:0 1px 0 #e3e8f1 !important; }
+header nav, .bnav, nav { box-shadow:none !important; }
+svg[stroke="currentColor"], svg[fill="none"] { stroke-width:1.4 !important; }
+body, .btn, .card-title, .a-nl, .a-nf, .pn-l, .pn-f, .tl-label, .tl-first, button, th, td, h1, h2, h3, b, strong { letter-spacing:0 !important; }
+.card-title, h1, h2, h3, .hc h1 { font-weight:500 !important; color:#2f3a50 !important; }
+.card-header .card-title::before, .card-title::before, .hc::before { display:none !important; }
+.card { border-color:#e3e8f1 !important; border-radius:10px !important; }
+.btn, button { font-weight:500 !important; }
+.a-nl { font-weight:500 !important; color:#2f3a50 !important; }
+.a-nf { font-weight:300 !important; color:#2f3a50 !important; }
+.a-top { border-color:#e3e8f1 !important; border-radius:10px !important; }
+.a-top .a-fab .a-ci { background:transparent !important; border:1px solid #e3e7ee !important; color:#46526b !important; width:34px !important; height:34px !important; }
+.a-top .a-fab .a-lb { font-weight:400 !important; color:#6b7590 !important; }
+.a-tabs button { height:36px !important; border:0 !important; background:transparent !important; color:#6b7590 !important; font-weight:400 !important; font-size:14.5px !important; }
+.a-tabs button.on { background:#2f3a50 !important; color:#fff !important; font-weight:500 !important; }
+.tl-dg .tl-dh { font-size:12px !important; font-weight:500 !important; color:#2f3a50 !important; }
+.tl-day .tl-item { box-shadow:inset 0 0 0 1px #e3e8f1 !important; border-radius:8px !important; }
+.tl-day .tl-item .tl-body, .tl-day .tl-item .tl-body * { font-weight:300 !important; color:#2f3a50; }
+.tl-day .tl-item .tl-label { font-weight:400 !important; }
+.tl-day .tl-item .tl-body b, .tl-day .tl-item .tl-body strong { font-weight:500 !important; }
+.tl-day .tl-item .tl-body div { background:transparent !important; }
+#tab-patienten .scroll > table.pt tbody td { border-color:#e3e8f1 !important; }
+#tab-patienten .pn-l { font-weight:500 !important; color:#2f3a50 !important; }
+#tab-patienten .pn-f { font-weight:300 !important; color:#2f3a50 !important; }
+#tab-patienten .pidb, #tab-patienten .pt-dob { font-weight:300 !important; color:#8d96ab !important; }
+#tab-patienten .pt-hints .pt-dot { font-weight:400 !important; }
+#tab-patienten .pt-hints .d-allergy { background:#fbe9ea !important; color:#a4262c !important; }
+html body #tab-patienten .pt-hints .pt-dot.d-allergy { background:#fbe9ea !important; color:#a4262c !important; box-shadow:none !important; }
+html body.akte-open .a-top .a-fab .a-ci { background:transparent !important; border:1px solid #dfe4ec !important; color:#46526b !important; }
+html body #a-flagcard .fl { background:#eaeef6 !important; color:#2f3a50 !important; font-weight:500 !important; }
+html body #a-flagcard .fl * { color:#2f3a50 !important; background:transparent !important; }
+:root { --pf-navy:#2f3a50 !important; }
+#hm-greet { font-weight:500 !important; }
+.a-top .a-title { align-items:center !important; }
+.bnav-it svg, header svg, header .nav-ic, .nav-items > button svg { stroke-width:1.3 !important; }
+.bnav-l, header nav .nav-btn { font-weight:400 !important; }
+.bnav-it.on .bnav-l, .bnav-it.active .bnav-l, header nav .nav-btn.active { font-weight:500 !important; }
+/* Rechnungsliste ebenfalls als Karten; Statusstrich und Hinterlegung (überfällig, Kostenvoranschlag) bleiben */
+#tab-rechnungen > .card { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+#tab-rechnungen .inv-card-frame, #tab-rechnungen .list-frame, #inv-table::before { display:none !important; }
+#tab-rechnungen .scroll > table.pt { border-collapse:separate !important; border-spacing:0 8px !important; }
+#tab-rechnungen .pt thead th { background:transparent !important; }
+.za-b.on b { color:inherit !important; }
+.inv-pair-frame { border-radius:15px !important; }
+#tab-rechnungen .scroll { overflow:visible !important; }
+/* Umschalter Rechnungen / Test-Rechnungen als Pillen-Reiter wie in der Akte */
+#inv-kind { gap:6px; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; }
+#inv-kind button, #inv-kind button:not(.on) { height:36px; border:0 !important; border-radius:99px !important; background:transparent !important; color:#6b7590 !important; font-weight:400 !important; }
+#inv-kind button.on { background:#2f3a50 !important; color:#fff !important; font-weight:500 !important; }
+#inv-table tr td { --sep:transparent; background-color:#fff !important; border:0 !important; border-top:1px solid #e3e8f1 !important; border-bottom:1px solid #e3e8f1 !important; border-radius:0 !important; }
+#inv-table tr.t-late td { background-color:#fff1e0 !important; }
+#inv-table tr.t-kv td { background-color:#fffcf3 !important; }
+#inv-table tr td:first-child { border-left:1px solid #e3e8f1 !important; border-radius:12px 0 0 12px !important; }
+#inv-table tr td:last-child { border-right:1px solid #e3e8f1 !important; border-radius:0 12px 12px 0 !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -2297,7 +2383,8 @@ function kaStart() {
     <div class="card">
       <div class="card-header">
         <span class="card-title">Patienten</span>
-        <button type="button" class="btn btn-sm btn-secondary" style="margin-left:auto" onclick="mgOpen()" title="Doppelte Akten finden und zusammenlegen" aria-label="Doppelte Akten zusammenlegen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/></svg></button>
+        <button type="button" class="btn btn-sm btn-secondary" id="pt-sort" style="margin-left:auto" onclick="ptSortMenu(event)" title="Sortieren" aria-label="Sortieren" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="mgOpen()" title="Doppelte Akten finden und zusammenlegen" aria-label="Doppelte Akten zusammenlegen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M8.2 5.5c5.5 0 9.8 1.5 9.8 4.3"/></svg></button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="var l=document.getElementById('pt-leg'); l.style.display = l.style.display === 'none' ? 'flex' : 'none';" title="Legende der Punkte" aria-label="Legende der Punkte">ⓘ</button>
         <button type="button" class="btn btn-sm btn-secondary" id="pt-abrufen" style="display:none" onclick="KS.abrufen()" title="Neue Formulare aus dem Postfach holen">Abrufen</button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('pimp-file').click()" title="Patienten (ZIP oder Akte als PDF), Rechnungen oder ausgefüllte Formulare einlesen">Import</button>
@@ -3520,7 +3607,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-a';
+var KA_V = '2026-12-29-f';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -4103,6 +4190,11 @@ function fmtDT(ts) {
 function hasWarn(p) { var a = (p.allergien || '').trim().toLowerCase(); return a !== '' && a !== 'keine' && a !== '-' && a !== 'nein'; }
 function setPSort(k) { pKey = k; pSort = (k === 'erstellt' || k === 'id') ? 'desc' : 'asc'; renderPatients(); }
 function sortBy(k) { if (pKey === k) pSort = pSort === 'asc' ? 'desc' : 'asc'; else { pKey = k; pSort = (k === 'erstellt' || k === 'id') ? 'desc' : 'asc'; } renderPatients(); }
+function ptSortMenu(ev) {
+  var it = [['id', 'ID'], ['name', 'Name'], ['dob', 'Geburtsdatum'], ['erstellt', 'Erstellt am']].map(function (k) { return [k[1] + (pKey === k[0] ? (pSort === 'asc' ? ' ▲' : ' ▼') : ''), function () { sortBy(k[0]); }]; });
+  if (window.matchMedia('(min-width:700px)').matches) it.push([settings.ptShowEr ? 'Spalte „Erstellt am“ ausblenden' : 'Spalte „Erstellt am“ einblenden', ptToggleEr]);
+  tlMenu(ev, it);
+}
 function togglePDir() { pSort = pSort === 'asc' ? 'desc' : 'asc'; renderPatients(); }
 function dobNum(d) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(d || '').trim()); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : null; }
 var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';
@@ -6255,8 +6347,8 @@ function invPairFrames() {
     var z = t.nextElementSibling; if (!z || !z.classList.contains('pair-bot')) return;
     var sr = sc.getBoundingClientRect(), a = t.getBoundingClientRect(), c = z.getBoundingClientRect(); if (!a.height) return;
     var d = mk('div', 'inv-pair-frame');
-    d.style.left = (a.left - sr.left + sc.scrollLeft + 6) + 'px'; d.style.width = (a.width - 12) + 'px';
-    d.style.top = (a.top - sr.top + sc.scrollTop - 1) + 'px'; d.style.height = (c.bottom - a.top + 2) + 'px';
+    d.style.left = (a.left - sr.left + sc.scrollLeft - 3) + 'px'; d.style.width = (a.width + 6) + 'px';
+    d.style.top = (a.top - sr.top + sc.scrollTop - 3) + 'px'; d.style.height = (c.bottom - a.top + 6) + 'px';
     sc.appendChild(d);
   });
 }

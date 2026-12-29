@@ -6,7 +6,7 @@
 .pt-dot.d-allergy::after, .pt-leg i.lg-allergy::after { content:'!'; position:absolute; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#fff; font:800 11px/1 Inter,Arial,sans-serif; }
 .pt-leg i.lg-allergy { position:relative; width:15px; height:15px; vertical-align:-3px; } .pt-leg i.lg-allergy::after { font-size:11px; }
 #tab-patienten .scroll > table.pt tbody td:nth-child(2) { padding-left:36px; }
-#tab-patienten .pt-dots { background:#3b82f6; }
+#tab-patienten .pt-dots { background:none; }
 #tab-patienten .pt-dots .pt-dot { background:transparent !important; }
 #tab-patienten .pn-f { color:#0f172a; }
 .pt-rz { display:contents; }

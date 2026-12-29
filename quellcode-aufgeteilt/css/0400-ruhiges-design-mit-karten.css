@@ -1,0 +1,31 @@
+/* Ruhiges Design mit Karten: flacher Hintergrund, feine Rahmen, runde Reiter, jeder Eintrag und jeder Patient eine eigene Karte */
+html, body, body.akte-open, #modal-akte { background:#eff3f8 !important; }
+body::before { display:none !important; }
+header { background:#fff !important; box-shadow:0 1px 0 #dfe5ee !important; }
+.card { box-shadow:none !important; border:1px solid #d9e0ec !important; }
+.a-top { border:1px solid #d9e0ec !important; box-shadow:none !important; }
+.a-flagcard { padding-top:8px !important; padding-bottom:8px !important; }
+.a-tabs { gap:6px !important; background:none !important; border:0 !important; padding:0 0 10px !important; }
+.a-tabs button { height:44px !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:1px solid #d9e0ec !important; border-radius:99px !important; background:#fff !important; color:#3d4a66 !important; box-shadow:none !important; }
+.a-tabs button.on { background:#012265 !important; border-color:#012265 !important; color:#fff !important; }
+.a-pane { border:0 !important; background:none !important; box-shadow:none !important; padding:0 !important; }
+.a-pane .card { border:1px solid #d9e0ec !important; border-radius:14px !important; background:#fff !important; padding:10px !important; }
+#at-akte .card { border:0 !important; background:transparent !important; padding:0 !important; }
+#at-akte .card > .ak-h { border:0 !important; padding:0 4px !important; min-height:0 !important; }
+.tl-day, .tl-day .tl-dg, .tl-dg.tl-dg2 { background:none !important; border:0 !important; box-shadow:none !important; }
+.tl-day::before, .tl-day::after, .tl-dg::before, .tl-dg::after { display:none !important; }
+.tl-dg .tl-dh { background:none !important; border:0 !important; padding-top:14px !important; letter-spacing:.06em; }
+.tl-dg .tl-dh, .tl-dg .tl-dh * { background-image:none !important; border-left:0 !important; }
+.tl-dg .tl-dh::before, .tl-dg .tl-dh::after { display:none !important; }
+.tl-day .tl-item.tl-termin, .tl-day .tl-item.tl-doku { padding-left:0 !important; }
+.tl-day .tl-item { background:#fff !important; border:0 !important; border-radius:12px !important; margin:0 0 6px !important; box-shadow:inset 0 0 0 1px #d9e0ec !important; overflow:hidden; }   /* Rahmen als Schatten, damit der Farbstrich pixelgenau bleibt */
+#tab-patienten > .card { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+#tab-patienten .list-frame, #tab-patienten .pt thead { display:none !important; }
+#tab-patienten .scroll > table.pt { border-collapse:separate !important; border-spacing:0 8px !important; }
+#tab-patienten .scroll > table.pt tbody td { background:#fff !important; background-image:none !important; border:0 !important; border-top:1px solid #d9e0ec !important; border-bottom:1px solid #d9e0ec !important; border-radius:0 !important; padding-top:12px !important; padding-bottom:12px !important; }
+#tab-patienten .scroll > table.pt tbody td:first-child { border-left:1px solid #d9e0ec !important; border-radius:14px 0 0 14px !important; }
+#tab-patienten .scroll > table.pt tbody td:nth-child(2) { border-right:1px solid #d9e0ec !important; border-radius:0 14px 14px 0 !important; }
+@media (min-width:700px) {
+  #tab-patienten.pt-shower .scroll > table.pt tbody td:nth-child(2) { border-right:0 !important; border-radius:0 !important; }
+  #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-right:1px solid #d9e0ec !important; border-radius:0 14px 14px 0 !important; }
+}

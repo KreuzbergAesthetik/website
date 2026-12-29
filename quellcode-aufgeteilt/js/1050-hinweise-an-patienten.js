@@ -328,6 +328,11 @@ function fmtDT(ts) {
 function hasWarn(p) { var a = (p.allergien || '').trim().toLowerCase(); return a !== '' && a !== 'keine' && a !== '-' && a !== 'nein'; }
 function setPSort(k) { pKey = k; pSort = (k === 'erstellt' || k === 'id') ? 'desc' : 'asc'; renderPatients(); }
 function sortBy(k) { if (pKey === k) pSort = pSort === 'asc' ? 'desc' : 'asc'; else { pKey = k; pSort = (k === 'erstellt' || k === 'id') ? 'desc' : 'asc'; } renderPatients(); }
+function ptSortMenu(ev) {
+  var it = [['id', 'ID'], ['name', 'Name'], ['dob', 'Geburtsdatum'], ['erstellt', 'Erstellt am']].map(function (k) { return [k[1] + (pKey === k[0] ? (pSort === 'asc' ? ' ▲' : ' ▼') : ''), function () { sortBy(k[0]); }]; });
+  if (window.matchMedia('(min-width:700px)').matches) it.push([settings.ptShowEr ? 'Spalte „Erstellt am“ ausblenden' : 'Spalte „Erstellt am“ einblenden', ptToggleEr]);
+  tlMenu(ev, it);
+}
 function togglePDir() { pSort = pSort === 'asc' ? 'desc' : 'asc'; renderPatients(); }
 function dobNum(d) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(d || '').trim()); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : null; }
 var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';

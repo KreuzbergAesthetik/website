@@ -191,8 +191,8 @@ function invPairFrames() {
     var z = t.nextElementSibling; if (!z || !z.classList.contains('pair-bot')) return;
     var sr = sc.getBoundingClientRect(), a = t.getBoundingClientRect(), c = z.getBoundingClientRect(); if (!a.height) return;
     var d = mk('div', 'inv-pair-frame');
-    d.style.left = (a.left - sr.left + sc.scrollLeft + 6) + 'px'; d.style.width = (a.width - 12) + 'px';
-    d.style.top = (a.top - sr.top + sc.scrollTop - 1) + 'px'; d.style.height = (c.bottom - a.top + 2) + 'px';
+    d.style.left = (a.left - sr.left + sc.scrollLeft - 3) + 'px'; d.style.width = (a.width + 6) + 'px';
+    d.style.top = (a.top - sr.top + sc.scrollTop - 3) + 'px'; d.style.height = (c.bottom - a.top + 6) + 'px';
     sc.appendChild(d);
   });
 }

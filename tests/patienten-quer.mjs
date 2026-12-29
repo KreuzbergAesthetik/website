@@ -29,7 +29,7 @@ try {
       spalten: ths, dobText: dob.textContent, dobRechtsVonName: box(dob).left >= box(l).right - 1, punkteZwischen: box(hi).top >= box(nm).bottom - 2 && box(hi).left >= box(l).left - 1, strich, allergie: (() => { const a = hi.querySelector('.d-allergy'), o = [...hi.querySelectorAll('.pt-dot:not(.d-allergy)')][0]; return !!a && /Cashew/.test(a.title) && a.textContent === 'Allergie'; })(), keinChip: !row.querySelector('.pt-chip'), importOben: !!document.querySelector('#tab-patienten .card-header [onclick*=pimp-file]') && !document.querySelector('#tab-patienten .row-actions [onclick*=pimp-file]'), erKnopf: (() => { const b = document.querySelector('.pt-hg .pt-erb'), c = getComputedStyle(b); return c.borderTopWidth === '0px' && c.backgroundColor === 'rgba(0, 0, 0, 0)'; })(), punkte: hi.querySelectorAll('.pt-dot').length,
       infoZeilen: lines.length, symbole: lines.every(x => x.querySelector('svg')), untereinander: lines.length === 2 && box(lines[1]).top > box(lines[0]).bottom - 1,
       vorname: getComputedStyle(row.querySelector('.pn-f')).color, legende: vis(document.getElementById('lg-btn')) && (() => { lgToggle(true); const ok = /Allergie/.test(document.getElementById('lg-body').textContent) && /Termin gebucht/.test(document.getElementById('lg-body').textContent); lgToggle(false); return ok; })(), legendeFix: getComputedStyle(document.getElementById('lg-float')).position,
-      erKopf: !!document.querySelector('.pt-hg .pt-erb') && box(document.querySelector('.pt-hg .pt-erb')).right > box(rz).right - 60,
+      erKopf: (() => { document.getElementById('pt-sort').click(); const m = document.getElementById('tl-menu'), ok = [...m.querySelectorAll('button')].some(b => /Spalte „Erstellt am“/.test(b.textContent)); m.style.display = 'none'; return ok; })(),
       altKnopfWeg: !vis(document.getElementById('pt-er-row')), infoRechtsVonDob: box(rz).left >= box(dob).right - 1,
       klickBreite: Math.round(box(l).width), klickHoehe: Math.round(box(l).height)
     };
@@ -40,11 +40,11 @@ try {
   assert.ok(r.allergie && r.keinChip, 'Allergie nicht als größerer roter Punkt mit Tooltip: ' + JSON.stringify(r));
   assert.ok(r.importOben, 'Import nicht oben in der Kopfzeile');
   assert.ok(r.erKnopf, 'Erstellt-am-Symbol hat Rand oder Fläche');
-  assert.equal(r.strich, 'rgb(59, 130, 246)', 'Strich nicht durchgehend blau');
+  assert.equal(r.strich, 'rgba(0, 0, 0, 0)', 'Zwischen ID und Name steht kein farbiger Strich');
   assert.ok(r.infoZeilen === 2 && r.symbole && r.untereinander, 'Telefon und E-Mail mit Symbol untereinander: ' + JSON.stringify(r));
-  assert.equal(r.vorname, 'rgb(15, 23, 42)', 'Vorname nicht schwarz');
+  assert.equal(r.vorname, 'rgb(47, 58, 80)', 'Vorname nicht in der Textfarbe Blaugrau');
   assert.ok(r.legende && r.legendeFix === 'fixed', 'Schwebende Legende (Knopf mit Ausklappen) fehlt');
-  assert.ok(r.erKopf && r.altKnopfWeg, 'Erstellt-am-Symbol nicht in der Kopfzeile: ' + JSON.stringify(r));
+  assert.ok(r.erKopf && r.altKnopfWeg, 'Erstellt-am nicht im Sortiermenü: ' + JSON.stringify(r));
   assert.ok(r.klickBreite > 200 && r.klickHoehe >= 50, 'Klickfläche zu klein: ' + r.klickBreite + 'x' + r.klickHoehe);
   // Schnellaktionen: erscheinen in der Patientenübersicht nicht mehr beim Überfahren (Wunsch des Praxisinhabers, 25.11.2026)
   const op = () => page.evaluate(() => getComputedStyle(document.querySelector('#patient-table .pt-quick')).opacity);

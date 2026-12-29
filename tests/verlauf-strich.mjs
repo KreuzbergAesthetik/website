@@ -31,7 +31,7 @@ try {
   assert.ok(r.n >= 6, 'Zu wenige Verlaufseinträge: ' + JSON.stringify(r));
   const l0 = r.rects[0].l;
   r.rects.forEach((x, i) => assert.ok(Math.abs(x.l - l0) <= 0.25, `Strich ${i} nicht in derselben Spalte: ${JSON.stringify(r.rects)}`));
-  for (let i = 0; i + 1 < r.rects.length; i++) assert.ok(Math.abs(r.rects[i].b - r.rects[i + 1].t) <= 0.6, `Lücke im Strich zwischen Eintrag ${i} und ${i + 1}: ${JSON.stringify(r.rects)}`);
+  for (let i = 0; i + 1 < r.rects.length; i++) assert.ok(Math.abs(r.rects[i + 1].t - r.rects[i].b - 6) <= 0.6, `Abstand zwischen den Karten ${i} und ${i + 1} nicht gleichmäßig: ${JSON.stringify(r.rects)}`);
   assert.ok(r.rahmen.length >= 2 && r.rahmen.every(x => x.dt <= 0.6 && x.db <= 0.6), 'Strich endet nicht bündig mit der Umrandung: ' + JSON.stringify(r.rahmen));
   // Auf Geräten mit 1,5-Pixel-Rändern (Tablets) verschiebt jeder Bruchteil den Strich: nur ganze Pixel, Rahmen+Abstand links ergeben immer genau 0
   r.ganz.forEach((x, i) => { assert.ok(x.v.every(Number.isInteger), `Eintrag ${i}: Bruchteil-Pixel links: ${JSON.stringify(x)}`); assert.equal(x.v[1], 0, `Eintrag ${i}: Rahmen darf nicht im Layout liegen (verschiebt sich je Zoom): ${JSON.stringify(x)}`); assert.equal(x.sum, 0, `Eintrag ${i}: Strich versetzt: ${JSON.stringify(x)}`); });
