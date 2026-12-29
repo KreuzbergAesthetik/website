@@ -1222,7 +1222,7 @@ header nav .nav-btn.nav-more { --np:10px; }
 .pt-dot.d-allergy::after, .pt-leg i.lg-allergy::after { content:'!'; position:absolute; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#fff; font:800 11px/1 Inter,Arial,sans-serif; }
 .pt-leg i.lg-allergy { position:relative; width:15px; height:15px; vertical-align:-3px; } .pt-leg i.lg-allergy::after { font-size:11px; }
 #tab-patienten .scroll > table.pt tbody td:nth-child(2) { padding-left:36px; }
-#tab-patienten .pt-dots { background:#3b82f6; }
+#tab-patienten .pt-dots { background:none; }
 #tab-patienten .pt-dots .pt-dot { background:transparent !important; }
 #tab-patienten .pn-f { color:#0f172a; }
 .pt-rz { display:contents; }
@@ -3520,7 +3520,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-a';
+var KA_V = '2026-12-29-b';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],

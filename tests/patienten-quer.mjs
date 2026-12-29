@@ -40,7 +40,7 @@ try {
   assert.ok(r.allergie && r.keinChip, 'Allergie nicht als größerer roter Punkt mit Tooltip: ' + JSON.stringify(r));
   assert.ok(r.importOben, 'Import nicht oben in der Kopfzeile');
   assert.ok(r.erKnopf, 'Erstellt-am-Symbol hat Rand oder Fläche');
-  assert.equal(r.strich, 'rgb(59, 130, 246)', 'Strich nicht durchgehend blau');
+  assert.equal(r.strich, 'rgba(0, 0, 0, 0)', 'Zwischen ID und Name steht kein farbiger Strich');
   assert.ok(r.infoZeilen === 2 && r.symbole && r.untereinander, 'Telefon und E-Mail mit Symbol untereinander: ' + JSON.stringify(r));
   assert.equal(r.vorname, 'rgb(15, 23, 42)', 'Vorname nicht schwarz');
   assert.ok(r.legende && r.legendeFix === 'fixed', 'Schwebende Legende (Knopf mit Ausklappen) fehlt');
