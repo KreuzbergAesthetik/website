@@ -4,8 +4,6 @@
 .tv-ib:not(.tv-tool):not(.tv-fbtn), .tv-hd .tv-ib { width:34px; height:34px; border-radius:50% !important; background:transparent; border:1px solid var(--pf-navy) !important; color:var(--pf-navy); }
 #inv-flt, #inv-b-new, .inv-flt { border-radius:50% !important; box-shadow:none !important; }
 .inv-flt, #inv-b-exp { background:transparent; border:1px solid var(--pf-navy); color:var(--pf-navy); }
-.inv-pay-ico { border-radius:50%; border-color:var(--pf-green); color:var(--pf-green); }
-.inv-pay-ico:hover { background:var(--pf-green); color:#fff; border-color:var(--pf-green); }
 @media (min-width:600px) { .iv-b:not(.iv-back) { border-radius:50% !important; width:40px; height:40px; box-shadow:none !important; } }
 .za-b, #zl-arts .za-b, #inv-seg .za-b { border-radius:999px !important; border:1px solid var(--pf-navy); background:transparent; color:var(--pf-navy); box-shadow:none; }
 .za-b b { color:var(--pf-navy); }

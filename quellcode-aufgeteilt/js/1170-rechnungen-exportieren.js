@@ -256,10 +256,7 @@ function invRowBuild(tb, i, zl) {
         else viewInvoice(i.id);
       } else openPay();
     };
-    if (zl) {
-      var wr = mk('div', 'zl-payrow'), pi = mk('button', 'inv-pay-ico'); pi.type = 'button'; pi.innerHTML = tvSvg('euro'); pi.title = 'Zahlung erfassen'; pi.setAttribute('aria-label', 'Zahlung erfassen');
-      pi.onclick = function (ev) { ev.stopPropagation(); viewInvId = i.id; openPay(); }; wr.appendChild(payBtn); wr.appendChild(pi); c2.appendChild(wr);
-    } else c2.appendChild(payBtn);
+    c2.appendChild(payBtn);
     c0.className = 'nw'; c2.className = 'nw';
 }
 function renderInvoices() {

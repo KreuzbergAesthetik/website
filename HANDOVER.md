@@ -359,3 +359,4 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - To-Dos ohne farbige Fläche, die Dringlichkeit zeigt das Label.
 - Rechnungen und Zahlungen: zwei Titel (`.fin-t`) zum Wechseln. Farbstriche und Farbpunkte der Zahlungsarten entfallen.
 - Zahlungen: Monat hinter dem Filter-Knopf `#zl-flt` (`zlPerMenu`), der gewählte Zeitraum steht neben „Einnahmen“.
+- Zahlungen: kein €-Knopf mehr bei offenen Posten, ein Tipp auf „Offen“ bzw. den Betrag erfasst die Zahlung. Leistungen: keine Farbstriche, der Gruppenpunkt bleibt.
