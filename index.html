@@ -1133,11 +1133,6 @@ body { padding-bottom:84px; }
 .fab-col .gs-menu .fab { width:auto; min-width:156px; height:46px; flex-direction:row; justify-content:flex-start; gap:12px; padding:0 18px 0 14px; }
 .fab-col .gs-menu .fab span { display:inline !important; font-size:14px; font-weight:700; color:#0f172a; line-height:1; }
 .fab-col .gs-menu .fab svg { width:22px; height:22px; }
-/* Offene Posten in Zahlungen: Zeilen wie in Rechnungen, Zahlungs-Symbol rechts */
-.zl-payrow { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
-.zl-payrow .inv-pay-action { width:auto; flex:0 1 auto; }
-.inv-pay-ico { flex:none; width:34px; height:34px; border-radius:10px; background:#fff; border:1px solid #c3cedf; color:#15803d; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; box-shadow:none; }
-.inv-pay-ico svg { width:19px; height:19px; } .inv-pay-ico:hover { background:#dcfce7; border-color:#16a34a; }
 /* Rechnungen: Überschrift, Umschalter, Suche und Knöpfe in einer Kopfzeile (breit: eine Zeile; schmal: Umschalter und Suche darunter) */
 #tab-rechnungen > .card > .card-header { flex-wrap:wrap; align-items:center; row-gap:8px; }
 #tab-rechnungen > .card > .card-header .card-title { order:0; }
@@ -1377,8 +1372,6 @@ header nav .nav-btn.active, header nav .nav-btn.nav-main.active { color:var(--pf
 .tv-ib:not(.tv-tool):not(.tv-fbtn), .tv-hd .tv-ib { width:34px; height:34px; border-radius:50% !important; background:transparent; border:1px solid var(--pf-navy) !important; color:var(--pf-navy); }
 #inv-flt, #inv-b-new, .inv-flt { border-radius:50% !important; box-shadow:none !important; }
 .inv-flt, #inv-b-exp { background:transparent; border:1px solid var(--pf-navy); color:var(--pf-navy); }
-.inv-pay-ico { border-radius:50%; border-color:var(--pf-green); color:var(--pf-green); }
-.inv-pay-ico:hover { background:var(--pf-green); color:#fff; border-color:var(--pf-green); }
 @media (min-width:600px) { .iv-b:not(.iv-back) { border-radius:50% !important; width:40px; height:40px; box-shadow:none !important; } }
 .za-b, #zl-arts .za-b, #inv-seg .za-b { border-radius:999px !important; border:1px solid var(--pf-navy); background:transparent; color:var(--pf-navy); box-shadow:none; }
 .za-b b { color:var(--pf-navy); }
@@ -1970,6 +1963,32 @@ html body.akte-open .a-top .a-fab .a-ci { background:transparent !important; bor
   #tab-patienten.pt-shower .scroll > table.pt tbody td.pc-er { border-radius:0 10px 10px 0 !important; }
   #zl-arts .za-b { flex:0 0 auto; padding:5px 14px; }   /* Zahlarten nicht abschneiden */
 }
+/* Rückmeldung vom Handy: größeres Logo, untere Leiste nur mit Symbolen, feinere Schrift auf hellen Knöpfen */
+header .hd-logo { width:29px; height:29px; padding:6px; border-radius:21px; }
+.card-header .btn-secondary, .card-header .btn-secondary.btn-sm { font-weight:400 !important; }
+.bnav-l { display:none !important; }
+.bnav-it::before, .bnav-it.on::before { top:50% !important; width:56px !important; height:36px !important; margin:-18px 0 0 -28px !important; border-radius:18px !important; }
+.bnav-it svg { width:26px !important; height:26px !important; }
+.bnav-bd { top:9px !important; }
+/* To-Dos ohne farbige Fläche, die Dringlichkeit zeigt das Label */
+.td-row, .td-row.td-hoch, .td-row.td-mittel, .td-row.td-niedrig { background:#fff !important; border:1px solid #e3e8f1; }
+/* Rechnungen und Zahlungen: zwei Titel zum Wechseln, keine Farbstriche */
+.fin-t { display:inline-flex; align-items:baseline; gap:14px; }
+.fin-t button { border:0; background:none; padding:6px 0; font:inherit; font-weight:300 !important; color:#8d96ab; cursor:pointer; }
+#tab-rechnungen #inv-b-exp { border-radius:50% !important; }
+#zl-flt { width:38px; height:38px; margin-left:auto; }
+#inv-table td:nth-child(2), #zl-open-t td:nth-child(2), #tab-zahlungen .scroll > table.pt tbody tr td:nth-child(2), #tab-leistungen .scroll > table.pt tbody tr td:nth-child(2) { background-image:none !important; }
+/* Listen ohne Spaltenzeile: Sortieren und Versand stecken im Filter der Rechnungen */
+#tab-rechnungen .pt thead, #tab-zahlungen .pt thead { display:none !important; }
+.nv-pop-t { padding:8px 14px 2px; margin-top:4px; border-top:1px solid #e3e8f1; font-size:11.5px; color:#8d96ab; }
+/* Feine Schrift wie in der Patientenliste, in der ganzen App (nur am Bildschirm, Ausdrucke bleiben) */
+@media screen {
+  html body, html body * { font-weight:300 !important; }
+  html body :is(button, button *, .btn, label, .prio, .pt-dot, .fl, .nav-btn, th, .bnav-bd, .nav-badge) { font-weight:400 !important; }
+  html body :is(b, strong, b *, strong *, h1, h2, h3, h4, .card-title, .card-title *, .tm-title, .tv-name, .btn-success, .seg button.on, #inv-kind button.on, .a-tabs button.on, .inv-a, .a-nl, .pn-l) { font-weight:500 !important; }
+  html body .fin-t > button { font-weight:300 !important; }
+  html body :is(.a-nf, .pn-f) { font-weight:300 !important; }
+}
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -2349,11 +2368,11 @@ function kaStart() {
 <div id="nav-menu" class="nav-menu" style="display:none;"></div>
 <!-- Handy hochkant: Hauptnavigation unten (Daumenreichweite); Tablet und Querformat behalten die Reiter oben -->
 <div class="bnav" id="bnav" role="navigation" aria-label="Hauptnavigation">
-  <button type="button" class="bnav-it" id="bnav-kalender" data-tab="kalender" style="--bc:var(--c-kal)" onclick="switchTab('kalender')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="bnav-l">Kalender</span></button>
-  <button type="button" class="bnav-it" id="bnav-patienten" data-tab="patienten" style="--bc:#3b82f6" onclick="switchTab('patienten')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg><span class="bnav-l">Patienten</span></button>
-  <button type="button" class="bnav-it" id="bnav-todos" data-tab="todos" style="--bc:#f97316" onclick="switchTab('todos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span class="bnav-l">To-Dos</span><span id="bnav-todo-badge" class="bnav-bd" style="display:none;"></span></button>
-  <button type="button" class="bnav-it" id="bnav-rechnungen" data-tab="rechnungen" style="--bc:#22c55e" onclick="switchTab('rechnungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="bnav-l">Rechnungen</span></button>
-  <button type="button" class="bnav-it" id="bnav-mehr" data-tab="mehr" style="--bc:#64748b" onclick="toggleNavMenu(event)" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span class="bnav-l">Mehr</span></button>
+  <button type="button" class="bnav-it" id="bnav-kalender" aria-label="Kalender" data-tab="kalender" style="--bc:var(--c-kal)" onclick="switchTab('kalender')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="bnav-l">Kalender</span></button>
+  <button type="button" class="bnav-it" id="bnav-patienten" aria-label="Patienten" data-tab="patienten" style="--bc:#3b82f6" onclick="switchTab('patienten')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg><span class="bnav-l">Patienten</span></button>
+  <button type="button" class="bnav-it" id="bnav-todos" aria-label="To-Dos" data-tab="todos" style="--bc:#f97316" onclick="switchTab('todos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span class="bnav-l">To-Dos</span><span id="bnav-todo-badge" class="bnav-bd" style="display:none;"></span></button>
+  <button type="button" class="bnav-it" id="bnav-rechnungen" aria-label="Rechnungen" data-tab="rechnungen" style="--bc:#22c55e" onclick="switchTab('rechnungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="bnav-l">Rechnungen</span></button>
+  <button type="button" class="bnav-it" id="bnav-mehr" aria-label="Mehr" data-tab="mehr" style="--bc:#64748b" onclick="toggleNavMenu(event)" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span class="bnav-l">Mehr</span></button>
 </div>
 <div class="lg-float" id="lg-float" style="display:none;"><div class="lg-body" id="lg-body" style="display:none;"></div><button type="button" class="lg-btn" id="lg-btn" onclick="lgToggle()" aria-expanded="false" aria-controls="lg-body" title="Legende" aria-label="Legende der Punkte und Farben">ⓘ</button></div>
 <div class="fab-col" id="fab-col">
@@ -2457,10 +2476,10 @@ function kaStart() {
   <div id="tab-rechnungen" class="tab-content">
     <div class="card">
       <div class="card-header" style="gap:8px; margin-bottom:8px;">
-        <span class="card-title">Rechnungen</span>
+        <span class="card-title fin-t"><span aria-current="page">Rechnungen</span><button type="button" onclick="switchTab('zahlungen')">Zahlungen</button></span>
         <div class="seg" id="inv-kind"></div>
         <input type="text" id="inv-q" class="form-control" placeholder="Suchen: Name, Nummer, Betrag" autocomplete="off" oninput="renderInvoices()">
-        <button type="button" class="inv-flt" id="inv-flt" onclick="invPerMenu(event)" title="Zeitraum der Anzeige wählen" aria-label="Zeitraum wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+        <button type="button" class="inv-flt" id="inv-flt" onclick="invPerMenu(event)" title="Filtern und sortieren" aria-label="Filtern und sortieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></svg></button>
         <button type="button" class="inv-flt" id="inv-b-exp" onclick="invExportOpen()" title="Rechnungen exportieren (für die Buchhaltung)" aria-label="Rechnungen exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
         <button type="button" class="btn btn-sm inv-plus" id="inv-b-new" onclick="invNew()" title="Neue Rechnung" aria-label="Neue Rechnung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 3) scale(.82)"><path d="M4 10h11"/><path d="M4 14h9"/><path d="M18 6.2A7 7 0 0 0 13.4 4.5 7.6 7.6 0 0 0 6 12c0 4.1 3.3 7.5 7.4 7.5 1.9 0 3.6-.7 4.8-1.9"/></g><path d="M19 2.5v6M16 5.5h6"/></svg></button>
       </div>
@@ -2536,20 +2555,17 @@ function kaStart() {
   <div id="tab-zahlungen" class="tab-content">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Zahlungen</span>
+        <span class="card-title fin-t"><button type="button" onclick="switchTab('rechnungen')">Rechnungen</button><span aria-current="page">Zahlungen</span></span>
+        <button type="button" class="inv-flt" id="zl-flt" onclick="zlPerMenu(event)" title="Monat wählen" aria-label="Monat wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></svg></button>
         <button type="button" class="btn btn-sm" onclick="zlAdd()">+ Zahlung</button>
       </div>
       <div class="cal-bar" style="margin-bottom:8px;">
-        <div class="row-actions">
-          <input type="month" id="zl-month" class="form-control" style="width:auto;" onchange="zMonth = this.value; renderZahlungen()" aria-label="Monat">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="zMonth = ''; renderZahlungen()">Alle</button>
-        </div>
         <div id="zl-arts" class="za-seg"></div>
       </div>
       <div id="zl-sum" style="display:none;"></div>
       <div class="ak-h" id="zl-open-h">Offene Posten</div>
       <div id="zl-open" class="scroll"><table class="pt" style="min-width:0; width:100%; font-size:14px;"><tbody id="zl-open-t"></tbody></table></div>
-      <div class="ak-h">Einnahmen</div>
+      <div class="ak-h" id="zl-in-h">Einnahmen</div>
       <div class="scroll"><table class="pt" style="min-width:460px; font-size:14px;"><thead><tr><th>Datum</th><th>Patient</th><th>Rechnung</th><th>Art</th><th>Betrag</th></tr></thead><tbody id="zl-in"></tbody></table></div>
     </div>
   </div>
@@ -3653,7 +3669,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-g';
+var KA_V = '2026-12-29-h';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -3797,7 +3813,7 @@ function toggleNavMenu(ev) {
   m.style.top = (r.bottom + 4) + 'px'; m.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - 12) + 'px'; m.scrollTop = 0; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
 }
 
-/* Schwebende Legende: Inhalt je nach Seite (Patienten: Punkte, Kalender: Leistungsgruppen) */
+/* Schwebende Legende: Inhalt je nach Seite (Kalender: Leistungsgruppen) */
 function lgToggle(force) {
   var b = document.getElementById('lg-btn'), body = document.getElementById('lg-body'); if (!b || !body) return;
   var on = typeof force === 'boolean' ? force : body.style.display === 'none';
@@ -3806,9 +3822,7 @@ function lgToggle(force) {
 function lgUpdate() {
   var f = document.getElementById('lg-float'), body = document.getElementById('lg-body'); if (!f || !body) return;
   var cur = document.querySelector('.tab-content.active'), id = cur ? cur.id.replace(/^tab-/, '') : '', html = '';
-  if (id === 'patienten') {
-    var src = document.getElementById('pt-leg'); if (src) html = [].map.call(src.children, function (x) { return '<span>' + x.innerHTML + '</span>'; }).join('');
-  } else if (id === 'kalender') {
+  if (id === 'kalender') {
     try { html = ensureLKats().map(function (c) { return '<span><i class="lg-sq" style="background:' + esc(c.color) + '"></i>' + esc(c.name) + '</span>'; }).join(''); } catch (x) {}
     html += '<span><b style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:11px;align-items:center;justify-content:center;">!</b>Offenes To-Do</span>';
   }
@@ -6190,7 +6204,15 @@ function invPerMenu(ev) {
   var r = ev.currentTarget.getBoundingClientRect(), m = mk('div', 'nv-pop'); m.id = 'inv-pop';
   ['alle', 'monat', 'lmonat', 'quartal', 'jahr', 'ljahr'].forEach(function (k) { var b = mk('button', '', (invPer.k === k ? '✓ ' : '') + INV_PER_LBL[k]); b.type = 'button'; b.onclick = function () { m.remove(); invPer.k = k; renderInvoices(); }; m.appendChild(b); });
   var e = mk('button', '', (invPer.k === 'eigen' ? '✓ ' : '') + 'Eigener Zeitraum …'); e.type = 'button'; e.onclick = function () { m.remove(); invPerCustom(); }; m.appendChild(e);
-  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; document.body.appendChild(m);
+  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; /* Sortieren und Versandfilter (früher in der Kopfzeile der Liste) */
+  var zeile = function (t) { m.appendChild(mk('div', 'nv-pop-t', t)); };
+  var punkt = function (an, txt, fn) { var b = mk('button', '', (an ? '✓ ' : '') + txt); b.type = 'button'; b.onclick = function () { m.remove(); fn(); }; m.appendChild(b); };
+  zeile('Sortieren');
+  [['nr', 'Nummer'], ['name', 'Patient'], ['total', 'Betrag']].forEach(function (k) { punkt(false, k[1] + (invSort.k === k[0] ? (invSort.dir > 0 ? ' ▲' : ' ▼') : ''), function () { invSortBy(k[0]); }); });
+  zeile('Versand');
+  [['', 'Alle'], ['ja', 'Nur versendete'], ['nein', 'Nur nicht versendete']].forEach(function (k) { punkt(invSendF === k[0], k[1], function () { invSendF = k[0]; renderInvoices(); }); });
+  m.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 90) + 'px'; m.style.overflowY = 'auto';
+  document.body.appendChild(m);
   setTimeout(function () { document.addEventListener('click', function f() { var p = document.getElementById('inv-pop'); if (p) p.remove(); document.removeEventListener('click', f); }); }, 0);
 }
 function invPerCustom() {
@@ -6458,10 +6480,7 @@ function invRowBuild(tb, i, zl) {
         else viewInvoice(i.id);
       } else openPay();
     };
-    if (zl) {
-      var wr = mk('div', 'zl-payrow'), pi = mk('button', 'inv-pay-ico'); pi.type = 'button'; pi.innerHTML = tvSvg('euro'); pi.title = 'Zahlung erfassen'; pi.setAttribute('aria-label', 'Zahlung erfassen');
-      pi.onclick = function (ev) { ev.stopPropagation(); viewInvId = i.id; openPay(); }; wr.appendChild(payBtn); wr.appendChild(pi); c2.appendChild(wr);
-    } else c2.appendChild(payBtn);
+    c2.appendChild(payBtn);
     c0.className = 'nw'; c2.className = 'nw';
 }
 function renderInvoices() {
@@ -6472,7 +6491,7 @@ function renderInvoices() {
   var billingList = invoices.concat(entw.filter(function (e) { return e.kind === 'kv'; }));
   document.getElementById('inv-empty').style.display = billingList.length ? 'none' : 'block';
   var ob = document.getElementById('inv-open'); if (ob) { ob.innerHTML = ''; var bx = openBox(); if (bx) ob.appendChild(bx); }
-  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle'); fb0.title = invPer.k === 'alle' ? 'Zeitraum der Anzeige wählen' : 'Zeitraum: ' + invPerText(); }
+  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle' || !!invSendF); fb0.title = (invPer.k === 'alle' ? 'Filtern und sortieren' : 'Zeitraum: ' + invPerText()) + (invSendF ? invSendF === 'ja' ? ' · nur versendete' : ' · nur nicht versendete' : ''); }
   /* Filter und Suche */
   var inR = billingList.filter(invInRange), cnt = { '': inR.length, offen: 0, ueberfaellig: 0, bezahlt: 0, storno: 0, kv: 0 };
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });
@@ -8921,9 +8940,23 @@ function zlAdd() {
   d.addEventListener('click', function (ev) { if (ev.target === d) d.remove(); });
 }
 function zEur(v) { return window.innerWidth <= 760 && Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('de-DE') + ' €' : eur(v); }
+function zlPerText() { return zMonth ? MN[+zMonth.slice(5, 7) - 1] + ' ' + zMonth.slice(0, 4) : 'Alle'; }
+function zlPerMenu(ev) {
+  var n = new Date(), a = iso(n).slice(0, 7), b = iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)).slice(0, 7);
+  var set = function (m) { return function () { zMonth = m; renderZahlungen(); }; }, ck = function (on) { return on ? '✓ ' : ''; };
+  tlMenu(ev, [[ck(zMonth === a) + 'Dieser Monat', set(a)], [ck(zMonth === b) + 'Letzter Monat', set(b)], [ck(!zMonth) + 'Alle', set('')], [ck(zMonth && zMonth !== a && zMonth !== b) + 'Anderer Monat …', zlPerCustom]]);
+}
+function zlPerCustom() {
+  var d = document.createElement('div'); d.className = 'ka-dlg';
+  d.innerHTML = '<div class="ka-dlg-box"><div class="ka-dlg-msg"><b>Monat wählen</b></div><div class="form-group"><input type="month" id="zl-month" class="form-control" aria-label="Monat"></div><div class="ka-dlg-foot"><button type="button" class="btn btn-cancel" id="zm-no">Abbrechen</button><button type="button" class="btn btn-success" id="zm-ok">Anzeigen</button></div></div>';
+  document.body.appendChild(d); var f = d.querySelector('#zl-month'); f.value = zMonth || iso(new Date()).slice(0, 7);
+  d.querySelector('#zm-no').onclick = function () { d.remove(); };
+  d.querySelector('#zm-ok').onclick = function () { if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.value)) { alert('Bitte einen Monat angeben.'); return; } zMonth = f.value; d.remove(); renderZahlungen(); };
+}
 function renderZahlungen() {
   var tin = document.getElementById('zl-in'); if (!tin) return;
-  document.getElementById('zl-month').value = zMonth;
+  var zf = document.getElementById('zl-flt'); zf.classList.toggle('on', zMonth !== iso(new Date()).slice(0, 7)); zf.title = 'Zeitraum: ' + zlPerText();
+  document.getElementById('zl-in-h').textContent = 'Einnahmen · ' + zlPerText();
   var inM = function (d) { return !zMonth || String(d).slice(0, 7) === zMonth; };
   var allP = allPayments().filter(function (p) { return inM(p.date); }), pays = allP.filter(function (p) { return !zArt || p.art === zArt; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   var sumIn = 0, byArt = {};
@@ -8934,13 +8967,13 @@ function renderZahlungen() {
   var zs = document.getElementById('zl-arts'); zs.innerHTML = '';
   var allSum = {}; allP.forEach(function (p) { allSum[p.art] = (allSum[p.art] || 0) + p.amount; });
   var tot = allP.reduce(function (a, p) { return a + p.amount; }, 0);
-  var segBtn = function (key, dot, label, sum) {
+  var segBtn = function (key, label, sum) {
     var b = mk('button', 'za-b' + ((zArt || '') === key ? ' on' : '')); b.type = 'button';
-    var lb = mk('span', 'za-l'); if (dot) { var d = mk('i'); d.style.background = dot; lb.appendChild(d); } lb.appendChild(document.createTextNode(label === 'Überweisung' ? 'Überw.' : label)); b.title = label; b.appendChild(lb); b.appendChild(mk('b', '', zEur(sum)));
+    var lb = mk('span', 'za-l'); lb.appendChild(document.createTextNode(label === 'Überweisung' ? 'Überw.' : label)); b.title = label; b.appendChild(lb); b.appendChild(mk('b', '', zEur(sum)));
     b.onclick = function () { zArt = ((zArt || '') === key) ? '' : key; renderZahlungen(); }; zs.appendChild(b);
   };
-  segBtn('', null, 'Alle', tot);
-  ['Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, ZA_COL[k] || '#94a3b8', k, allSum[k] || 0); });
+  segBtn('', 'Alle', tot);
+  ['Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, k, allSum[k] || 0); });
   tin.innerHTML = '';
   pays.forEach(function (p) {
     var row = tin.insertRow(), c0 = row.insertCell(), c1 = row.insertCell(), c2 = row.insertCell(), c3 = row.insertCell(), c4 = row.insertCell();

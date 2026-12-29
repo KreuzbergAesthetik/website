@@ -1,6 +1,6 @@
 
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-g';
+var KA_V = '2026-12-29-h';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -144,7 +144,7 @@ function toggleNavMenu(ev) {
   m.style.top = (r.bottom + 4) + 'px'; m.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - 12) + 'px'; m.scrollTop = 0; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
 }
 
-/* Schwebende Legende: Inhalt je nach Seite (Patienten: Punkte, Kalender: Leistungsgruppen) */
+/* Schwebende Legende: Inhalt je nach Seite (Kalender: Leistungsgruppen) */
 function lgToggle(force) {
   var b = document.getElementById('lg-btn'), body = document.getElementById('lg-body'); if (!b || !body) return;
   var on = typeof force === 'boolean' ? force : body.style.display === 'none';
@@ -153,9 +153,7 @@ function lgToggle(force) {
 function lgUpdate() {
   var f = document.getElementById('lg-float'), body = document.getElementById('lg-body'); if (!f || !body) return;
   var cur = document.querySelector('.tab-content.active'), id = cur ? cur.id.replace(/^tab-/, '') : '', html = '';
-  if (id === 'patienten') {
-    var src = document.getElementById('pt-leg'); if (src) html = [].map.call(src.children, function (x) { return '<span>' + x.innerHTML + '</span>'; }).join('');
-  } else if (id === 'kalender') {
+  if (id === 'kalender') {
     try { html = ensureLKats().map(function (c) { return '<span><i class="lg-sq" style="background:' + esc(c.color) + '"></i>' + esc(c.name) + '</span>'; }).join(''); } catch (x) {}
     html += '<span><b style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:11px;align-items:center;justify-content:center;">!</b>Offenes To-Do</span>';
   }

@@ -42,8 +42,8 @@ try {
     out.legendeUeberLeiste = lf.getBoundingClientRect().bottom <= bar + 1;
     switchTab('patienten'); renderPatients(); await wait(300);
     out.legendeZu = getComputedStyle(lbody).display === 'none';
-    lb.click(); await wait(100); out.legendePatienten = /Allergie/.test(lbody.textContent) && /Rechnung fehlt/.test(lbody.textContent);
-    lb.click(); switchTab('rechnungen'); await wait(100); out.legendeNurHier = getComputedStyle(lf).display === 'none';
+    out.legendePatientenWeg = getComputedStyle(lf).display === 'none';
+    switchTab('rechnungen'); await wait(100); out.legendeNurHier = getComputedStyle(lf).display === 'none';
     // Termin führt im Kalender (Startseite, Suche) zur Terminanzeige; in der Akte öffnet das Antippen die Dokumentation
     switchTab('start'); renderHome(); await wait(200);
     const rows = [...document.querySelectorAll('#tab-start .hm-row')].filter(x => /Muster/i.test(x.textContent));

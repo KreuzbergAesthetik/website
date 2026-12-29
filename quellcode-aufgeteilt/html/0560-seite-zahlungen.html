@@ -2,20 +2,17 @@
   <div id="tab-zahlungen" class="tab-content">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Zahlungen</span>
+        <span class="card-title fin-t"><button type="button" onclick="switchTab('rechnungen')">Rechnungen</button><span aria-current="page">Zahlungen</span></span>
+        <button type="button" class="inv-flt" id="zl-flt" onclick="zlPerMenu(event)" title="Monat wählen" aria-label="Monat wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></svg></button>
         <button type="button" class="btn btn-sm" onclick="zlAdd()">+ Zahlung</button>
       </div>
       <div class="cal-bar" style="margin-bottom:8px;">
-        <div class="row-actions">
-          <input type="month" id="zl-month" class="form-control" style="width:auto;" onchange="zMonth = this.value; renderZahlungen()" aria-label="Monat">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="zMonth = ''; renderZahlungen()">Alle</button>
-        </div>
         <div id="zl-arts" class="za-seg"></div>
       </div>
       <div id="zl-sum" style="display:none;"></div>
       <div class="ak-h" id="zl-open-h">Offene Posten</div>
       <div id="zl-open" class="scroll"><table class="pt" style="min-width:0; width:100%; font-size:14px;"><tbody id="zl-open-t"></tbody></table></div>
-      <div class="ak-h">Einnahmen</div>
+      <div class="ak-h" id="zl-in-h">Einnahmen</div>
       <div class="scroll"><table class="pt" style="min-width:460px; font-size:14px;"><thead><tr><th>Datum</th><th>Patient</th><th>Rechnung</th><th>Art</th><th>Betrag</th></tr></thead><tbody id="zl-in"></tbody></table></div>
     </div>
   </div>

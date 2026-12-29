@@ -25,7 +25,8 @@ try {
     const c = await create(80); c.payments = [{ date: iso(new Date()), amount: 80, art: 'bar' }]; persist();
     switchTab('rechnungen'); renderInvoices(); await wait(300);
     out.sendSegWeg = !document.getElementById('inv-send-seg');
-    const eb = document.getElementById('inv-send-flt'); out.briefKnopf = !!eb && eb.getBoundingClientRect().width > 0;
+    const eb = document.getElementById('inv-send-flt'); document.getElementById('inv-flt').click(); const pm = [...document.querySelectorAll('#inv-pop button')].map(b => b.textContent); document.getElementById('inv-pop').remove();
+    out.briefKnopf = !!eb && getComputedStyle(document.querySelector('#tab-rechnungen .pt thead')).display === 'none' && pm.some(t => /Nur versendete/.test(t)) && pm.some(t => /Betrag/.test(t)) && pm.some(t => /Patient/.test(t));
     const rows = [...document.querySelectorAll('#inv-table tr[data-nr]')];
     out.zeilen = rows.length;
     const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : -1;
@@ -37,7 +38,7 @@ try {
     const sb = invoices.find(i => i.stornoFor === b.nr);
     const rs = rows.find(tr => tr.dataset.nr === sb.nr), ro = rows.find(tr => tr.dataset.nr === b.nr);
     out.stornoVerbunden = rs.classList.contains('t-link') && ro.classList.contains('t-link') && ((rs.classList.contains('pair-top') && ro.classList.contains('pair-bot')) || (ro.classList.contains('pair-top') && rs.classList.contains('pair-bot'))) && !!rs.querySelector('.inv-link') && !!ro.querySelector('.inv-link');
-    out.grauerStrich = rs.classList.contains('t-storno') && ro.classList.contains('t-storno') && getComputedStyle(rs).getPropertyValue('--bar').trim() === '#94a3b8' && getComputedStyle(ro).getPropertyValue('--bar').trim() === '#94a3b8' && getComputedStyle(rs.cells[0]).paddingLeft === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).paddingLeft;
+    out.ohneFarbstrich = rs.classList.contains('t-storno') && ro.classList.contains('t-storno') && getComputedStyle(rs.cells[1]).backgroundImage === 'none' && getComputedStyle(ro.cells[1]).backgroundImage === 'none' && getComputedStyle(rs.cells[0]).paddingLeft === getComputedStyle(rows.find(tr => tr.dataset.nr === a.nr).cells[0]).paddingLeft;
     const pt = rs.classList.contains('pair-top') ? rs : ro, pb = pt === rs ? ro : rs;
     const fr = document.querySelector('#tab-rechnungen .inv-pair-frame'), ft = fr && fr.getBoundingClientRect(), pr = pt.getBoundingClientRect(), br = pb.getBoundingClientRect();
     out.rahmen = !!fr && ft.top < pr.top && ft.bottom > br.bottom && ft.left < pr.left && ft.right > pr.right && parseFloat(getComputedStyle(fr).borderTopLeftRadius) >= 10 && getComputedStyle(fr).pointerEvents === 'none' && document.querySelectorAll('#tab-rechnungen .inv-pair-frame').length === 1

@@ -570,7 +570,15 @@ function invPerMenu(ev) {
   var r = ev.currentTarget.getBoundingClientRect(), m = mk('div', 'nv-pop'); m.id = 'inv-pop';
   ['alle', 'monat', 'lmonat', 'quartal', 'jahr', 'ljahr'].forEach(function (k) { var b = mk('button', '', (invPer.k === k ? '✓ ' : '') + INV_PER_LBL[k]); b.type = 'button'; b.onclick = function () { m.remove(); invPer.k = k; renderInvoices(); }; m.appendChild(b); });
   var e = mk('button', '', (invPer.k === 'eigen' ? '✓ ' : '') + 'Eigener Zeitraum …'); e.type = 'button'; e.onclick = function () { m.remove(); invPerCustom(); }; m.appendChild(e);
-  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; document.body.appendChild(m);
+  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; /* Sortieren und Versandfilter (früher in der Kopfzeile der Liste) */
+  var zeile = function (t) { m.appendChild(mk('div', 'nv-pop-t', t)); };
+  var punkt = function (an, txt, fn) { var b = mk('button', '', (an ? '✓ ' : '') + txt); b.type = 'button'; b.onclick = function () { m.remove(); fn(); }; m.appendChild(b); };
+  zeile('Sortieren');
+  [['nr', 'Nummer'], ['name', 'Patient'], ['total', 'Betrag']].forEach(function (k) { punkt(false, k[1] + (invSort.k === k[0] ? (invSort.dir > 0 ? ' ▲' : ' ▼') : ''), function () { invSortBy(k[0]); }); });
+  zeile('Versand');
+  [['', 'Alle'], ['ja', 'Nur versendete'], ['nein', 'Nur nicht versendete']].forEach(function (k) { punkt(invSendF === k[0], k[1], function () { invSendF = k[0]; renderInvoices(); }); });
+  m.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 90) + 'px'; m.style.overflowY = 'auto';
+  document.body.appendChild(m);
   setTimeout(function () { document.addEventListener('click', function f() { var p = document.getElementById('inv-pop'); if (p) p.remove(); document.removeEventListener('click', f); }); }, 0);
 }
 function invPerCustom() {
