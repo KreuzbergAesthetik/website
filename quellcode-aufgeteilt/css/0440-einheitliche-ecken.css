@@ -27,3 +27,14 @@ header .hd-logo { width:29px; height:29px; padding:6px; border-radius:21px; }
 #tab-rechnungen #inv-b-exp { border-radius:50% !important; }
 #zl-flt { width:38px; height:38px; margin-left:auto; }
 #inv-table td:nth-child(2), #zl-open-t td:nth-child(2), #tab-zahlungen .scroll > table.pt tbody tr td:nth-child(2), #tab-leistungen .scroll > table.pt tbody tr td:nth-child(2) { background-image:none !important; }
+/* Listen ohne Spaltenzeile: Sortieren und Versand stecken im Filter der Rechnungen */
+#tab-rechnungen .pt thead, #tab-zahlungen .pt thead { display:none !important; }
+.nv-pop-t { padding:8px 14px 2px; margin-top:4px; border-top:1px solid #e3e8f1; font-size:11.5px; color:#8d96ab; }
+/* Feine Schrift wie in der Patientenliste, in der ganzen App (nur am Bildschirm, Ausdrucke bleiben) */
+@media screen {
+  html body, html body * { font-weight:300 !important; }
+  html body :is(button, button *, .btn, label, .prio, .pt-dot, .fl, .nav-btn, th, .bnav-bd, .nav-badge) { font-weight:400 !important; }
+  html body :is(b, strong, b *, strong *, h1, h2, h3, h4, .card-title, .card-title *, .tm-title, .tv-name, .btn-success, .seg button.on, #inv-kind button.on, .a-tabs button.on, .inv-a, .a-nl, .pn-l) { font-weight:500 !important; }
+  html body .fin-t > button { font-weight:300 !important; }
+  html body :is(.a-nf, .pn-f) { font-weight:300 !important; }
+}

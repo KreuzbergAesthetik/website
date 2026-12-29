@@ -25,7 +25,8 @@ try {
     const c = await create(80); c.payments = [{ date: iso(new Date()), amount: 80, art: 'bar' }]; persist();
     switchTab('rechnungen'); renderInvoices(); await wait(300);
     out.sendSegWeg = !document.getElementById('inv-send-seg');
-    const eb = document.getElementById('inv-send-flt'); out.briefKnopf = !!eb && eb.getBoundingClientRect().width > 0;
+    const eb = document.getElementById('inv-send-flt'); document.getElementById('inv-flt').click(); const pm = [...document.querySelectorAll('#inv-pop button')].map(b => b.textContent); document.getElementById('inv-pop').remove();
+    out.briefKnopf = !!eb && getComputedStyle(document.querySelector('#tab-rechnungen .pt thead')).display === 'none' && pm.some(t => /Nur versendete/.test(t)) && pm.some(t => /Betrag/.test(t)) && pm.some(t => /Patient/.test(t));
     const rows = [...document.querySelectorAll('#inv-table tr[data-nr]')];
     out.zeilen = rows.length;
     const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : -1;

@@ -267,7 +267,7 @@ function renderInvoices() {
   var billingList = invoices.concat(entw.filter(function (e) { return e.kind === 'kv'; }));
   document.getElementById('inv-empty').style.display = billingList.length ? 'none' : 'block';
   var ob = document.getElementById('inv-open'); if (ob) { ob.innerHTML = ''; var bx = openBox(); if (bx) ob.appendChild(bx); }
-  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle'); fb0.title = invPer.k === 'alle' ? 'Zeitraum der Anzeige wählen' : 'Zeitraum: ' + invPerText(); }
+  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle' || !!invSendF); fb0.title = (invPer.k === 'alle' ? 'Filtern und sortieren' : 'Zeitraum: ' + invPerText()) + (invSendF ? invSendF === 'ja' ? ' · nur versendete' : ' · nur nicht versendete' : ''); }
   /* Filter und Suche */
   var inR = billingList.filter(invInRange), cnt = { '': inR.length, offen: 0, ueberfaellig: 0, bezahlt: 0, storno: 0, kv: 0 };
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });

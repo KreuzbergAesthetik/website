@@ -1978,6 +1978,17 @@ header .hd-logo { width:29px; height:29px; padding:6px; border-radius:21px; }
 #tab-rechnungen #inv-b-exp { border-radius:50% !important; }
 #zl-flt { width:38px; height:38px; margin-left:auto; }
 #inv-table td:nth-child(2), #zl-open-t td:nth-child(2), #tab-zahlungen .scroll > table.pt tbody tr td:nth-child(2), #tab-leistungen .scroll > table.pt tbody tr td:nth-child(2) { background-image:none !important; }
+/* Listen ohne Spaltenzeile: Sortieren und Versand stecken im Filter der Rechnungen */
+#tab-rechnungen .pt thead, #tab-zahlungen .pt thead { display:none !important; }
+.nv-pop-t { padding:8px 14px 2px; margin-top:4px; border-top:1px solid #e3e8f1; font-size:11.5px; color:#8d96ab; }
+/* Feine Schrift wie in der Patientenliste, in der ganzen App (nur am Bildschirm, Ausdrucke bleiben) */
+@media screen {
+  html body, html body * { font-weight:300 !important; }
+  html body :is(button, button *, .btn, label, .prio, .pt-dot, .fl, .nav-btn, th, .bnav-bd, .nav-badge) { font-weight:400 !important; }
+  html body :is(b, strong, b *, strong *, h1, h2, h3, h4, .card-title, .card-title *, .tm-title, .tv-name, .btn-success, .seg button.on, #inv-kind button.on, .a-tabs button.on, .inv-a, .a-nl, .pn-l) { font-weight:500 !important; }
+  html body .fin-t > button { font-weight:300 !important; }
+  html body :is(.a-nf, .pn-f) { font-weight:300 !important; }
+}
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -2468,7 +2479,7 @@ function kaStart() {
         <span class="card-title fin-t"><span aria-current="page">Rechnungen</span><button type="button" onclick="switchTab('zahlungen')">Zahlungen</button></span>
         <div class="seg" id="inv-kind"></div>
         <input type="text" id="inv-q" class="form-control" placeholder="Suchen: Name, Nummer, Betrag" autocomplete="off" oninput="renderInvoices()">
-        <button type="button" class="inv-flt" id="inv-flt" onclick="invPerMenu(event)" title="Zeitraum der Anzeige wählen" aria-label="Zeitraum wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></svg></button>
+        <button type="button" class="inv-flt" id="inv-flt" onclick="invPerMenu(event)" title="Filtern und sortieren" aria-label="Filtern und sortieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></svg></button>
         <button type="button" class="inv-flt" id="inv-b-exp" onclick="invExportOpen()" title="Rechnungen exportieren (für die Buchhaltung)" aria-label="Rechnungen exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
         <button type="button" class="btn btn-sm inv-plus" id="inv-b-new" onclick="invNew()" title="Neue Rechnung" aria-label="Neue Rechnung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 3) scale(.82)"><path d="M4 10h11"/><path d="M4 14h9"/><path d="M18 6.2A7 7 0 0 0 13.4 4.5 7.6 7.6 0 0 0 6 12c0 4.1 3.3 7.5 7.4 7.5 1.9 0 3.6-.7 4.8-1.9"/></g><path d="M19 2.5v6M16 5.5h6"/></svg></button>
       </div>
@@ -6193,7 +6204,15 @@ function invPerMenu(ev) {
   var r = ev.currentTarget.getBoundingClientRect(), m = mk('div', 'nv-pop'); m.id = 'inv-pop';
   ['alle', 'monat', 'lmonat', 'quartal', 'jahr', 'ljahr'].forEach(function (k) { var b = mk('button', '', (invPer.k === k ? '✓ ' : '') + INV_PER_LBL[k]); b.type = 'button'; b.onclick = function () { m.remove(); invPer.k = k; renderInvoices(); }; m.appendChild(b); });
   var e = mk('button', '', (invPer.k === 'eigen' ? '✓ ' : '') + 'Eigener Zeitraum …'); e.type = 'button'; e.onclick = function () { m.remove(); invPerCustom(); }; m.appendChild(e);
-  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; document.body.appendChild(m);
+  m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; /* Sortieren und Versandfilter (früher in der Kopfzeile der Liste) */
+  var zeile = function (t) { m.appendChild(mk('div', 'nv-pop-t', t)); };
+  var punkt = function (an, txt, fn) { var b = mk('button', '', (an ? '✓ ' : '') + txt); b.type = 'button'; b.onclick = function () { m.remove(); fn(); }; m.appendChild(b); };
+  zeile('Sortieren');
+  [['nr', 'Nummer'], ['name', 'Patient'], ['total', 'Betrag']].forEach(function (k) { punkt(false, k[1] + (invSort.k === k[0] ? (invSort.dir > 0 ? ' ▲' : ' ▼') : ''), function () { invSortBy(k[0]); }); });
+  zeile('Versand');
+  [['', 'Alle'], ['ja', 'Nur versendete'], ['nein', 'Nur nicht versendete']].forEach(function (k) { punkt(invSendF === k[0], k[1], function () { invSendF = k[0]; renderInvoices(); }); });
+  m.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 90) + 'px'; m.style.overflowY = 'auto';
+  document.body.appendChild(m);
   setTimeout(function () { document.addEventListener('click', function f() { var p = document.getElementById('inv-pop'); if (p) p.remove(); document.removeEventListener('click', f); }); }, 0);
 }
 function invPerCustom() {
@@ -6472,7 +6491,7 @@ function renderInvoices() {
   var billingList = invoices.concat(entw.filter(function (e) { return e.kind === 'kv'; }));
   document.getElementById('inv-empty').style.display = billingList.length ? 'none' : 'block';
   var ob = document.getElementById('inv-open'); if (ob) { ob.innerHTML = ''; var bx = openBox(); if (bx) ob.appendChild(bx); }
-  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle'); fb0.title = invPer.k === 'alle' ? 'Zeitraum der Anzeige wählen' : 'Zeitraum: ' + invPerText(); }
+  var fb0 = document.getElementById('inv-flt'); if (fb0) { fb0.classList.toggle('on', invPer.k !== 'alle' || !!invSendF); fb0.title = (invPer.k === 'alle' ? 'Filtern und sortieren' : 'Zeitraum: ' + invPerText()) + (invSendF ? invSendF === 'ja' ? ' · nur versendete' : ' · nur nicht versendete' : ''); }
   /* Filter und Suche */
   var inR = billingList.filter(invInRange), cnt = { '': inR.length, offen: 0, ueberfaellig: 0, bezahlt: 0, storno: 0, kv: 0 };
   inR.forEach(function (i) { var k = invKind(i); cnt[k]++; if (k === 'ueberfaellig') cnt.offen++; });
