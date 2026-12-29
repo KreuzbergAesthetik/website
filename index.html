@@ -2849,7 +2849,7 @@ function kaStart() {
     <div id="ri-info" style="font-size:14px; color:#475569; margin-bottom:10px;"></div>
     <div class="scroll"><table class="pt" style="min-width:620px; font-size:13.5px;"><thead><tr><th style="width:34px;"></th><th>Nr.</th><th>Datum</th><th>Patient</th><th>Betrag</th><th>Status</th><th>Hinweis</th></tr></thead><tbody id="ri-table"></tbody></table></div>
     <div class="grid-2" style="margin-top:12px;">
-      <div class="form-group"><label>Bezahlte Rechnungen als Zahlung verbuchen per</label><select id="ri-art" class="form-control"><option>Überweisung</option><option>Karte</option><option>Bar</option><option>PayPal</option></select></div>
+      <div class="form-group"><label>Bezahlte Rechnungen als Zahlung verbuchen per</label><select id="ri-art" class="form-control"><option>Überweisung</option><option>Karte</option><option>PayPal</option></select></div>
       <div class="form-group"><label>Zahlungsdatum</label><select id="ri-paydate" class="form-control"><option value="rechnung">Rechnungsdatum</option></select></div>
     </div>
     <div class="foot-bar">
@@ -2923,7 +2923,6 @@ function kaStart() {
     <div class="seg" id="inv-payseg" role="group" aria-label="Zahlung">
       <button type="button" data-art="" class="on" onclick="setInvPay('')">Noch offen</button>
       <button type="button" data-art="Karte" onclick="setInvPay('Karte')">Karte</button>
-      <button type="button" data-art="Bar" onclick="setInvPay('Bar')">Bar</button>
       <button type="button" data-art="Überweisung" onclick="setInvPay('Überweisung')">Überweisung</button>
       <button type="button" data-art="PayPal" onclick="setInvPay('PayPal')">PayPal</button>
     </div>
@@ -3224,7 +3223,7 @@ function kaStart() {
   <div class="modal-box">
     <div class="modal-header"><strong id="pay-title">Zahlung erfassen</strong><button type="button" class="close-btn" onclick="closeModal('modal-pay')">&times;</button></div>
     <div class="form-group"><label>Zahlart</label>
-      <select id="pay-art" class="form-control"><option>Karte</option><option>Bar</option><option>Überweisung</option><option>PayPal</option><option>Gutschein</option></select>
+      <select id="pay-art" class="form-control"><option>Karte</option><option>Überweisung</option><option>PayPal</option><option>Gutschein</option></select>
     </div>
     <div class="grid-2">
       <div class="form-group"><label>Betrag in Euro</label><input type="text" id="pay-betrag" inputmode="decimal" class="form-control"></div>
@@ -3521,7 +3520,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-26-a';
+var KA_V = '2026-12-29-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -6620,7 +6619,9 @@ async function deleteInvoice() {
 }
 var payCur = null;
 function payFill(art, amount, date, titel, edit) {
-  var sel = document.getElementById('pay-art'); if (![].some.call(sel.options, function (o) { return o.text === art; })) sel.appendChild(mk('option', '', art));
+  /* Arten, die es nicht mehr zur Auswahl gibt (z. B. „Bar“), erscheinen nur beim Bearbeiten der betreffenden alten Zahlung */
+  var sel = document.getElementById('pay-art'); [].slice.call(sel.querySelectorAll('option[data-alt]')).forEach(function (o) { o.remove(); });
+  if (![].some.call(sel.options, function (o) { return o.text === art; })) { var alt = mk('option', '', art); alt.setAttribute('data-alt', '1'); sel.appendChild(alt); }
   sel.value = art; document.getElementById('pay-betrag').value = nf(amount); document.getElementById('pay-datum').value = date;
   document.getElementById('pay-title').textContent = titel; document.getElementById('pay-del').style.display = edit ? '' : 'none';
   openModal('modal-pay');
@@ -8801,7 +8802,7 @@ function renderZahlungen() {
     b.onclick = function () { zArt = ((zArt || '') === key) ? '' : key; renderZahlungen(); }; zs.appendChild(b);
   };
   segBtn('', null, 'Alle', tot);
-  ['Bar', 'Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Bar', 'Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, ZA_COL[k] || '#94a3b8', k, allSum[k] || 0); });
+  ['Karte', 'Überweisung', 'PayPal'].concat(Object.keys(allSum).filter(function (k) { return ['Karte', 'Überweisung', 'PayPal'].indexOf(k) < 0; }).sort()).forEach(function (k) { segBtn(k, ZA_COL[k] || '#94a3b8', k, allSum[k] || 0); });
   tin.innerHTML = '';
   pays.forEach(function (p) {
     var row = tin.insertRow(), c0 = row.insertCell(), c1 = row.insertCell(), c2 = row.insertCell(), c3 = row.insertCell(), c4 = row.insertCell();

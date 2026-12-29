@@ -335,3 +335,7 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Push: nur bei neuem Webformular, ohne Inhalt (VAPID, Schlüsselpaar liegt in `ka-daten/melden`, gesperrt). Anzeigetext steht in `sw.js`. Der Haken ist `rest_post_dispatch` auf `/ka/v1/formular`.
 - Beide Schalter gelten je Gerät (`localStorage`), damit ein Gerät mit altem Stand die Zahlen nicht überschreibt.
 - Tests `tests/melde-snippet.mjs` (PHP-Nachbildung) und `tests/melde-app.mjs`. Nicht auf dem echten Server und nicht auf dem Tablet geprüft.
+
+## Bargeld außerhalb der App (2026-12-29-a)
+- Entscheidung des Praxisinhabers: Bargeld läuft über ein Kassenbuch auf Papier, „Bar“ ist in der App nicht mehr wählbar (Grund: § 146a AO / TSE). Alte „Bar“-Zahlungen bleiben unverändert sichtbar. Test `tests/kein-bargeld.mjs`.
+- Offen (Frage an den Steuerberater): ob das genügt und wie eine bar bezahlte Rechnung in der App gekennzeichnet werden soll. Bis dahin gibt es dafür keine Kennzeichnung.
