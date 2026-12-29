@@ -1989,6 +1989,55 @@ header .hd-logo { width:29px; height:29px; padding:6px; border-radius:21px; }
   html body .fin-t > button { font-weight:300 !important; }
   html body :is(.a-nf, .pn-f) { font-weight:300 !important; }
 }
+/* Akte: nur Termin und Dokumentation ausgeklappt, alles andere einzeilig; Antippen klappt auf */
+.tl-day.tl-all .tl-item:not(.open) .tl-body { display:flex !important; flex-direction:row; align-items:center; gap:8px; min-width:0; padding-right:22px !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-label { margin:0 !important; font-size:11.5px; color:#8d96ab !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-first { flex:1 1 0 !important; min-width:0; }
+.tl-day.tl-all .tl-item:not(.open) .tl-first.tl-docp { display:block !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-docp .md-ic, .tl-day.tl-all .tl-item:not(.open) .tl-docp .tl-docs { display:none !important; }
+.tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku) { position:relative; }
+.tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku)::after { content:''; position:absolute; right:11px; top:13px; width:6px; height:6px; border:solid #a3acbf; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); pointer-events:none; }
+.tl-day.tl-all .tl-item.open:not(.tl-termin):not(.tl-doku)::after { transform:rotate(45deg); }
+/* Farbstrich mit Abstand zum Kartenrand */
+.tl-day.tl-all .tl-item .tl-body { margin-top:6px !important; margin-bottom:6px !important; }
+/* Symbol und Uhrzeit mittig in ihrer Spalte */
+.tl-day.tl-all .tl-item { grid-template-columns:92px 1fr !important; }
+.tl-dh, .tl-day.tl-all .tl-dh { grid-template-columns:92px 1fr !important; }
+.tl-day.tl-all .tl-date { justify-content:center !important; flex-direction:row-reverse; padding:0 !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-date { align-self:center !important; margin:0 !important; }
+.tl-day.tl-all .tl-item.open .tl-date { align-self:start !important; margin-top:10px !important; }
+/* Filter-Symbole ohne Fläche */
+.tl-fbtn:not(.on) { background:transparent !important; }
+/* Aktionen oben in der Akte: gleich breit, damit die Abstände gleich sind */
+body.akte-open .a-top .a-fab { gap:0 !important; padding-left:0 !important; padding-right:0 !important; }
+body.akte-open .a-top .a-fab .a-cats { display:contents !important; }
+html body.akte-open .a-top .a-fab .a-cats > *, html body.akte-open .a-top .a-fab > .plus-btn { flex:1 1 0 !important; width:0 !important; min-width:0 !important; margin:0 !important; display:flex !important; flex-direction:column; align-items:center; }
+/* Anlagen wie die Akte: weiße Karten, eine Zeile je Datei */
+#md-list.md-tab { background:transparent !important; border:0 !important; border-radius:0 !important; overflow:visible !important; }
+#md-list .md-dg, #md-list .md-dg2 { background:transparent !important; }
+#md-list .md-dh { border-top:0 !important; font-size:12px; color:#2f3a50; }
+#md-list .md-dh-s { border-left:0 !important; }
+#md-list .md-tr { background:#fff !important; border:1px solid #e3e8f1; border-radius:10px; margin-bottom:6px; align-items:center; }
+#md-list .md-tr-d { width:76px !important; padding:0 28px 0 0 !important; }
+#md-list .md-tr-i { top:50% !important; margin-top:-10px; width:20px !important; height:20px !important; }
+#md-list .md-tr-m { margin:6px 0; padding:2px 6px 2px 10px !important; }
+#md-list .md-tr .md-col { flex-direction:row !important; align-items:center; gap:8px; }
+#md-list .md-tr .md-nm { flex:1 1 0; min-width:0; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }
+#md-list .md-tr .md-l2 { flex:none; flex-wrap:nowrap !important; gap:4px !important; }
+#md-list .md-tr .md-l2 .md-edit { border-color:#dfe4ec !important; }
+#md-list .md-tr .md-ic.md-tr-th, #md-list .md-tr .md-ic.th.md-tr-th { width:24px !important; height:32px !important; margin:4px 8px 4px 0 !important; }
+/* Formulare in den Anlagen ebenfalls einzeilig */
+.un-row .un-main { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.un-row .un-t, .un-row .un-s { display:inline !important; }
+.un-row .un-s { margin-left:8px; }
+/* Finanzen: eine Zeile je Rechnung */
+#a-fin .hm-row { padding-top:8px; padding-bottom:8px; white-space:nowrap; }
+#a-fin .hm-row .hm-main { display:flex; align-items:baseline; gap:8px; min-width:0; overflow:hidden; }
+#a-fin .hm-row .hm-main small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#a-fin .hm-row .hm-main + div { display:flex; align-items:center; gap:8px; }
+#a-fin .hm-row .hm-main + div br { display:none; }
+/* Terminfenster: die Fläche zeigt die Farbe, der Streifen links entfällt */
+.tv-hd { border-left:0 !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3669,7 +3718,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-h';
+var KA_V = '2026-12-29-i';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -8167,7 +8216,7 @@ function tlDocPreview(dd, sub, cls) {
   var w = mk('div', 'tl-docp'), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '', ic = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase());
   docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs' + (cls ? ' ' + cls : ''), sub));
   w.appendChild(ic); w.appendChild(tx);
-  w.onclick = function (ev) { ev.stopPropagation(); if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
+  w.onclick = function (ev) { ev.stopPropagation(); var tr = w.closest('.tl-item'); if (tr && !tr.classList.contains('open')) { tr.classList.add('open'); return; } if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
   return w;
 }
 function tlRow(it) {
@@ -8364,7 +8413,7 @@ function renderVerlauf() {
     var bd = row.querySelector('.tl-body'), kids = bd ? [].slice.call(bd.children) : [];
     var first = kids.filter(function (c) { return !c.classList.contains('tl-label') && !c.classList.contains('x-btn'); })[0];
     if (first) first.classList.add('tl-first');
-    var always = it.t === 'termin' || it.t === 'doku' || it.t === 'dokument' || !!row.querySelector('.tl-docp');
+    var always = it.t === 'termin' || it.t === 'doku' || tlEditLog === it.l && !!it.l;   /* nur Termin und Dokumentation sind ausgeklappt, alles andere eine Zeile */
     if (always) row.classList.add('open');
     row.addEventListener('click', function (ev) {
       if (window.matchMedia('(any-hover:hover)').matches || !row.querySelector('.tl-quick')) return;

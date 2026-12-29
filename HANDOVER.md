@@ -362,3 +362,8 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Zahlungen: kein €-Knopf mehr bei offenen Posten, ein Tipp auf „Offen“ bzw. den Betrag erfasst die Zahlung. Leistungen: keine Farbstriche, der Gruppenpunkt bleibt.
 - Rechnungen und Zahlungen ohne Spaltenzeile. Sortieren (Nummer, Patient, Betrag) und Versandfilter liegen im Filter-Menü der Rechnungen.
 - Feine Schrift in der ganzen App (nur `@media screen`): normal 300, Knöpfe und Chips 400, Namen, Titel und Beträge 500.
+
+## Patientenakte einzeilig (2026-12-29-i)
+- Akte: nur Termin und Dokumentation sind ausgeklappt, alle anderen Einträge sind eine Zeile (Pfeil rechts); Antippen klappt auf, bei Dokumenten öffnet der zweite Tipp die Datei.
+- Farbstrich mit Abstand zum Kartenrand, Symbol und Uhrzeit mittig, Filter-Symbole ohne Fläche, Aktionen oben gleich breit.
+- Anlagen als weiße Karten wie die Akte, Formulare und Finanzen einzeilig. Terminfenster ohne Farbstreifen links.
