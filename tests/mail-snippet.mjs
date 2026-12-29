@@ -16,7 +16,7 @@ const tok = 'ab'.repeat(32), tok2 = 'cd'.repeat(32);
 mkdirSync(join(root, 'wp-content/ka-daten/v', createHash('sha256').update(tok).digest('hex')), { recursive: true });
 mkdirSync(join(root, 'wp-content/ka-daten/v', createHash('sha256').update(tok2).digest('hex')), { recursive: true });
 mkdirSync(join(root, 'tmp'));
-const port = 4190 + Math.floor(Math.random() * 50), base = 'http://127.0.0.1:' + port;
+const port = 4191 + Math.floor(Math.random() * 49), base = 'http://127.0.0.1:' + port;   // 4190 ist für fetch gesperrt („bad port“)
 const srv = spawn('php', ['-S', '127.0.0.1:' + port, join(here, 'php/wp-stub-router.php')], { env: { ...process.env, KA_WP_ROOT: root }, stdio: ['ignore', 'ignore', 'pipe'] });
 let stderr = ''; srv.stderr.on('data', d => { stderr += d; });
 const wait = ms => new Promise(r => setTimeout(r, ms));
