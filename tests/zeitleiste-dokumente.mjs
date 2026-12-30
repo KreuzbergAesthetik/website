@@ -25,7 +25,10 @@ try {
     out.symbole = ['tl-notiz', 'tl-mail', 'tl-rezept', 'tl-doku'].every(icon);
     out.dokumentEintrag = !!document.querySelector('#a-verlauf .tl-item .tl-docp') && document.querySelectorAll('#a-verlauf .tl-docp').length === 2;   // Honorar + Rezept
     let rxEditor = 0; const oldRx = window.openRx; window.openRx = function () { rxEditor++; return oldRx.apply(this, arguments); };
-    document.querySelector('#a-verlauf .tl-item.tl-rezept .tl-docp').click(); await wait(300);
+    /* Dokument-Einträge sind einzeilig: der erste Tipp klappt auf, der zweite öffnet das Dokument */
+    const rz = document.querySelector('#a-verlauf .tl-item.tl-rezept'); out.einzeilig = !rz.classList.contains('open');
+    rz.querySelector('.tl-docp').click(); await wait(100); out.klapptAuf = rz.classList.contains('open') && !document.querySelector('.dp-ov');
+    rz.querySelector('.tl-docp').click(); await wait(300);
     out.vorschauOffen = !!document.querySelector('.dp-ov') && rxEditor === 0; document.querySelector('.dp-ov') && document.querySelector('.dp-ov').remove();
     // Bearbeiten-Knopf an der Dokumentkarte öffnet den PDF-Editor direkt
     let ed = null; const oldEd = window.pdfEdit; window.pdfEdit = (pp, rec) => { ed = rec && rec.id; }; const eb = document.querySelector('#a-verlauf .md-doc .md-edit, #a-verlauf .tl-item .md-edit') || (renderMedien(), document.querySelector('.md-doc .md-edit, .md-tr .md-edit'));

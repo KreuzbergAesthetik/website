@@ -38,3 +38,26 @@ header .hd-logo { width:29px; height:29px; padding:6px; border-radius:21px; }
   html body .fin-t > button { font-weight:300 !important; }
   html body :is(.a-nf, .pn-f) { font-weight:300 !important; }
 }
+/* Akte: nur Termin und Dokumentation ausgeklappt, alles andere einzeilig; Antippen klappt auf */
+.tl-day.tl-all .tl-item:not(.open) .tl-body { display:flex !important; flex-direction:row; align-items:center; gap:8px; min-width:0; padding-right:22px !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-label { margin:0 !important; font-size:11.5px; color:#8d96ab !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-first { flex:1 1 0 !important; min-width:0; }
+.tl-day.tl-all .tl-item:not(.open) .tl-first.tl-docp { display:block !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-docp .md-ic, .tl-day.tl-all .tl-item:not(.open) .tl-docp .tl-docs { display:none !important; }
+.tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku) { position:relative; }
+.tl-day.tl-all .tl-item:not(.tl-termin):not(.tl-doku)::after { content:''; position:absolute; right:11px; top:13px; width:6px; height:6px; border:solid #a3acbf; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); pointer-events:none; }
+.tl-day.tl-all .tl-item.open:not(.tl-termin):not(.tl-doku)::after { transform:rotate(45deg); }
+/* Farbstrich mit Abstand zum Kartenrand */
+.tl-day.tl-all .tl-item .tl-body { margin-top:6px !important; margin-bottom:6px !important; }
+/* Symbol und Uhrzeit mittig in ihrer Spalte */
+.tl-day.tl-all .tl-item { grid-template-columns:92px 1fr !important; }
+.tl-dh, .tl-day.tl-all .tl-dh { grid-template-columns:92px 1fr !important; }
+.tl-day.tl-all .tl-date { justify-content:center !important; flex-direction:row-reverse; padding:0 !important; }
+.tl-day.tl-all .tl-item:not(.open) .tl-date { align-self:center !important; margin:0 !important; }
+.tl-day.tl-all .tl-item.open .tl-date { align-self:start !important; margin-top:10px !important; }
+/* Filter-Symbole ohne Fläche */
+.tl-fbtn:not(.on) { background:transparent !important; }
+/* Aktionen oben in der Akte: gleich breit, damit die Abstände gleich sind */
+body.akte-open .a-top .a-fab { gap:0 !important; padding-left:0 !important; padding-right:0 !important; }
+body.akte-open .a-top .a-fab .a-cats { display:contents !important; }
+html body.akte-open .a-top .a-fab .a-cats > *, html body.akte-open .a-top .a-fab > .plus-btn { flex:1 1 0 !important; width:0 !important; min-width:0 !important; margin:0 !important; display:flex !important; flex-direction:column; align-items:center; }

@@ -354,7 +354,7 @@ function tlDocPreview(dd, sub, cls) {
   var w = mk('div', 'tl-docp'), ext = (/\.([A-Za-z0-9]+)$/.exec(dd.name || '') || [])[1] || '', ic = mk('div', 'md-ic', (ext || 'Datei').slice(0, 4).toUpperCase());
   docThumb(dd, ic); var tx = mk('div'); tx.appendChild(mk('div', 'tl-docn', dd.name || 'Dokument')); if (sub) tx.appendChild(mk('div', 'tl-docs' + (cls ? ' ' + cls : ''), sub));
   w.appendChild(ic); w.appendChild(tx);
-  w.onclick = function (ev) { ev.stopPropagation(); if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
+  w.onclick = function (ev) { ev.stopPropagation(); var tr = w.closest('.tl-item'); if (tr && !tr.classList.contains('open')) { tr.classList.add('open'); return; } if (/\.(pdf|png|jpe?g|webp|gif)$/i.test(dd.name || '')) docPreview(dd); else fileURL(dd).then(function (u) { if (u) { var a = mk('a'); a.href = u; a.download = dd.name; document.body.appendChild(a); a.click(); a.remove(); } }); };
   return w;
 }
 function tlRow(it) {
@@ -551,7 +551,7 @@ function renderVerlauf() {
     var bd = row.querySelector('.tl-body'), kids = bd ? [].slice.call(bd.children) : [];
     var first = kids.filter(function (c) { return !c.classList.contains('tl-label') && !c.classList.contains('x-btn'); })[0];
     if (first) first.classList.add('tl-first');
-    var always = it.t === 'termin' || it.t === 'doku' || it.t === 'dokument' || !!row.querySelector('.tl-docp');
+    var always = it.t === 'termin' || it.t === 'doku' || tlEditLog === it.l && !!it.l;   /* nur Termin und Dokumentation sind ausgeklappt, alles andere eine Zeile */
     if (always) row.classList.add('open');
     row.addEventListener('click', function (ev) {
       if (window.matchMedia('(any-hover:hover)').matches || !row.querySelector('.tl-quick')) return;

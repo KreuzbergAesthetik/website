@@ -1,0 +1,26 @@
+/* Anlagen wie die Akte: weiße Karten, eine Zeile je Datei */
+#md-list.md-tab { background:transparent !important; border:0 !important; border-radius:0 !important; overflow:visible !important; }
+#md-list .md-dg, #md-list .md-dg2 { background:transparent !important; }
+#md-list .md-dh { border-top:0 !important; font-size:12px; color:#2f3a50; }
+#md-list .md-dh-s { border-left:0 !important; }
+#md-list .md-tr { background:#fff !important; border:1px solid #e3e8f1; border-radius:10px; margin-bottom:6px; align-items:center; }
+#md-list .md-tr-d { width:76px !important; padding:0 28px 0 0 !important; }
+#md-list .md-tr-i { top:50% !important; margin-top:-10px; width:20px !important; height:20px !important; }
+#md-list .md-tr-m { margin:6px 0; padding:2px 6px 2px 10px !important; }
+#md-list .md-tr .md-col { flex-direction:row !important; align-items:center; gap:8px; }
+#md-list .md-tr .md-nm { flex:1 1 0; min-width:0; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }
+#md-list .md-tr .md-l2 { flex:none; flex-wrap:nowrap !important; gap:4px !important; }
+#md-list .md-tr .md-l2 .md-edit { border-color:#dfe4ec !important; }
+#md-list .md-tr .md-ic.md-tr-th, #md-list .md-tr .md-ic.th.md-tr-th { width:24px !important; height:32px !important; margin:4px 8px 4px 0 !important; }
+/* Formulare in den Anlagen ebenfalls einzeilig */
+.un-row .un-main { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.un-row .un-t, .un-row .un-s { display:inline !important; }
+.un-row .un-s { margin-left:8px; }
+/* Finanzen: eine Zeile je Rechnung */
+#a-fin .hm-row { padding-top:8px; padding-bottom:8px; white-space:nowrap; }
+#a-fin .hm-row .hm-main { display:flex; align-items:baseline; gap:8px; min-width:0; overflow:hidden; }
+#a-fin .hm-row .hm-main small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#a-fin .hm-row .hm-main + div { display:flex; align-items:center; gap:8px; }
+#a-fin .hm-row .hm-main + div br { display:none; }
+/* Terminfenster: die Fläche zeigt die Farbe, der Streifen links entfällt */
+.tv-hd { border-left:0 !important; }
