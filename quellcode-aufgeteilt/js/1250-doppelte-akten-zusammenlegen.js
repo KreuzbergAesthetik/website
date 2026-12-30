@@ -429,7 +429,6 @@ function tlRow(it) {
   } else {
     var lab = it.t === 'med' ? 'Medikament' : it.t === 'mail' ? 'E-Mail' : it.t === 'rezept' ? 'Rezept' : 'Notiz';
     sh = tlShell(it.k, lab);
-    if (it.t === 'med') { var ml = sh.body.firstChild; ml.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="2" y="7.5" width="20" height="9" rx="4.5"/><path d="M12 7.5v9"/><path d="M5.5 11v2" stroke-width="1.5"/></svg>'; ml.title = 'Medikament'; ml.setAttribute('aria-label', 'Medikament'); }
     var lg = it.l;
     if (tlEditLog === lg) {
       var ta = mk('textarea', 'form-control'); ta.rows = 4; ta.value = lg.text; sh.body.appendChild(ta);
@@ -486,7 +485,7 @@ function tlChipFit() {
 window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
 try { new ResizeObserver(function () { requestAnimationFrame(tlChipFit); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
 var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
-var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
+var TL_ICON = { med: 'pill', termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
   var k = TL_ICON[t], dt = row.querySelector('.tl-date'), lab = row.querySelector('.tl-label'); if (!k || !dt || !TV_I[k] || (lab && lab.querySelector('svg'))) return;
   dt.insertAdjacentHTML('beforeend', tvSvg(k).replace('<svg ', '<svg class="tl-ico" aria-hidden="true" '));

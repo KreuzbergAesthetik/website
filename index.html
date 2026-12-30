@@ -2038,6 +2038,12 @@ html body.akte-open .a-top .a-fab .a-cats > *, html body.akte-open .a-top .a-fab
 #a-fin .hm-row .hm-main + div br { display:none; }
 /* Terminfenster: die Fläche zeigt die Farbe, der Streifen links entfällt */
 .tv-hd { border-left:0 !important; }
+/* Akte und Anlagen: Uhrzeit, dann Symbol, dann Strich; beides in festen Spalten genau untereinander */
+.tl-day.tl-all .tl-date, #md-list .md-tr-d { display:grid !important; grid-template-columns:40px 20px; column-gap:8px; justify-content:center; align-items:center; }
+.tl-day.tl-all .tl-date span, #md-list .md-tr-t { grid-column:1; grid-row:1; text-align:right; font-variant-numeric:tabular-nums; }
+.tl-day.tl-all .tl-date .tl-ico, #md-list .md-tr-i { grid-column:2; grid-row:1; position:static !important; width:20px !important; height:20px !important; margin:0 !important; }
+.tl-day.tl-all .tl-item.tl-med .tl-date .tl-ico { color:#8b5cf6; }
+#md-list .md-tr-d { width:92px !important; padding:0 !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3718,7 +3724,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-29-i';
+var KA_V = '2026-12-30-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -8291,7 +8297,6 @@ function tlRow(it) {
   } else {
     var lab = it.t === 'med' ? 'Medikament' : it.t === 'mail' ? 'E-Mail' : it.t === 'rezept' ? 'Rezept' : 'Notiz';
     sh = tlShell(it.k, lab);
-    if (it.t === 'med') { var ml = sh.body.firstChild; ml.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="2" y="7.5" width="20" height="9" rx="4.5"/><path d="M12 7.5v9"/><path d="M5.5 11v2" stroke-width="1.5"/></svg>'; ml.title = 'Medikament'; ml.setAttribute('aria-label', 'Medikament'); }
     var lg = it.l;
     if (tlEditLog === lg) {
       var ta = mk('textarea', 'form-control'); ta.rows = 4; ta.value = lg.text; sh.body.appendChild(ta);
@@ -8348,7 +8353,7 @@ function tlChipFit() {
 window.addEventListener('resize', function () { try { tlChipFit(); } catch (x) {} });
 try { new ResizeObserver(function () { requestAnimationFrame(tlChipFit); }).observe(document.getElementById('a-audit-filter').parentElement); } catch (x) {}
 var TL_FCOL = { termin: '#16a34a', doku: '#2563eb', dokument: '#1e3a8a', rezept: '#db2777', mail: '#0d9488', notiz: '#ca8a04', rechnung: '#ea580c' };   /* Farben der Filter-Symbole = Farben der Einträge */
-var TL_ICON = { termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
+var TL_ICON = { med: 'pill', termin: 'calplain', doku: 'book', rechnung: 'euro', rezept: 'rx', mail: 'mail', notiz: 'pen', verbrauch: 'box', angelegt: 'plus', audit: 'clock', hiddenfile: 'ban', dokument: 'form' };
 function tlIcon(row, t) {
   var k = TL_ICON[t], dt = row.querySelector('.tl-date'), lab = row.querySelector('.tl-label'); if (!k || !dt || !TV_I[k] || (lab && lab.querySelector('svg'))) return;
   dt.insertAdjacentHTML('beforeend', tvSvg(k).replace('<svg ', '<svg class="tl-ico" aria-hidden="true" '));

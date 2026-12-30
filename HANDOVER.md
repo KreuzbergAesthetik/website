@@ -367,3 +367,6 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 - Akte: nur Termin und Dokumentation sind ausgeklappt, alle anderen Einträge sind eine Zeile (Pfeil rechts); Antippen klappt auf, bei Dokumenten öffnet der zweite Tipp die Datei.
 - Farbstrich mit Abstand zum Kartenrand, Symbol und Uhrzeit mittig, Filter-Symbole ohne Fläche, Aktionen oben gleich breit.
 - Anlagen als weiße Karten wie die Akte, Formulare und Finanzen einzeilig. Terminfenster ohne Farbstreifen links.
+
+## Symbole in der Akte (2026-12-30-a)
+- Reihenfolge je Zeile: Uhrzeit, Kategorie-Symbol, Farbstrich; in festen Spalten untereinander, in Akte und Anlagen gleich. Medikamente haben das Pillen-Symbol jetzt in der Spalte und das Wort „Medikament“ als Beschriftung.
