@@ -1,7 +1,7 @@
 /* Akte am Handy (hochkant) und an Touch-Geräten im Querformat: Schnellaktionen mit Beschriftung sitzen in der Namensleiste; hochkant sind Informationen auf eine Zeile eingeklappt */
 .a-ci { display:inline-flex; align-items:center; justify-content:center; }
 .a-sum { display:none; }
-@media (max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) {
+@media (max-width:699px) and (orientation:portrait), (pointer:coarse) {
   .a-top { flex-wrap:wrap; row-gap:4px; padding-bottom:6px !important; }
   body.akte-open .a-top .a-fab { position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; flex:0 0 100% !important; width:100% !important; max-width:none !important; flex-direction:row !important; align-items:flex-start !important; justify-content:space-around !important; gap:4px !important; z-index:auto !important; touch-action:auto; padding:0 2px; border-top:1px solid #e2e8f0; padding-top:6px; }
   body.akte-open .a-top .a-fab .a-cats { flex-direction:row !important; flex:1 !important; justify-content:space-around !important; align-items:flex-start !important; gap:4px !important; }

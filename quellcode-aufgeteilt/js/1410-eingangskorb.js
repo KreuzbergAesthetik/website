@@ -140,7 +140,17 @@ function aInfoSum() {
 }
 /* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
 var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');   /* Info-Karte zugeklappt */
-var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
+var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
+/* Namenshöhe für die darunter stehenden Reiter; Akte quer: verrutschte Seite zurücksetzen */
+try { new ResizeObserver(function () { var t = document.querySelector('.a-top'); if (t && t.offsetHeight) document.documentElement.style.setProperty('--atoph', t.offsetHeight + 'px'); }).observe(document.querySelector('.a-top')); } catch (x) {}
+function aScrollFix() {
+  var a = document.activeElement;
+  if (!document.body.classList.contains('akte-open') || !window.scrollY || window.innerHeight < 420 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (window.matchMedia('(orientation:landscape) and (min-width:700px)').matches) window.scrollTo(0, 0);
+}
+window.addEventListener('scroll', function () { setTimeout(aScrollFix, 150); }, { passive: true });
+window.addEventListener('resize', function () { setTimeout(aScrollFix, 150); });
+document.addEventListener('focusout', function () { setTimeout(aScrollFix, 300); });
 function aFabPlace() {
   var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
   if (aFabTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }

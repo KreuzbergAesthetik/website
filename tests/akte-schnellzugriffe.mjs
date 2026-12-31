@@ -20,8 +20,8 @@ try {
     FLC = null; persist(); viewAkte(p); await wait(400);
     const knoepfe = () => [...document.querySelectorAll('.a-fab .a-cats .a-cat')].filter(b => b.getBoundingClientRect().width > 0);
     out.dreiStandard = knoepfe().length === 3 && knoepfe().map(b => b.title).join('|') === 'Dokumentation|Termin|Rechnung';
-    const cs = getComputedStyle(knoepfe()[0]);
-    out.rundDurchsichtig = cs.borderRadius === '50%' || parseFloat(cs.borderTopLeftRadius) >= 20; out.durchsichtig = /rgba\(255, 255, 255, 0\.5/.test(cs.backgroundColor);
+    const cs = getComputedStyle(knoepfe()[0].querySelector('.a-ci'));
+    out.rundDurchsichtig = cs.borderRadius === '50%' || parseFloat(cs.borderTopLeftRadius) >= 20; out.inNamensleiste = document.querySelector('.a-fab').parentNode === document.querySelector('.a-top');   /* Touch-Geräte: Knöpfe unter dem Namen */
     out.keinKlappen = getComputedStyle(document.querySelector('.a-fab-tog')).display === 'none' && knoepfe().every(b => getComputedStyle(b).transform === 'none');
     // belegen: bis zu drei, mehr geht nicht
     aDockEdit(); await wait(200);

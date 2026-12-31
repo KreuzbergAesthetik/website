@@ -30,3 +30,20 @@
 .tl-day.tl-all .tl-date .tl-ico, #md-list .md-tr-i { grid-column:2; grid-row:1; position:static !important; width:20px !important; height:20px !important; margin:0 !important; }
 .tl-day.tl-all .tl-item.tl-med .tl-date .tl-ico { color:#8b5cf6; }
 #md-list .md-tr-d { width:92px !important; padding:0 !important; }
+/* Akte quer: Wischen am Ende einer Spalte erreicht auch die Seite (kein Hängenbleiben); Menü „Mehr“ klappt nach rechts auf */
+@media (orientation:landscape) and (min-width:700px) {
+  .a-sidecol, .akte-page .a-pane { overscroll-behavior:auto !important; }
+  html body.akte-open .a-top .a-fab .a-menu { position:fixed !important; left:16px !important; right:auto !important; top:calc(var(--hdh,48px) + var(--atoph,112px) + 24px) !important; max-height:calc(100dvh - var(--hdh,48px) - var(--atoph,112px) - 36px) !important; }
+}
+/* Akte hochkant: Reiter und Filter bleiben unter der Namensleiste mit den Aktionen stehen */
+@media (orientation:portrait) {
+  .akte-page .a-tabs { position:sticky !important; top:calc(var(--hdh,56px) + var(--atoph,110px) - 2px); z-index:24; background:#eff3f8 !important; padding:6px 0 !important; }
+  .akte-page #at-akte .ak-h:has(#a-audit-filter) { position:sticky; top:calc(var(--hdh,56px) + var(--atoph,110px) + 46px); z-index:23; background:#eff3f8; padding:4px 0; }
+}
+/* Zeitleiste: keine Pfeile an den Datumszeilen (Antippen klappt weiterhin ein), Tage enger */
+.tl-day .tl-dh-chev { display:none !important; }
+.tl-day.tl-all .tl-dg .tl-dh .tl-dh-t { padding-top:3px !important; padding-bottom:1px !important; }
+.tl-day.tl-all .tl-item .tl-body { margin-top:4px !important; margin-bottom:4px !important; }
+/* Medikation: Knopf „Rezept“ bündig mit der Liste in der Überschriftzeile; der Stift rückt daneben */
+.a-tile .med-rxall { top:7px; right:10px; }
+.a-tile:has(.med-rxall) > .a-pen { right:104px !important; }
