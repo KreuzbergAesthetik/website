@@ -725,7 +725,7 @@ html.locked #applock { display:flex; } html.locked body { overflow:hidden; }
 @media (orientation:landscape) and (min-width:700px) {
   /* Beide Spalten haben dieselbe sichtbare Höhe und scrollen unabhängig.
      So erzeugt eine längere linke Spalte keinen Leerraum unter der Zeitleiste. */
-  .akte-page.active { display:grid; grid-template-columns:310px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:14px; align-items:stretch; max-width:1400px; height:calc(100dvh - var(--hdh, 112px) - 24px); min-height:280px; overflow:hidden; padding-bottom:0; }
+  .akte-page.active { display:grid; grid-template-columns:310px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:14px; align-items:stretch; max-width:1400px; height:calc(100dvh - var(--hdh, 112px) - 24px); min-height:280px; overflow:clip; padding-bottom:0; }
   .a-sidecol { display:flex; flex-direction:column; gap:10px; grid-column:1; grid-row:1 / 3; position:relative; top:auto; height:100%; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; padding:0 5px; }
   /* Namensleiste steht seitlich leicht über die Karte hinaus; die Karte füllt die Spalte bis unten, damit beide Karten auf gleicher Höhe enden */
   .a-sidecol .a-top { position:sticky; top:0; z-index:5; margin:0 -5px; background:var(--bg,#f1f5f9); }
@@ -1754,7 +1754,7 @@ header .hd-logo.on { background:rgba(1,34,101,.11); }
 /* Akte am Handy (hochkant) und an Touch-Geräten im Querformat: Schnellaktionen mit Beschriftung sitzen in der Namensleiste; hochkant sind Informationen auf eine Zeile eingeklappt */
 .a-ci { display:inline-flex; align-items:center; justify-content:center; }
 .a-sum { display:none; }
-@media (max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) {
+@media (max-width:699px) and (orientation:portrait), (pointer:coarse) {
   .a-top { flex-wrap:wrap; row-gap:4px; padding-bottom:6px !important; }
   body.akte-open .a-top .a-fab { position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; flex:0 0 100% !important; width:100% !important; max-width:none !important; flex-direction:row !important; align-items:flex-start !important; justify-content:space-around !important; gap:4px !important; z-index:auto !important; touch-action:auto; padding:0 2px; border-top:1px solid #e2e8f0; padding-top:6px; }
   body.akte-open .a-top .a-fab .a-cats { flex-direction:row !important; flex:1 !important; justify-content:space-around !important; align-items:flex-start !important; gap:4px !important; }
@@ -2044,6 +2044,23 @@ html body.akte-open .a-top .a-fab .a-cats > *, html body.akte-open .a-top .a-fab
 .tl-day.tl-all .tl-date .tl-ico, #md-list .md-tr-i { grid-column:2; grid-row:1; position:static !important; width:20px !important; height:20px !important; margin:0 !important; }
 .tl-day.tl-all .tl-item.tl-med .tl-date .tl-ico { color:#8b5cf6; }
 #md-list .md-tr-d { width:92px !important; padding:0 !important; }
+/* Akte quer: Wischen am Ende einer Spalte erreicht auch die Seite (kein Hängenbleiben); Menü „Mehr“ klappt nach rechts auf */
+@media (orientation:landscape) and (min-width:700px) {
+  .a-sidecol, .akte-page .a-pane { overscroll-behavior:auto !important; }
+  html body.akte-open .a-top .a-fab .a-menu { position:fixed !important; left:16px !important; right:auto !important; top:calc(var(--hdh,48px) + var(--atoph,112px) + 24px) !important; max-height:calc(100dvh - var(--hdh,48px) - var(--atoph,112px) - 36px) !important; }
+}
+/* Akte hochkant: Reiter und Filter bleiben unter der Namensleiste mit den Aktionen stehen */
+@media (orientation:portrait) {
+  .akte-page .a-tabs { position:sticky !important; top:calc(var(--hdh,56px) + var(--atoph,110px) - 2px); z-index:24; background:#eff3f8 !important; padding:6px 0 !important; }
+  .akte-page #at-akte .ak-h:has(#a-audit-filter) { position:sticky; top:calc(var(--hdh,56px) + var(--atoph,110px) + 46px); z-index:23; background:#eff3f8; padding:4px 0; }
+}
+/* Zeitleiste: keine Pfeile an den Datumszeilen (Antippen klappt weiterhin ein), Tage enger */
+.tl-day .tl-dh-chev { display:none !important; }
+.tl-day.tl-all .tl-dg .tl-dh .tl-dh-t { padding-top:3px !important; padding-bottom:1px !important; }
+.tl-day.tl-all .tl-item .tl-body { margin-top:4px !important; margin-bottom:4px !important; }
+/* Medikation: Knopf „Rezept“ bündig mit der Liste in der Überschriftzeile; der Stift rückt daneben */
+.a-tile .med-rxall { top:7px; right:10px; }
+.a-tile:has(.med-rxall) > .a-pen { right:104px !important; }
 </style>
 <script src="dialoge.js"></script>
 <script src="docs.js"></script>
@@ -3724,7 +3741,7 @@ function kaStart() {
 
 <script type="text/plain" id="ka-main">
 /* Praxis-Menü: Reihenfolge, Beschriftung und Aufbau-Funktion je Seite; '-' = Trennlinie, geplant = noch nicht vorhanden */
-var KA_V = '2026-12-30-a';
+var KA_V = '2026-12-31-a';
 function kaVersion() { var m = /^(\d{4})-(\d{2})-(\d{2})-(\w+)$/.exec(KA_V); return (m ? 'Version ' + m[3] + '.' + m[2] + '.' + m[1] + ' (' + m[4] + ')' : 'Version ' + KA_V) + (typeof KA_AUFRAEUMEN !== 'undefined' && KA_AUFRAEUMEN ? ' · Aufräum-Version' : ''); }
 var PRAXIS_NAV = [['#', 'Finanzen'], ['rechnungen', 'Rechnungen', 'renderInvoices'], ['zahlungen', 'Zahlungen', 'renderZahlungen'], ['statistik', 'Statistik', 'renderStat'],
   ['#', 'Praxis'], ['lager', 'Lager', 'renderLager'], ['leistungen', 'Leistungen', 'renderLeist'], ['settings', 'Praxisdaten', 'openSettings'],
@@ -12996,7 +13013,17 @@ function aInfoSum() {
 }
 /* Handy hochkant: Die Schnellaktionen wandern in den festen Kopf der Akte, sonst bleiben sie als schwebende Leiste */
 var aTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait)');   /* Info-Karte zugeklappt */
-var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
+var aFabTopMq = window.matchMedia('(max-width:699px) and (orientation:portrait), (pointer:coarse)');   /* Schnellaktionen in der Namensleiste */
+/* Namenshöhe für die darunter stehenden Reiter; Akte quer: verrutschte Seite zurücksetzen */
+try { new ResizeObserver(function () { var t = document.querySelector('.a-top'); if (t && t.offsetHeight) document.documentElement.style.setProperty('--atoph', t.offsetHeight + 'px'); }).observe(document.querySelector('.a-top')); } catch (x) {}
+function aScrollFix() {
+  var a = document.activeElement;
+  if (!document.body.classList.contains('akte-open') || !window.scrollY || window.innerHeight < 420 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (window.matchMedia('(orientation:landscape) and (min-width:700px)').matches) window.scrollTo(0, 0);
+}
+window.addEventListener('scroll', function () { setTimeout(aScrollFix, 150); }, { passive: true });
+window.addEventListener('resize', function () { setTimeout(aScrollFix, 150); });
+document.addEventListener('focusout', function () { setTimeout(aScrollFix, 300); });
 function aFabPlace() {
   var f = document.querySelector('.a-fab'), top = document.querySelector('.a-top'); if (!f || !top) return;
   if (aFabTopMq.matches) { if (f.parentNode !== top) top.appendChild(f); }

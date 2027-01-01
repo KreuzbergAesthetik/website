@@ -370,3 +370,8 @@ Anlass: Der Passwort-Manager des Praxisinhabers hatte nach einem Test im Inkogni
 
 ## Symbole in der Akte (2026-12-30-a)
 - Reihenfolge je Zeile: Uhrzeit, Kategorie-Symbol, Farbstrich; in festen Spalten untereinander, in Akte und Anlagen gleich. Medikamente haben das Pillen-Symbol jetzt in der Spalte und das Wort „Medikament“ als Beschriftung.
+
+## Rückmeldungen vom Tablet (2026-12-31-a)
+- Touch-Geräte: Akte-Aktionen stehen auch am Tablet hochkant unter dem Namen; hochkant bleiben Reiter und Filter darunter stehen.
+- Quer: Menü „Mehr“ fest links unter der Namensleiste (war abgeschnitten). Gegen das Hängenbleiben beim Scrollen: Spalten geben das Wischen an die Seite weiter, eine verrutschte Seite wird zurückgesetzt. Der Fehler ließ sich im Testbrowser nicht nachstellen.
+- Datumszeilen ohne Pfeil (Antippen klappt weiter ein), Tage enger. Knopf „Rezept“ bündig in der Überschriftzeile.

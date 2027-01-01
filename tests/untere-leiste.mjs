@@ -78,6 +78,7 @@ try {
       assert.ok(r.akteAktionen.b <= r.bnav.t + 1 && r.akteAktionen.n === 3, 'Akte-Aktionen über der unteren Leiste, genau drei Knöpfe ' + tag);
     }
     if (ph) assert.ok(r.akteAktionen.w > r.akteAktionen.h && r.akteAktionen.r <= r.vw + 1 && r.akteAktionen.t >= 40 && r.akteAktionen.imKopf, 'Akte-Aktionen am Handy nicht im festen Kopf ' + tag);
+    else if (w >= 700 && w < 900 && h > w) assert.ok(r.akteAktionen.w > r.akteAktionen.h && r.akteAktionen.imKopf && r.akteAktionen.r <= r.vw + 1 && r.akteAktionen.t >= 40, 'Akte-Aktionen am Tablet hochkant nicht in der Namensleiste ' + tag);
     else assert.ok(r.akteAktionen.h > r.akteAktionen.w && r.akteAktionen.r <= r.vw && r.akteAktionen.t >= 40, 'Akte-Aktionen nicht untereinander oder außerhalb ' + tag);
     assert.ok(r.akteAktionen.vis && (kopf || ph || r.akteAktionen.b <= r.bar.t + 1), 'Akte-Aktionen überdecken die Leiste ' + tag);
     assert.ok(r.treffer.vis && r.treffer.h > 20 && (kopf ? r.treffer.t >= r.bar.b : r.treffer.b <= r.bar.t), 'Trefferliste nicht über der Leiste ' + tag);
